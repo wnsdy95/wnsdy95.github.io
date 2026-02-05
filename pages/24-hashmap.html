@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24. HashMap - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>HashMap 완벽 가이드</h1>
+            <p class="intro">HashMap의 본질부터 내부 구조, 충돌 처리, 시간 복잡도의 진실까지 깊이 있게 다룹니다. 단순히 "O(1)이다"를 외우는 것이 아니라, 언제 O(1)이 성립하고 언제 무너지는지까지 이해하는 것을 목표로 합니다.</p>
+
+            <hr>
+
+            <!-- 1. LSD Radix Sort -->
+            <section>
+                <h2>1. LSD Radix Sort - 비교 없는 정렬</h2>
+
+                <div class="callout info">
+                    <strong>왜 HashMap을 배우는데 Radix Sort를 먼저 배울까요?</strong>
+                    HashMap은 <strong>분류(classification)</strong> 하는 자료구조입니다. Radix Sort의 bucket 사고가 곧 HashMap의 bucket 사고 방식과 같습니다.
+                </div>
+
+                <h3>1.1 비교 기반 정렬의 한계</h3>
+                <p>정렬 알고리즘은 크게 두 부류로 나뉩니다.</p>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">비교 기반 정렬 (Comparison Sort)</div>
+                        <ul>
+                            <li>Bubble, Merge, Quick, Heap</li>
+                            <li>반드시 두 값을 비교</li>
+                            <li>이론적 하한: <code>O(n log n)</code></li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">비교 없는 정렬 (Non-Comparison Sort)</div>
+                        <ul>
+                            <li>Counting Sort, Radix Sort, Bucket Sort</li>
+                            <li>값의 "비교"가 아니라 <strong>분류</strong>에 기반</li>
+                            <li>조건 맞으면 <code>O(n)</code> 가능</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>1.2 LSD Radix Sort의 핵심 아이디어</h3>
+                <ul>
+                    <li>값을 직접 비교하지 않습니다</li>
+                    <li><strong>자릿수(digit)</strong>를 기준으로 나눕니다</li>
+                    <li>각 자릿수마다 <strong>bucket</strong>에 분배합니다</li>
+                    <li>가장 낮은 자리(LSD)부터 차례대로 처리합니다</li>
+                </ul>
+
+                <h4>LSD vs MSD</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>방식</th>
+                            <th>설명</th>
+                            <th>특징</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>LSD</strong></td>
+                            <td>가장 낮은 자리부터 (1의 자리 -> 10의 자리 -> 100의 자리)</td>
+                            <td>구현 단순, Stable Sort 필수</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MSD</strong></td>
+                            <td>가장 높은 자리부터</td>
+                            <td>재귀/버킷 분할, 문자열 정렬에 적합</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>1.3 Stable Sort (안정 정렬)의 중요성</h3>
+                <div class="callout warning">
+                    <strong>Stable Sort 정의</strong>
+                    정렬 키가 같은 원소들의 <strong>상대적 순서가 유지</strong>되는 정렬입니다. LSD Radix Sort가 동작하려면 각 자릿수 정렬 시 반드시 Stable해야 합니다.
+                </div>
+
+                <h4>동작 예시</h4>
+                <p>배열: <code>[170, 45, 75, 90, 802, 24, 2, 66]</code></p>
+
+                <pre><code class="language-python"># 1의 자리 기준 정렬
+버킷 0: [170, 90]
+버킷 2: [802, 2]
+버킷 4: [24]
+버킷 5: [45, 75]
+버킷 6: [66]
+=> [170, 90, 802, 2, 24, 45, 75, 66]
+
+# 10의 자리 기준 정렬
+버킷 0: [802, 2]
+버킷 2: [24]
+버킷 4: [45]
+버킷 6: [66]
+버킷 7: [170, 75]
+버킷 9: [90]
+=> [802, 2, 24, 45, 66, 170, 75, 90]
+
+# 100의 자리 기준 정렬
+버킷 0: [2, 24, 45, 66, 75, 90]
+버킷 1: [170]
+버킷 8: [802]
+=> [2, 24, 45, 66, 75, 90, 170, 802]  # 정렬 완료!</code></pre>
+
+                <h3>1.4 Python 구현</h3>
+                <pre><code class="language-python"># LSD Radix Sort (정수, 0 이상) - Python 구현
+from collections import deque
+
+def lsd_radix_sort(array):
+    """
+    LSD Radix Sort for non-negative integers (0 포함).
+    - array 자체를 제자리(in-place)로 정렬한다.
+    """
+    # 0) 예외 처리: 빈 배열이면 그대로 반환
+    if not array:
+        return array
+
+    # 1) 가장 큰 수의 자릿수(k)를 구한다
+    max_num = max(array)
+    k = len(str(max_num))  # 예: max_num=802 -> k=3
+
+    base = 1  # base=1이면 1의 자리, base=10이면 10의 자리...
+
+    # 2) 자리수(k번) 만큼 반복
+    for _ in range(k):
+        # 0~9 버킷 준비 (deque로 FIFO 보장 -> Stable)
+        buckets = [deque() for _ in range(10)]
+
+        # 2-1) 분배(distribute): 각 원소를 해당 자릿수 버킷에 넣음
+        for num in array:
+            digit = (num // base) % 10
+            buckets[digit].append(num)
+
+        # 2-2) 회수(collect): 버킷 순서대로 다시 배열에 채움
+        idx = 0
+        for bucket in buckets:
+            while bucket:
+                array[idx] = bucket.popleft()  # FIFO -> Stable
+                idx += 1
+
+        # 다음 자릿수로
+        base *= 10
+
+    return array
+
+# 테스트
+arr = [170, 45, 75, 90, 802, 24, 2, 66]
+print(lsd_radix_sort(arr))  # [2, 24, 45, 66, 75, 90, 170, 802]</code></pre>
+
+                <h3>1.5 시간/공간 복잡도</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>복잡도</th>
+                            <th>값</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>시간 복잡도</td>
+                            <td><span class="complexity n">O(k * n)</span></td>
+                            <td>k: 자릿수, n: 원소 개수. 32bit 정수면 k <= 10</td>
+                        </tr>
+                        <tr>
+                            <td>공간 복잡도</td>
+                            <td><span class="complexity n">O(n + b)</span></td>
+                            <td>b: 진법(base), 보통 10. 버킷 + 임시 저장 공간</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="callout tip">
+                    <strong>HashMap으로 연결되는 핵심</strong>
+                    LSD Radix Sort는 매 단계마다 digit(0~9)라는 "작은 키"로 원소를 분류하고, 그 분류 결과를 빠르게 모읍니다. 이 구조는 HashMap의 구조와 닮아 있습니다: <code>key -> bucket(인덱스)로 빠르게 매핑</code>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 2. Hash Function & Collision -->
+            <section>
+                <h2>2. Hash Function & Collision</h2>
+
+                <h3>2.1 Hash Function이란?</h3>
+                <p><strong>Hash Function</strong>이란 임의의 key를 받아서, <strong>고정된 범위의 정수(index)</strong>로 변환하는 함수입니다.</p>
+
+                <pre><code>key ──> hash function ──> index</code></pre>
+
+                <h4>예시</h4>
+                <pre><code class="language-python"># 배열 크기: 15 (인덱스 0~14)
+# Hash Function: h(key) = key % 15
+
+h(400) = 400 % 15 = 10
+h(10)  = 10 % 15  = 10  # 충돌!
+h(25)  = 25 % 15  = 10  # 또 충돌!
+h(7)   = 7 % 15   = 7</code></pre>
+
+                <h3>2.2 HashMap의 본질적 구조</h3>
+                <pre><code>HashMap = Hash Function + Array + Collision Handling
+
+Index:   0    1    2    3    4    5    6    7
+       +----+----+----+----+----+----+----+----+
+Array: |    |    |    |    |    |    |    | 7  |
+       +----+----+----+----+----+----+----+----+
+
+key 7 -> h(7) = 7 -> Array[7]에 저장</code></pre>
+
+                <h3>2.3 Collision (충돌)의 필연성</h3>
+                <div class="callout danger">
+                    <strong>충돌은 버그가 아니라 필연입니다</strong>
+                    key의 가능한 개수는 무한하지만, bucket(배열 인덱스)은 유한합니다. 따라서 서로 다른 key가 같은 index로 매핑되는 것은 피할 수 없습니다.
+                </div>
+
+                <h4>비둘기집 원리 (Pigeonhole Principle)</h4>
+                <p>n+1마리의 비둘기를 n개의 집에 넣으면, 반드시 하나 이상의 집에 2마리 이상이 들어갑니다.</p>
+                <ul>
+                    <li>key 공간: 매우 큼 (예: 문자열, 정수 전체)</li>
+                    <li>bucket 개수: 제한적 (예: 배열 크기 m)</li>
+                    <li>key 개수 > m이면 충돌은 <strong>반드시</strong> 발생</li>
+                </ul>
+
+                <h3>2.4 좋은 Hash Function의 조건</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>조건</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>결정적(Deterministic)</strong></td>
+                            <td>같은 key는 항상 같은 hash 값</td>
+                        </tr>
+                        <tr>
+                            <td><strong>균등 분포(Uniform)</strong></td>
+                            <td>key들이 bucket에 고르게 분포</td>
+                        </tr>
+                        <tr>
+                            <td><strong>빠른 계산</strong></td>
+                            <td>hash 계산 자체가 O(1)에 가까워야 함</td>
+                        </tr>
+                        <tr>
+                            <td><strong>충돌 최소화</strong></td>
+                            <td>서로 다른 key가 같은 index로 가는 확률 최소화</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 3. HashMap 기본 구조 -->
+            <section>
+                <h2>3. HashMap 기본 구조</h2>
+
+                <h3>3.1 HashMap을 한 문장으로 정의하면?</h3>
+                <div class="highlight-box">
+                    <h4>HashMap = Hash Function + Array + Collision Handling</h4>
+                    <p>임의의 key를 hash function으로 index로 변환해 배열의 특정 위치(bucket)에 value를 저장하는 자료구조</p>
+                </div>
+
+                <h3>3.2 HashMap의 내부 구조</h3>
+                <pre><code>Index: 0     1     2     3     4     5     6     7
+     +-----+-----+-----+-----+-----+-----+-----+-----+
+     |     |     |     |     |     |     |     |     |
+     +-----+-----+-----+-----+-----+-----+-----+-----+
+
+put("apple", 100):
+  h("apple") % 8 = 3
+  -> bucket[3]에 ("apple", 100) 저장
+
+Index: 0     1     2     3            4     5     6     7
+     +-----+-----+-----+-------------+-----+-----+-----+-----+
+     |     |     |     |apple:100    |     |     |     |     |
+     +-----+-----+-----+-------------+-----+-----+-----+-----+</code></pre>
+
+                <h3>3.3 핵심 연산</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>연산</th>
+                            <th>과정</th>
+                            <th>시간 복잡도</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>put(key, value)</strong></td>
+                            <td>index = h(key), bucket[index]에 저장</td>
+                            <td>평균 O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>get(key)</strong></td>
+                            <td>index = h(key), bucket[index]에서 조회</td>
+                            <td>평균 O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>delete(key)</strong></td>
+                            <td>index = h(key), bucket[index]에서 삭제</td>
+                            <td>평균 O(1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>3.4 왜 HashMap은 순서가 없는가?</h3>
+                <div class="callout info">
+                    <strong>핵심 통찰</strong>
+                    HashMap에서의 배열 index는 <strong>'순서(order)'가 아니라 '주소(address)'</strong>입니다.
+                </div>
+
+                <ul>
+                    <li><strong>일반 배열</strong>: index는 데이터의 논리적 순서를 의미</li>
+                    <li><strong>HashMap</strong>: index는 hash 결과에 의한 저장 위치일 뿐, 순서와 무관</li>
+                </ul>
+
+                <p>순서가 필요하다면:</p>
+                <ul>
+                    <li><strong>TreeMap</strong>: key의 정렬 순서 유지, O(log n)</li>
+                    <li><strong>LinkedHashMap</strong>: 삽입 순서 또는 접근 순서 유지</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 4. Open Addressing -->
+            <section>
+                <h2>4. Open Addressing</h2>
+
+                <p>충돌이 발생했을 때 <strong>테이블 내부의 다른 빈 칸을 찾아 저장하는 방식</strong>입니다.</p>
+
+                <h3>4.1 핵심 규칙</h3>
+                <ul>
+                    <li>하나의 bucket(슬롯)에는 <strong>하나의 엔트리만 저장</strong></li>
+                    <li>충돌 발생 시, 미리 정의된 규칙(probing)에 따라 다음 후보 위치 검사</li>
+                    <li><strong>삽입과 탐색은 항상 동일한 probing 경로</strong>를 따름</li>
+                </ul>
+
+                <h3>4.2 Linear Probing</h3>
+                <p>충돌 시 <strong>한 칸씩 순차적으로</strong> 다음 위치를 탐색합니다.</p>
+
+                <pre><code>index + 1, index + 2, index + 3, ... (mod table_size)</code></pre>
+
+                <h4>Python 구현</h4>
+                <pre><code class="language-python">class LinearProbingHash:
+    _EMPTY = object()
+    _DEL = object()  # tombstone (삭제 표시)
+
+    def __init__(self, m):
+        self.m = m
+        self.table = [self._EMPTY] * m  # (key, value) 저장
+
+    def _h(self, k):
+        return k % self.m
+
+    def put(self, k, v=None):
+        idx = self._h(k)
+        first_del = -1
+
+        for _ in range(self.m):
+            slot = self.table[idx]
+
+            if slot is self._EMPTY:
+                # 빈 칸 발견: 삽입
+                if first_del != -1:
+                    self.table[first_del] = (k, v)
+                else:
+                    self.table[idx] = (k, v)
+                return True
+
+            if slot is self._DEL:
+                # 삭제된 자리 기억 (나중에 재사용)
+                if first_del == -1:
+                    first_del = idx
+            else:
+                key, _val = slot
+                if key == k:
+                    # 키가 이미 존재: 업데이트
+                    self.table[idx] = (k, v)
+                    return True
+
+            idx = (idx + 1) % self.m  # 다음 칸으로
+
+        return False  # 테이블 가득 참
+
+    def get(self, k):
+        idx = self._h(k)
+
+        for _ in range(self.m):
+            slot = self.table[idx]
+
+            if slot is self._EMPTY:
+                return None  # 찾을 수 없음
+
+            if slot is not self._DEL:
+                key, val = slot
+                if key == k:
+                    return val
+
+            idx = (idx + 1) % self.m
+
+        return None
+
+    def delete(self, k):
+        idx = self._h(k)
+
+        for _ in range(self.m):
+            slot = self.table[idx]
+
+            if slot is self._EMPTY:
+                return False
+
+            if slot is not self._DEL:
+                key, _ = slot
+                if key == k:
+                    self.table[idx] = self._DEL  # tombstone
+                    return True
+
+            idx = (idx + 1) % self.m
+
+        return False</code></pre>
+
+                <div class="callout warning">
+                    <strong>Linear Probing의 문제: Primary Clustering</strong>
+                    연속된 슬롯이 채워지면서 "덩어리(cluster)"가 형성되고, 이후 탐색/삽입 시 긴 구간을 통과해야 합니다.
+                </div>
+
+                <h3>4.3 Quadratic Probing</h3>
+                <p>이동 거리를 <strong>제곱 형태로 증가</strong>시켜 Primary Clustering을 완화합니다.</p>
+
+                <pre><code>index + 1^2, index + 2^2, index + 3^2, ... (mod table_size)</code></pre>
+
+                <pre><code class="language-python">class QuadraticProbingHash:
+    _EMPTY = object()
+    _DEL = object()
+
+    def __init__(self, m):
+        self.m = m
+        self.table = [self._EMPTY] * m
+
+    def _h(self, k):
+        return k % self.m
+
+    def put(self, k, v=None):
+        start = self._h(k)
+        first_del = -1
+
+        for i in range(self.m):
+            idx = (start + i * i) % self.m  # i^2만큼 점프
+            slot = self.table[idx]
+
+            if slot is self._EMPTY:
+                if first_del != -1:
+                    self.table[first_del] = (k, v)
+                else:
+                    self.table[idx] = (k, v)
+                return True
+
+            if slot is self._DEL:
+                if first_del == -1:
+                    first_del = idx
+            else:
+                key, _val = slot
+                if key == k:
+                    self.table[idx] = (k, v)
+                    return True
+
+        return False</code></pre>
+
+                <h3>4.4 Double Hashing</h3>
+                <p>두 번째 해시 함수를 사용하여 <strong>이동 간격(step)을 결정</strong>합니다.</p>
+
+                <pre><code>h1(key): 최초 시작 위치
+h2(key): 이동 간격
+
+index_i = (h1(key) + i * h2(key)) mod table_size</code></pre>
+
+                <pre><code class="language-python">class DoubleHashingHash:
+    _EMPTY = object()
+    _DEL = object()
+
+    def __init__(self, m):
+        self.m = m
+        self.table = [self._EMPTY] * m
+
+    def _h1(self, k):
+        return k % self.m
+
+    def _h2(self, k):
+        # h2는 0이 되면 안 됨! 1 + (k % (m-1)) 사용
+        return 1 + (k % (self.m - 1))
+
+    def put(self, k, v=None):
+        h1 = self._h1(k)
+        step = self._h2(k)
+        first_del = -1
+
+        idx = h1
+        for _ in range(self.m):
+            slot = self.table[idx]
+
+            if slot is self._EMPTY:
+                if first_del != -1:
+                    self.table[first_del] = (k, v)
+                else:
+                    self.table[idx] = (k, v)
+                return True
+
+            if slot is self._DEL:
+                if first_del == -1:
+                    first_del = idx
+            else:
+                key, _val = slot
+                if key == k:
+                    self.table[idx] = (k, v)
+                    return True
+
+            idx = (idx + step) % self.m  # step만큼 점프
+
+        return False</code></pre>
+
+                <h3>4.5 Open Addressing 비교</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>방식</th>
+                            <th>장점</th>
+                            <th>단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Linear</td>
+                            <td>단순, 캐시 친화적</td>
+                            <td>Primary Clustering</td>
+                        </tr>
+                        <tr>
+                            <td>Quadratic</td>
+                            <td>Clustering 완화</td>
+                            <td>Secondary Clustering, 모든 슬롯 방문 보장 어려움</td>
+                        </tr>
+                        <tr>
+                            <td>Double Hashing</td>
+                            <td>균등 분포</td>
+                            <td>h2 계산 비용, 구현 복잡</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>4.6 Open Addressing의 근본적 한계</h3>
+                <ul>
+                    <li><strong>Load Factor에 매우 민감</strong>: 빈 칸을 찾아야 하므로 채워질수록 급격히 느려짐</li>
+                    <li><strong>삭제 처리 복잡</strong>: tombstone 필요, 테이블 오염</li>
+                    <li><strong>리사이즈 비용</strong>: 모든 원소 재배치 필요</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 5. Chaining -->
+            <section>
+                <h2>5. Chaining</h2>
+
+                <p>충돌이 난 자리에 여러 개를 <strong>연결해서 매다는 방식</strong>입니다.</p>
+
+                <h3>5.1 기본 아이디어</h3>
+                <pre><code>table[index] -> head 포인터
+              -> 엔트리1 -> 엔트리2 -> 엔트리3 -> ...
+
+충돌 발생 시: 그 버킷 아래에 그냥 추가로 달면 됩니다!</code></pre>
+
+                <h3>5.2 연산 흐름</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>연산</th>
+                            <th>과정</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>탐색</strong></td>
+                            <td>index = h(key), 버킷 내부 순회하며 key 비교</td>
+                        </tr>
+                        <tr>
+                            <td><strong>삽입</strong></td>
+                            <td>index 계산, 중복 확인 후 체인 앞/뒤에 추가</td>
+                        </tr>
+                        <tr>
+                            <td><strong>삭제</strong></td>
+                            <td>index 계산, 체인에서 해당 노드 제거</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>5.3 Linked List Chaining 구현</h3>
+                <pre><code class="language-python">class ChainingHash:
+    def __init__(self, m):
+        self.m = m
+        self.table = [[] for _ in range(m)]  # 각 버킷은 리스트
+
+    def _h(self, k):
+        return hash(k) % self.m
+
+    def put(self, k, v):
+        idx = self._h(k)
+        bucket = self.table[idx]
+
+        # 이미 존재하면 업데이트
+        for i, (key, _) in enumerate(bucket):
+            if key == k:
+                bucket[i] = (k, v)
+                return
+
+        # 없으면 추가
+        bucket.append((k, v))
+
+    def get(self, k):
+        idx = self._h(k)
+        bucket = self.table[idx]
+
+        for key, val in bucket:
+            if key == k:
+                return val
+        return None
+
+    def delete(self, k):
+        idx = self._h(k)
+        bucket = self.table[idx]
+
+        for i, (key, _) in enumerate(bucket):
+            if key == k:
+                del bucket[i]
+                return True
+        return False
+
+    def __str__(self):
+        result = []
+        for i, bucket in enumerate(self.table):
+            if bucket:
+                result.append(f"[{i}]: {bucket}")
+        return "\n".join(result)
+
+
+# 사용 예시
+ht = ChainingHash(8)
+ht.put("apple", 100)
+ht.put("banana", 200)
+ht.put("grape", 300)  # "apple"과 충돌 가능
+print(ht.get("apple"))  # 100</code></pre>
+
+                <h3>5.4 Java 8+의 Tree Chaining</h3>
+                <div class="callout tip">
+                    <strong>Java HashMap의 최적화</strong>
+                    버킷이 너무 길어지면(임계치 초과), 연결 리스트를 <strong>Red-Black Tree로 변환</strong>합니다.
+                    <ul>
+                        <li>평소: 연결 리스트 O(k)</li>
+                        <li>변환 후: 트리 O(log k)</li>
+                    </ul>
+                    최악의 경우 O(n) -> O(log n)으로 완화!
+                </div>
+
+                <h3>5.5 Chaining vs Open Addressing</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>Open Addressing</th>
+                            <th>Chaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>메모리</td>
+                            <td>테이블만 사용</td>
+                            <td>추가 포인터/노드 필요</td>
+                        </tr>
+                        <tr>
+                            <td>Load Factor 민감도</td>
+                            <td>매우 민감 (0.6~0.8 권장)</td>
+                            <td>상대적으로 관대</td>
+                        </tr>
+                        <tr>
+                            <td>삭제</td>
+                            <td>tombstone 필요</td>
+                            <td>단순 노드 제거</td>
+                        </tr>
+                        <tr>
+                            <td>캐시 효율</td>
+                            <td>좋음 (연속 메모리)</td>
+                            <td>나쁨 (포인터 따라감)</td>
+                        </tr>
+                        <tr>
+                            <td>실무 선호도</td>
+                            <td>특수 상황</td>
+                            <td>범용적으로 선호</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 6. Load Factor & Rehashing -->
+            <section>
+                <h2>6. Load Factor & Rehashing</h2>
+
+                <h3>6.1 Load Factor (적재율)</h3>
+                <div class="highlight-box">
+                    <h4>Load Factor 공식</h4>
+                    <p><code>alpha = n / m</code></p>
+                    <ul>
+                        <li>n: 저장된 key 개수</li>
+                        <li>m: bucket(슬롯) 개수</li>
+                    </ul>
+                </div>
+
+                <p>Load Factor가 증가하면:</p>
+                <ul>
+                    <li>충돌 확률 증가</li>
+                    <li>탐색/삽입 비용 증가</li>
+                    <li>평균 O(1) 유지 어려워짐</li>
+                </ul>
+
+                <h3>6.2 Rehashing (재해싱)</h3>
+                <p>Load Factor가 임계값을 넘으면 테이블 크기를 늘리고 모든 원소를 <strong>재배치</strong>합니다.</p>
+
+                <pre><code class="language-python"># Rehashing 예시 (Python)
+class ResizableHashMap:
+    def __init__(self, initial_capacity=8, load_factor=0.75):
+        self.capacity = initial_capacity
+        self.load_factor = load_factor
+        self.size = 0
+        self.table = [[] for _ in range(self.capacity)]
+
+    def _h(self, k):
+        return hash(k) % self.capacity
+
+    def put(self, k, v):
+        # Load Factor 체크
+        if self.size >= self.capacity * self.load_factor:
+            self._rehash()
+
+        idx = self._h(k)
+        bucket = self.table[idx]
+
+        for i, (key, _) in enumerate(bucket):
+            if key == k:
+                bucket[i] = (k, v)
+                return
+
+        bucket.append((k, v))
+        self.size += 1
+
+    def _rehash(self):
+        old_table = self.table
+        self.capacity *= 2  # 2배로 확장
+        self.table = [[] for _ in range(self.capacity)]
+        self.size = 0
+
+        # 모든 원소 재배치
+        for bucket in old_table:
+            for k, v in bucket:
+                self.put(k, v)
+
+        print(f"Rehashed! New capacity: {self.capacity}")</code></pre>
+
+                <h3>6.3 Rehashing 비용</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>항목</th>
+                            <th>비용</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>단일 Rehash</td>
+                            <td>O(n) - 모든 원소 재배치</td>
+                        </tr>
+                        <tr>
+                            <td>Amortized Insert</td>
+                            <td>O(1) - Rehash는 가끔 발생</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="callout info">
+                    <strong>왜 2배로 확장할까?</strong>
+                    <ul>
+                        <li>1.5배: Rehash 빈도 높음</li>
+                        <li>2배: 적절한 균형 (Java HashMap 기본값)</li>
+                        <li>4배: 메모리 낭비</li>
+                    </ul>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 7. 시간 복잡도의 진실 -->
+            <section>
+                <h2>7. 시간 복잡도의 진실</h2>
+
+                <h3>7.1 흔한 오해 바로잡기</h3>
+                <div class="callout danger">
+                    <strong>불완전한 설명</strong>
+                    "HashMap의 insert, search, delete는 O(1)이다"
+                </div>
+
+                <div class="callout tip">
+                    <strong>정확한 설명</strong>
+                    HashMap의 연산은 <strong>좋은 해시 함수가 사용되고, Load Factor가 적절히 관리되며, Rehashing이 수행된다는 전제</strong> 하에서 평균적으로 O(1)입니다.
+                </div>
+
+                <h3>7.2 평균 vs 최악</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>상황</th>
+                            <th>시간 복잡도</th>
+                            <th>조건</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>평균 (Average)</strong></td>
+                            <td><span class="complexity logn">O(1)</span></td>
+                            <td>좋은 해시 함수 + 적절한 Load Factor</td>
+                        </tr>
+                        <tr>
+                            <td><strong>최악 (Worst)</strong></td>
+                            <td><span class="complexity n">O(n)</span></td>
+                            <td>모든 key가 같은 bucket으로 충돌</td>
+                        </tr>
+                        <tr>
+                            <td><strong>최악 완화 (Java 8+)</strong></td>
+                            <td><span class="complexity nlogn">O(log n)</span></td>
+                            <td>Tree Chaining 적용 시</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>7.3 O(1)이 무너지는 조건</h3>
+                <ul>
+                    <li><strong>나쁜 해시 함수</strong>: 특정 bucket에 key 집중</li>
+                    <li><strong>높은 Load Factor</strong>: 충돌 빈번, probing 길어짐</li>
+                    <li><strong>악의적 입력</strong>: 해시 충돌을 의도적으로 유발 (DoS 공격)</li>
+                </ul>
+
+                <h3>7.4 Amortized O(1)의 의미</h3>
+                <pre><code>n번 삽입 시:
+- 대부분: O(1)
+- 가끔 Rehash: O(n)
+
+전체 비용 / n = O(1)
+
+=> "Amortized O(1)" = 평균적으로 상수 시간에 수렴</code></pre>
+
+                <h3>7.5 면접에서의 정답</h3>
+                <div class="example-box">
+                    <div class="title">모범 답변</div>
+                    <p>"HashMap은 좋은 해시 함수와 Load Factor 관리가 이루어진다는 전제 하에서 insert, search, delete 연산이 평균적으로 O(1)입니다. 다만 최악의 경우에는 O(n)이 될 수 있으며, Java HashMap은 Tree Chaining을 통해 최악의 경우를 O(log n)까지 완화합니다."</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 8. HashMap vs 다른 자료구조 -->
+            <section>
+                <h2>8. HashMap vs 다른 자료구조</h2>
+
+                <h3>8.1 자료구조 선택 질문</h3>
+                <ol>
+                    <li>정렬된 순서가 필요한가요?</li>
+                    <li>순서(삽입/접근 순서)가 중요한가요?</li>
+                    <li>범위 탐색(range query)이 필요한가요?</li>
+                    <li>삽입/삭제가 잦은가요?</li>
+                    <li>메모리 제약이 큰가요?</li>
+                </ol>
+
+                <p><strong>HashMap이 강한 조건:</strong> 정렬 불필요, 범위 탐색 불필요, "특정 key를 빠르게 찾는 것"이 핵심일 때</p>
+
+                <h3>8.2 비교 표</h3>
+                <div class="algo-compare">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>자료구조</th>
+                                <th>탐색</th>
+                                <th>삽입</th>
+                                <th>삭제</th>
+                                <th>정렬</th>
+                                <th>범위</th>
+                                <th>적합한 상황</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>HashMap</strong></td>
+                                <td>O(1) avg</td>
+                                <td>O(1) avg</td>
+                                <td>O(1) avg</td>
+                                <td>X</td>
+                                <td>X</td>
+                                <td>빠른 lookup, 매핑</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Array/List</strong></td>
+                                <td>O(n)</td>
+                                <td>O(1)/O(n)</td>
+                                <td>O(n)</td>
+                                <td>X</td>
+                                <td>O(1) index</td>
+                                <td>순차 접근, index 기반</td>
+                            </tr>
+                            <tr>
+                                <td><strong>BST/TreeMap</strong></td>
+                                <td>O(log n)</td>
+                                <td>O(log n)</td>
+                                <td>O(log n)</td>
+                                <td>O</td>
+                                <td>O</td>
+                                <td>정렬, 범위 탐색</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Heap</strong></td>
+                                <td>O(n)</td>
+                                <td>O(log n)</td>
+                                <td>O(log n)</td>
+                                <td>X</td>
+                                <td>X</td>
+                                <td>최댓값/최솟값 추출</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Trie</strong></td>
+                                <td>O(L)</td>
+                                <td>O(L)</td>
+                                <td>O(L)</td>
+                                <td>X</td>
+                                <td>Prefix O</td>
+                                <td>문자열, 자동완성</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Set</strong></td>
+                                <td>O(1) avg</td>
+                                <td>O(1) avg</td>
+                                <td>O(1) avg</td>
+                                <td>X</td>
+                                <td>X</td>
+                                <td>존재 여부, 중복 제거</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>8.3 HashMap vs Array</h3>
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">Array/List 선택</div>
+                        <ul>
+                            <li>key가 0..N-1 연속 정수</li>
+                            <li>순회가 많음</li>
+                            <li>메모리 최소화 필요</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">HashMap 선택</div>
+                        <ul>
+                            <li>존재 여부 자주 확인</li>
+                            <li>중복 빠르게 제거</li>
+                            <li>빈도수 카운트</li>
+                            <li>임의 key로 매핑</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>8.4 HashMap vs Tree</h3>
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-title">Tree 선택</div>
+                        <ul>
+                            <li>정렬된 순서 출력 필요</li>
+                            <li>범위 탐색 [L, R]</li>
+                            <li>predecessor/successor</li>
+                            <li>최솟값/최댓값 접근</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">HashMap 선택</div>
+                        <ul>
+                            <li>정렬 불필요</li>
+                            <li>완전 일치 검색만</li>
+                            <li>O(1) 필수</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>8.5 HashMap vs Heap</h3>
+                <ul>
+                    <li><strong>Heap</strong>: 최댓값/최솟값을 반복적으로 꺼내야 할 때</li>
+                    <li><strong>HashMap</strong>: 특정 key 존재 여부 즉시 확인</li>
+                    <li><strong>조합</strong>: Heap + HashMap (우선순위 큐 + 존재 확인)</li>
+                </ul>
+
+                <h3>8.6 HashMap vs Trie</h3>
+                <ul>
+                    <li><strong>Trie</strong>: 접두사 검색, 자동완성, 사전순 탐색</li>
+                    <li><strong>HashMap</strong>: 완전 일치 검색, 메모리 효율</li>
+                </ul>
+
+                <h3>8.7 HashMap vs Set</h3>
+                <ul>
+                    <li><strong>Set</strong>: 존재 여부만 필요 (중복 제거, 방문 체크)</li>
+                    <li><strong>HashMap</strong>: key-value 매핑 필요 (빈도수, 추가 정보)</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 9. 실전 문제 패턴 -->
+            <section>
+                <h2>9. 실전 문제 패턴</h2>
+
+                <h3>9.1 HashMap이 떠오르는 직관</h3>
+                <div class="highlight-box">
+                    <h4>핵심 질문</h4>
+                    <ul>
+                        <li>"지금 제가 하고 싶은 일이 <strong>값을 바로 찾아가는 것(lookup)</strong>인가요?"</li>
+                        <li>"제가 찾고 싶은 기준이 <strong>인덱스가 아니라 의미 있는 key</strong>인가요?"</li>
+                    </ul>
+                </div>
+
+                <h3>9.2 대표 패턴</h3>
+
+                <div class="pattern-grid">
+                    <div class="pattern-card">
+                        <h5>빈도수/카운트 (Counting)</h5>
+                        <p>key = 값, value = 카운트</p>
+                        <pre><code class="language-python"># 문자 빈도수
+from collections import Counter
+freq = Counter("aabbbc")
+# {'a': 2, 'b': 3, 'c': 1}</code></pre>
+                    </div>
+
+                    <div class="pattern-card">
+                        <h5>존재 여부 조회 (Caching)</h5>
+                        <p>이전에 본 값인지 O(1) 확인</p>
+                        <pre><code class="language-python"># Two Sum
+def two_sum(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target-n], i]
+        seen[n] = i</code></pre>
+                    </div>
+
+                    <div class="pattern-card">
+                        <h5>매핑/치환 (Mapping)</h5>
+                        <p>A -> B 대응 관계 저장</p>
+                        <pre><code class="language-python"># 동형 문자열 체크
+def is_isomorphic(s, t):
+    s_to_t = {}
+    t_to_s = {}
+    for c1, c2 in zip(s, t):
+        if c1 in s_to_t and s_to_t[c1] != c2:
+            return False
+        if c2 in t_to_s and t_to_s[c2] != c1:
+            return False
+        s_to_t[c1] = c2
+        t_to_s[c2] = c1
+    return True</code></pre>
+                    </div>
+
+                    <div class="pattern-card">
+                        <h5>그룹화 (Grouping)</h5>
+                        <p>같은 특성을 가진 원소 모으기</p>
+                        <pre><code class="language-python"># 아나그램 그룹화
+from collections import defaultdict
+def group_anagrams(strs):
+    groups = defaultdict(list)
+    for s in strs:
+        key = tuple(sorted(s))
+        groups[key].append(s)
+    return list(groups.values())</code></pre>
+                    </div>
+                </div>
+
+                <h3>9.3 면접 함정 질문 TOP 10</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>질문</th>
+                            <th>핵심 답변</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>HashMap은 항상 O(1)?</td>
+                            <td>아니오. 평균 O(1), 최악 O(n). 좋은 해시 + Load Factor 관리 전제</td>
+                        </tr>
+                        <tr>
+                            <td>왜 정렬이 안 되나요?</td>
+                            <td>hash(key) 결과로 위치 결정. 크기 순서와 무관</td>
+                        </tr>
+                        <tr>
+                            <td>왜 순서가 없나요?</td>
+                            <td>삽입 순서가 아닌 해시 결과로 위치 결정</td>
+                        </tr>
+                        <tr>
+                            <td>Load Factor 커지면?</td>
+                            <td>충돌 증가, 탐색 길이 증가, Rehash 필요</td>
+                        </tr>
+                        <tr>
+                            <td>Rehashing은 언제?</td>
+                            <td>원소 수 / 테이블 크기 > 임계치 (보통 0.75)</td>
+                        </tr>
+                        <tr>
+                            <td>mutable key가 위험한 이유?</td>
+                            <td>key 변경 시 hash 변경 -> 찾을 수 없음</td>
+                        </tr>
+                        <tr>
+                            <td>충돌 많으면 해결법?</td>
+                            <td>Chaining, Open Addressing, Rehash, 해시 함수 개선</td>
+                        </tr>
+                        <tr>
+                            <td>언어별 구현 차이?</td>
+                            <td>Java: Chaining + Tree, Python dict: Open Addressing</td>
+                        </tr>
+                        <tr>
+                            <td>equals vs hashCode?</td>
+                            <td>equals() true면 hashCode() 같아야 함. 역은 불필요</td>
+                        </tr>
+                        <tr>
+                            <td>Thread-safe HashMap?</td>
+                            <td>ConcurrentHashMap (Java), 일반 HashMap은 동기화 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>9.4 정리</h3>
+                <div class="callout tip">
+                    <strong>HashMap 면접 한 문장</strong>
+                    HashMap은 "순서와 정렬을 포기하는 대신, 조건이 맞을 때 평균 O(1) 조회를 얻는 자료구조"이며, 문제 분석 시 "반복 탐색을 조회로 바꿀 수 있는가", "key-value로 상태를 정의할 수 있는가"를 먼저 확인해야 합니다.
+                </div>
+            </section>
+
+            <!-- 페이지 네비게이션 -->
+            <div class="page-navigation">
+                <a href="23-os-system.html" class="prev">이전: 23. OS 시스템</a>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 모바일 메뉴 토글
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.querySelector('.menu-toggle');
+            const sidebar = document.querySelector('.sidebar');
+
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('open');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>17. 코테 필수 라이브러리 (Greedy 알고리즘) - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>13강 Greedy(그리디) 알고리즘</h1>
+            <p class="intro">그리디 알고리즘은 "매 선택에서 지금 이 순간 당장 최적인 답을 선택하여 적합한 결과를 도출하자"라는 모토를 가지는 알고리즘 설계 기법입니다.</p>
+
+            <hr>
+
+            <!-- 목차 -->
+            <section>
+                <h2>강의 목차</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>순서</th>
+                            <th>섹션명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>그리디의 본질 - "지금 최선"을 고르는 규칙 기반 알고리즘</td></tr>
+                        <tr><td>2</td><td>그리디가 먹히는 조건 2가지: Greedy-choice + Optimal Substructure</td></tr>
+                        <tr><td>3</td><td>그리디 판별 루틴 6단계 (증명/반례/교환논증)</td></tr>
+                        <tr><td>4</td><td>"정렬 + 한 번 훑기"가 왜 그리디의 표준 형태인가</td></tr>
+                        <tr><td>5</td><td>그리디가 자주 깨지는 패턴 6개 (반례 제조법)</td></tr>
+                        <tr><td>6</td><td>대표 문제 1: 활동 선택(Interval Scheduling)</td></tr>
+                        <tr><td>7</td><td>대표 문제 2: 거스름돈</td></tr>
+                        <tr><td>8</td><td>대표 문제 3: 최소 회의실(스위핑)</td></tr>
+                        <tr><td>9</td><td>그리디 구현 체크리스트 (상태/불변식/타이브레이크)</td></tr>
+                        <tr><td>10</td><td>실수 TOP 12</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 강의 전체 목표 -->
+            <section>
+                <h2>강의 전체 목표</h2>
+                <p>이 문서는 "그리디 유형을 외우는 자료"가 아니라, 다음 능력을 만들기 위한 강의입니다.</p>
+                <ol>
+                    <li>문제를 보자마자 "그리디로 밀어붙일 수 있는지"를 빠르게 의심하고</li>
+                    <li>되면 "무엇을 기준으로 정렬/선택해야 하는지"를 설계하고</li>
+                    <li>안 되면 "반례를 어떻게 만들어서 왜 안 되는지"를 스스로 설명하며</li>
+                    <li>마지막으로 "교환 논증(또는 불변식)"으로 정답성을 짧게라도 증명하는 것</li>
+                </ol>
+                <div class="note">
+                    <p>그리디는 DP처럼 "안전장치(모든 경우 포함)"가 없습니다. 즉, 그리디의 실력은 구현 속도가 아니라 <strong>정렬 기준 선택 + 정당성(증명/반례) 판단</strong>에서 갈립니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 0. 그리디 알고리즘이란 -->
+            <section>
+                <h2>0. 그리디 알고리즘이란?</h2>
+                <p>그리디 알고리즘(욕심쟁이 알고리즘, greedy algorithm)이란 <strong>"매 선택에서 지금 이 순간 당장 최적인 답을 선택하여 적합한 결과를 도출하자"</strong>라는 모토를 가지는 알고리즘 설계 기법입니다.</p>
+
+                <h3>그리디 알고리즘의 특징</h3>
+                <ul>
+                    <li>100% 최적해를 보장해주지 않습니다.</li>
+                    <li>어느 정도 적합한 수준의 해답을 알려줍니다.</li>
+                    <li>최적이 아닌 "되는가" 또는 "적당히 괜찮은 방법"을 찾을 때 사용할 수 있습니다.</li>
+                    <li>계산속도가 정확한 알고리즘에 비해서 빠른 경우가 많습니다.</li>
+                </ul>
+
+                <h3>동률 처리(Tie-Break)란?</h3>
+                <p>그리디 알고리즘에서는 매번 최선의 선택을 하게 되는데(탐욕적 선택), 현재 시점에서 동일하게 최선인 경우가 있습니다. 그 상황을 동률이라고 부르며, 동률인 선택지 중에서 하나를 고르는 규칙을 정의하여 알고리즘 방향을 결정해야 합니다.</p>
+            </section>
+
+            <hr>
+
+            <!-- 1. 그리디의 본질 -->
+            <section>
+                <h2>1. 그리디의 본질 - "지금 최선"을 고르는 규칙 기반 알고리즘</h2>
+
+                <h3>요점</h3>
+                <ul>
+                    <li>그리디는 매 단계에서 "지금 당장 가장 좋아 보이는 선택"을 확정합니다.</li>
+                    <li>핵심은 "확정해도 미래 최적해가 망가지지 않는 구조"가 있을 때만 성립합니다.</li>
+                    <li>그리디는 보통 "정렬 + 한 번 스캔"으로 끝나도록 문제를 변형합니다.</li>
+                </ul>
+
+                <h3>1-1) "확정(Commit)"이 그리디의 정체성</h3>
+                <p>그리디는 한 번 고른 선택을 <strong>되돌리지 않습니다</strong>. 이 "확정" 때문에 빠르고 간단하지만, 동시에 위험합니다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>알고리즘</th>
+                            <th>특징</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DP</td>
+                            <td>"여러 경우"를 테이블에 담아 <strong>나중에</strong> 최적을 고름 (안전장치 있음)</td>
+                        </tr>
+                        <tr>
+                            <td>Greedy</td>
+                            <td>"한 경우"를 즉시 확정해서 <strong>끝까지</strong> 감 (안전장치 없음)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <blockquote>
+                    <p><strong>지금 이 선택을 확정해도, 미래의 최적해가 절대 망가지지 않는가?</strong></p>
+                </blockquote>
+
+                <h3>한 문장 요약</h3>
+                <ul>
+                    <li><strong>Greedy:</strong> 지금 이 선택을 확정해도 절대 손해가 없다고 믿고 앞으로 나아간다.</li>
+                    <li><strong>DP:</strong> 지금은 모르겠으니, 모든 경우를 저장해 두고 나중에 비교한다.</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 2. 그리디 필수 조건 2가지 -->
+            <section>
+                <h2>2. 그리디가 필수 조건 2가지: Greedy-choice + Optimal Substructure</h2>
+
+                <h3>(1) Greedy-choice property (탐욕 선택 성질)</h3>
+                <p>각 단계에서 '최선의 선택'을 했을 때 전체 문제에 대한 최적해를 구할 수 있는 경우를 말합니다.</p>
+                <div class="note">
+                    <p>"지금 당장 최선으로 보이는 선택을 해도, 어떤 최적해와도 충돌하지 않는다"가 핵심입니다. 더 정확히 말하면, <strong>최적해가 하나 이상 존재할 때, 그중 적어도 하나는 '내가 방금 선택한 탐욕 선택'을 포함하도록 바꿀 수 있어야</strong> 합니다.</p>
+                </div>
+
+                <h3>(2) Optimal substructure (최적 부분 구조)</h3>
+                <p>전체 문제의 최적해가 '부분 문제의 최적해로 구성'될 수 있는 경우를 말합니다.</p>
+                <div class="note">
+                    <p>첫 선택을 확정한 뒤 남는 문제가 "원래 문제와 동일한 형태의 더 작은 문제"가 되어야 합니다. 즉, <strong>현재 선택이 미래 문제를 이상하게 왜곡하지 않아야</strong> 합니다.</p>
+                </div>
+
+                <h3>교환 논증(Exchange Argument) 템플릿</h3>
+                <ol>
+                    <li>최적해 OPT가 하나 있다고 가정한다.</li>
+                    <li>OPT의 첫 선택(또는 어떤 위치의 선택)을 본다.</li>
+                    <li>그걸 내 그리디 선택 G로 바꾼 새로운 해 OPT'를 만든다.</li>
+                    <li>OPT'가 여전히 feasible(가능)이고, 값이 나빠지지 않음을 보인다.</li>
+                    <li>그러면 G를 포함하는 최적해가 존재한다 -> 첫 선택 확정 가능.</li>
+                </ol>
+            </section>
+
+            <hr>
+
+            <!-- 3. 그리디 판별 루틴 6단계 -->
+            <section>
+                <h2>3. 그리디 판별 루틴 6단계 (증명/반례/교환논증)</h2>
+                <p>그리디 문제를 만나면 아래 순서대로 "판별"부터 하시는 것이 안전합니다.</p>
+
+                <ol>
+                    <li><strong>완전탐색을 상상합니다.</strong> - 선택지가 단계별로 어떻게 분기되는지 떠올리십시오.</li>
+                    <li><strong>목표 함수(최대/최소)를 고정합니다.</strong> - 최대 개수인지, 최소 비용인지가 섞이면 정렬 기준이 틀어집니다.</li>
+                    <li><strong>선택을 확정해도 되는 구조인지 확인합니다.</strong> - 확정이 가능하려면, 선택이 이후의 최적성에 치명적인 잠금을 걸지 않아야 합니다.</li>
+                    <li><strong>정렬 기준 후보를 만들고 반례를 시도합니다.</strong> - 예: "종료시간 오름차순", "시작시간 오름차순", "길이 오름차순".</li>
+                    <li><strong>교환 논증 또는 불변식을 한 줄로 설계합니다.</strong> - "최적해의 첫 선택을 내 선택으로 바꿔도 손해가 없다"</li>
+                    <li><strong>동률 처리까지 규칙으로 고정합니다.</strong> - 정렬 기준이 같을 때 무엇을 먼저 둘지까지 규칙으로 못 박으셔야 합니다.</li>
+                </ol>
+
+                <div class="note">
+                    <p>이 루틴을 습관화하면 "그냥 그리디 같아서"가 아니라, "되는 그리디"만 고르게 됩니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 4. 정렬 + 한 번 훑기 -->
+            <section>
+                <h2>4. "정렬 + 한 번 훑기"가 왜 그리디의 표준 형태인가</h2>
+
+                <h3>핵심 명제</h3>
+                <p><strong>그리디의 본질은 '전역 우선순위를 한 번 고정하고, 이후 선택을 확정 실행하는 것'이다.</strong></p>
+                <ul>
+                    <li>전역 우선순위 고정 -> <code>정렬</code></li>
+                    <li>확정 실행 -> <code>한 번 스캔</code></li>
+                </ul>
+
+                <h3>정렬의 진짜 역할: "전역 정책(Policy)을 코드에 박아 넣기"</h3>
+                <p>정렬은 단순히 편의 기능이 아닙니다. 정렬은 <strong>알고리즘의 정책 선언</strong>입니다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>문제</th>
+                            <th>정렬 기준</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>활동 선택</td>
+                            <td>끝나는 시간 오름차순</td>
+                        </tr>
+                        <tr>
+                            <td>크루스칼 MST</td>
+                            <td>간선 비용 오름차순</td>
+                        </tr>
+                        <tr>
+                            <td>작업 스케줄링</td>
+                            <td>마감 빠른 순</td>
+                        </tr>
+                        <tr>
+                            <td>K개 최대합</td>
+                            <td>값 내림차순</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>시간복잡도</h3>
+                <p>정렬 + 스캔 구조의 시간복잡도: <strong>O(N log N) + O(N)</strong></p>
+            </section>
+
+            <hr>
+
+            <!-- 5. 그리디가 실패하는 패턴 6개 -->
+            <section>
+                <h2>5. 그리디가 실패하는 패턴 6개 (반례 제조법)</h2>
+
+                <h3>반례 제조의 기본 원칙</h3>
+                <ol>
+                    <li><strong>작게 만들 것</strong> (3~5개면 충분)</li>
+                    <li><strong>그리디 기준이 "당장 좋아 보이게" 만들 것</strong></li>
+                    <li><strong>하지만 전체 최적은 다른 선택이 되게 만들 것</strong></li>
+                </ol>
+
+                <h3>패턴 1: 지금 이득이 미래 선택지를 크게 제한하는 경우</h3>
+                <p>큰 구간 하나를 고르면 작은 구간 여러 개를 못 고름</p>
+
+                <h3>패턴 2: 비용/이득이 비선형으로 누적되는 경우</h3>
+                <p>"지금은 싸지만 나중에 비싸짐", "먼저 하면 할인/패널티가 생김"</p>
+
+                <h3>패턴 3: 동률 처리(Tie-break)가 결과를 바꾸는 경우</h3>
+                <p>동률이 많다는 건, 정렬 기준이 충분하지 않다는 신호입니다.</p>
+
+                <h3>패턴 4: 국소 최적 기준이 여러 개 충돌하는 경우</h3>
+                <p>"가장 짧은 것", "가장 빨리 끝나는 것", "가장 가치가 큰 것"이 동시에 떠오르면 위험 신호</p>
+
+                <h3>패턴 5: 선택이 숨은 상태를 만들어내는 경우</h3>
+                <p>"한 번만 가능", "이미 사용했는지 여부", "벽을 부쉈는지" -> DP/그래프 문제</p>
+
+                <h3>패턴 6: 가능/불가능 판단과 최적화가 섞여 있는 경우</h3>
+                <p>가능성 판단에서 틀리거나 최적화에서 틀리기 쉽습니다.</p>
+            </section>
+
+            <hr>
+
+            <!-- 6. 대표 문제 1: 활동 선택 -->
+            <section>
+                <h2>6. 대표 문제 1: 활동 선택(Interval Scheduling)</h2>
+
+                <h3>문제 정의</h3>
+                <p>시작/끝 시간이 있는 활동(회의)이 N개 있을 때, 서로 겹치지 않게 최대 몇 개를 선택할 수 있는가.</p>
+
+                <h3>정답 그리디</h3>
+                <p><strong>끝나는 시간이 가장 빠른 활동부터 선택합니다.</strong></p>
+
+                <div class="note">
+                    <p>이 정렬 기준이 중요한 이유는 "지금 하나를 고를 때, 이후에 선택할 수 있는 활동의 후보 집합을 최대화"하기 때문입니다. 끝나는 시간이 빠르면 빠를수록, 남는 시간 구간이 커져서 이후에 넣을 수 있는 활동이 많아집니다.</p>
+                </div>
+
+                <h3>정렬 기준 후보 3가지와 탈락 과정</h3>
+
+                <h4>(1) 시작 시간 오름차순 - 탈락</h4>
+                <p>반례: A: (1, 10), B: (2, 3), C: (3, 4), D: (4, 5)</p>
+                <p>시작 시간 기준이면 A를 먼저 선택 -> B, C, D를 전부 선택할 수 없음</p>
+
+                <h4>(2) 활동 길이 오름차순 - 탈락</h4>
+                <p>길이가 짧아도 끝이 늦으면 이후를 막습니다.</p>
+
+                <h4>(3) 종료 시간 오름차순 - 정답</h4>
+                <p>끝나는 시간이 이르면 다음 선택의 자유도를 최대화합니다.</p>
+
+                <h3>구현 코드</h3>
+                <pre><code class="language-python">def max_activities(intervals):
+    # 종료 시간 기준 오름차순 정렬
+    intervals.sort(key=lambda x: x[1])
+
+    count = 0
+    last_end = float('-inf')
+
+    for start, end in intervals:
+        if start >= last_end:
+            count += 1
+            last_end = end
+
+    return count
+
+# 테스트
+intervals = [
+    (1, 4), (2, 3), (3, 5), (0, 6),
+    (5, 7), (8, 9), (5, 9)
+]
+print(max_activities(intervals))  # 4</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 7. 대표 문제 2: 거스름돈 -->
+            <section>
+                <h2>7. 대표 문제 2: 거스름돈</h2>
+
+                <h3>문제 정의</h3>
+                <ul>
+                    <li>동전의 종류가 <code>coins = [c1, c2, ..., ck]</code>로 주어집니다.</li>
+                    <li>각 동전은 무한히 사용 가능합니다.</li>
+                    <li>금액 <code>amount</code>를 만들 때 사용한 <strong>동전 개수의 최소값</strong>을 구합니다.</li>
+                </ul>
+
+                <h3>가장 직관적인 그리디 전략</h3>
+                <p>"가장 큰 동전부터 가능한 만큼 사용한다."</p>
+
+                <h3>그리디가 깨지는 최소 반례</h3>
+                <ul>
+                    <li>동전: [1, 3, 4]</li>
+                    <li>금액: 6</li>
+                </ul>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>방식</th>
+                            <th>과정</th>
+                            <th>결과</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>그리디</td>
+                            <td>4 -> 1 -> 1</td>
+                            <td>3개</td>
+                        </tr>
+                        <tr>
+                            <td>최적</td>
+                            <td>3 + 3</td>
+                            <td>2개</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note">
+                    <p>거스름돈이 그리디로 풀린다는 것은 "동전 체계가 그리디에 친화적"이라는 추가 조건이 있는 특수한 경우입니다. 명시가 없으면, 최소 동전 개수는 대개 DP로 넘어가는 것이 안전합니다.</p>
+                </div>
+
+                <h3>그리디 vs DP 비교 코드</h3>
+                <pre><code class="language-python"># 그리디 방식 (일부 경우에만 동작)
+def greedy_coin_count(coins, amount):
+    coins.sort(reverse=True)
+    count = 0
+    for coin in coins:
+        count += amount // coin
+        amount %= coin
+    return count if amount == 0 else -1
+
+# DP 방식 (항상 최적)
+def dp_coin_count(coins, amount):
+    dp = [float('inf')] * (amount + 1)
+    dp[0] = 0
+
+    for i in range(1, amount + 1):
+        for coin in coins:
+            if coin <= i and dp[i - coin] + 1 < dp[i]:
+                dp[i] = dp[i - coin] + 1
+
+    return dp[amount] if dp[amount] != float('inf') else -1
+
+# 테스트
+coins = [1, 3, 4]
+amount = 6
+print(f"그리디: {greedy_coin_count(coins.copy(), amount)}")  # 3
+print(f"DP: {dp_coin_count(coins, amount)}")  # 2</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 8. 대표 문제 3: 최소 회의실 -->
+            <section>
+                <h2>8. 대표 문제 3: 최소 회의실</h2>
+
+                <h3>문제 정의</h3>
+                <ul>
+                    <li>시작 시간, 종료 시간을 가진 회의가 N개 주어집니다.</li>
+                    <li>회의들은 겹칠 수 있으며, 이 경우 서로 다른 회의실이 필요합니다.</li>
+                    <li>모든 회의를 진행하기 위해 필요한 <strong>회의실의 최소 개수</strong>를 구합니다.</li>
+                </ul>
+
+                <div class="note">
+                    <p>활동 선택 문제: 회의를 고른다 (선택 문제)<br>
+                    최소 회의실 문제: 회의를 모두 진행해야 한다 (자원 관리 문제)</p>
+                </div>
+
+                <h3>핵심 관찰</h3>
+                <blockquote>
+                    <p>회의실 개수는 <strong>어느 시점에서 동시에 진행 중인 회의의 최대 개수</strong>와 같다.</p>
+                </blockquote>
+
+                <h3>알고리즘: 정렬 + 최소 힙</h3>
+                <ol>
+                    <li>시작 시간 기준으로 정렬</li>
+                    <li>현재 진행 중인 회의들의 "끝나는 시간"을 최소 힙으로 관리</li>
+                    <li>새 회의를 볼 때, 가장 빨리 끝나는 회의가 이미 끝났으면 같은 방 재사용</li>
+                    <li>아니면 방을 하나 더 추가</li>
+                </ol>
+
+                <h3>구현 코드</h3>
+                <pre><code class="language-python">import heapq
+
+def min_meeting_rooms(meetings):
+    if not meetings:
+        return 0
+
+    # 시작 시간 기준 정렬
+    meetings.sort(key=lambda x: x[0])
+
+    # 종료 시간을 관리하는 최소 힙
+    heap = []
+
+    for start, end in meetings:
+        # 가장 빨리 끝나는 회의가 이미 끝났으면
+        if heap and start >= heap[0]:
+            heapq.heapreplace(heap, end)  # 방 재사용
+        else:
+            heapq.heappush(heap, end)  # 새 방 추가
+
+    return len(heap)
+
+# 테스트
+meetings = [(0, 30), (5, 10), (15, 20)]
+print(min_meeting_rooms(meetings))  # 2</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 9. 그리디 구현 체크리스트 -->
+            <section>
+                <h2>9. 그리디 구현 체크리스트</h2>
+                <p>그리디 구현을 하기 전에 아래를 먼저 고정하셔야 합니다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>항목</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>선택 규칙</strong></td>
+                            <td>"무엇이 더 우선인가"를 한 문장으로</td>
+                        </tr>
+                        <tr>
+                            <td><strong>정렬 기준</strong></td>
+                            <td>(primary, secondary)까지 포함해서</td>
+                        </tr>
+                        <tr>
+                            <td><strong>유지할 상태</strong></td>
+                            <td>스캔하면서 기억해야 하는 최소 정보 (예: 마지막 종료시간, 현재 합, 힙 등)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>불변식</strong></td>
+                            <td>"지금까지의 선택은 항상 최적해의 일부가 되도록 유지한다"를 말로 적기</td>
+                        </tr>
+                        <tr>
+                            <td><strong>동률 처리</strong></td>
+                            <td>같은 값일 때 무엇을 먼저 처리하는지</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>상태(State) 설계</h3>
+                <p>상태란 "지금까지의 선택 결과를 요약해서 다음 선택 가능 여부를 판단하는 정보"입니다.</p>
+                <ul>
+                    <li>활동 선택: <code>last_end</code></li>
+                    <li>최소 회의실: <code>현재 진행 중 회의들의 종료시간 최소 힙</code></li>
+                    <li>K개 최대합: <code>현재 선택한 개수 k</code></li>
+                </ul>
+
+                <h3>불변식(Invariant)</h3>
+                <blockquote>
+                    <p>"현재까지의 선택은 항상 어떤 최적해의 부분해가 된다."</p>
+                </blockquote>
+                <p>이 문장이 유지되지 않으면, 그리디는 그 순간부터 틀립니다.</p>
+            </section>
+
+            <hr>
+
+            <!-- 10. 실수 TOP 12 -->
+            <section>
+                <h2>10. 실수 TOP 12</h2>
+                <ol>
+                    <li>정렬 기준을 "그럴듯하게"로 고르고 증명/검증을 하지 않을 때</li>
+                    <li>동률 처리(secondary key)를 정하지 않을 때</li>
+                    <li><code>&lt;=</code> / <code>&lt;</code> 경계가 문제 정의와 맞지 않을 때 (끝=시작을 겹침으로 볼지)</li>
+                    <li>그리디가 안 되는 문제를 그리디로 풀려고 할 때 (반례가 쉬운데도)</li>
+                    <li>최대/최소 목표를 중간에 바꿀 때 (개수 최대 vs 시간 최소 혼동)</li>
+                    <li>조건을 누락할 때 (겹침 정의, 가능 범위)</li>
+                    <li>정렬 후 스캔 상태를 과하게 들고 감 (불필요 변수)</li>
+                    <li>정렬 없이 매번 최선 찾다가 O(N^2)로 터짐</li>
+                    <li>우선순위 큐가 필요한데 리스트로 처리함</li>
+                    <li>greedy-choice가 성립하는지 말로 설명을 못 함</li>
+                    <li>한 번 선택한 것을 "나중에 바꿀 수 있다"는 전제로 코드를 짬 (그리디와 충돌)</li>
+                    <li>작은 입력에서 수작업 검증을 안 함 (특히 동률 케이스)</li>
+                </ol>
+            </section>
+
+            <hr>
+
+            <!-- 연습 문제 -->
+            <section>
+                <h2>TODO Exercises</h2>
+
+                <h3>Exercise 1: 끝나는 시간 기준 선택 루프 만들기</h3>
+                <ul>
+                    <li>입력: (start, end) 쌍의 리스트 intervals</li>
+                    <li>end 오름차순, 동률이면 start 오름차순으로 정렬</li>
+                    <li>스캔하면서 last_end를 유지하고, 겹치지 않으면 선택 카운트 증가</li>
+                    <li>끝=시작은 겹치지 않는다고 가정 (start >= last_end)</li>
+                </ul>
+
+                <h3>Exercise 2: 거스름돈 그리디 루프</h3>
+                <ul>
+                    <li>입력: 동전 배열 coins (내림차순 정렬), 금액 amount</li>
+                    <li>큰 동전부터 amount에서 가능한 만큼 빼며 개수 누적</li>
+                    <li>마지막에 amount가 0이 아니면 "그리디 실패 가능" 출력</li>
+                    <li>1, 3, 4 동전과 amount=6을 넣어 그리디가 최적이 아님을 확인</li>
+                </ul>
+
+                <h3>Exercise 3: 반례 제조 연습</h3>
+                <ul>
+                    <li>잘못된 기준 A: 활동 선택에서 "길이가 짧은 회의부터" 고른다</li>
+                    <li>잘못된 기준 B: "시작 시간이 빠른 회의부터" 고른다</li>
+                    <li>회의 3~5개만으로 반례를 만드시오.</li>
+                    <li>왜 그 반례에서 해당 기준이 최적을 놓치는지 설명하시오.</li>
+                </ul>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="16-list-comprehension.html" class="prev">이전: List Comprehension</a>
+                <a href="18-design-pattern.html" class="next">다음: 디자인 패턴 23선</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

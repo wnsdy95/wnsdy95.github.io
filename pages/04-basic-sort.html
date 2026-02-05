@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. 기초 정렬 - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>4강 기초 정렬 알고리즘</h1>
+
+            <div class="toc">
+                <h3>구성표</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>순서</th>
+                            <th>섹션명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>정렬(Sort) 개념 및 용어</td></tr>
+                        <tr><td>2</td><td>버블 정렬 (Bubble Sort)</td></tr>
+                        <tr><td>3</td><td>선택 정렬 (Selection Sort)</td></tr>
+                        <tr><td>4</td><td>삽입 정렬 (Insertion Sort)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr>
+
+            <!-- 섹션: 정렬 개요 -->
+            <section>
+                <h2>정렬(Sort)</h2>
+                <p><strong>정렬(Sorting)</strong>: 데이터를 특정 기준(오름차순/내림차순)으로 재배열하는 과정.</p>
+                <p>정렬은 탐색 효율을 높이기 위한 <strong>기초 인프라</strong> 역할을 합니다.</p>
+
+                <h3>용어 설명</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>용어</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Adaptive</strong></td>
+                            <td>입력이 <strong>이미 상당히 정렬되어 있는 경우 매우 빠름</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stable</strong></td>
+                            <td>동일한 키 값을 가진 요소들의 <strong>상대적인 순서를 유지</strong>함</td>
+                        </tr>
+                        <tr>
+                            <td><strong>In-place</strong></td>
+                            <td>O(1)의 <strong>추가 메모리만 사용</strong>함. 즉, 별도의 배열이 필요 없음</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Online</strong></td>
+                            <td>데이터를 하나씩 받아가며 <strong>순차적으로 정렬 수행 가능</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>정렬 알고리즘 개요</h3>
+                <table class="small-text">
+                    <thead>
+                        <tr>
+                            <th>알고리즘</th>
+                            <th>평균 시간</th>
+                            <th>최악 시간</th>
+                            <th>공간</th>
+                            <th>안정성</th>
+                            <th>In-Place</th>
+                            <th>Online</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bubble Sort</td>
+                            <td>O(n^2)</td>
+                            <td>O(n^2)</td>
+                            <td>O(1)</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>Selection Sort</td>
+                            <td>O(n^2)</td>
+                            <td>O(n^2)</td>
+                            <td>O(1)</td>
+                            <td>X</td>
+                            <td>O</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>Insertion Sort</td>
+                            <td>O(n^2)</td>
+                            <td>O(n^2)</td>
+                            <td>O(1)</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>Merge Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(n)</td>
+                            <td>O</td>
+                            <td>X</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>Quick Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n^2)</td>
+                            <td>O(log n)</td>
+                            <td>X</td>
+                            <td>O/X</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>Heap Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(1)</td>
+                            <td>X</td>
+                            <td>O</td>
+                            <td>X</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 버블 정렬 -->
+            <section>
+                <h2>버블 정렬 (Bubble Sort)</h2>
+
+                <h3>특징</h3>
+                <ul>
+                    <li>버블 정렬은 가장 단순하고 기초적인 형태의 정렬입니다.</li>
+                    <li>버블 정렬은 거품이 허공에 떠오르는 모습에서 따온 이름입니다.</li>
+                    <li>인접한 두 원소를 비교해서 더 큰 수를 뒤로 보냅니다.</li>
+                    <li>가장 단순하지만 매우 느립니다.</li>
+                </ul>
+
+                <p>시간 복잡도가 O(n^2)로 느리지만, 코드가 단순하기 때문에 자주 애용된다. 버블 정렬은 인접한 두 원소를 검사하여 정렬하는 알고리즘이다. 버블 정렬이란 이름은, 각 element의 이동이 거품처럼 수면으로 올라오는 듯한 모습을 보이기 때문에 붙혀진 이름이다. 이를 반대 방향과 번갈아 수행하면 칵테일 정렬이 된다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>버블 정렬</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>적응형 Adaptive</td>
+                            <td>가능함</td>
+                            <td>스왑이 없을 경우 조기 종료 가능</td>
+                        </tr>
+                        <tr>
+                            <td>안정 정렬 Stable</td>
+                            <td>가능함</td>
+                            <td>인접 원소만 비교/교환</td>
+                        </tr>
+                        <tr>
+                            <td>제자리 In-place</td>
+                            <td>맞음</td>
+                            <td>추가 메모리 불필요</td>
+                        </tr>
+                        <tr>
+                            <td>온라인 Online</td>
+                            <td>아님</td>
+                            <td>실시간 정렬 불가, 전체 반복 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>작동 방식</h3>
+                <ol>
+                    <li>첫 번째 원소와 두 번째 원소를 비교 -> 순서가 틀리면 교환</li>
+                    <li>다음 원소 쌍으로 이동하면서 끝까지 반복</li>
+                    <li>1회를 마치면 가장 큰 원소가 맨 뒤로 정렬</li>
+                    <li>배열 전체를 다시 반복하면서, 점점 비교 범위를 줄여감</li>
+                </ol>
+
+                <h4>예시</h4>
+                <pre><code>1. 초기:    [5, 3, 8, 1]
+2. 1회전:   [3, 5, 1, 8]
+3. 2회전:   [3, 1, 5, 8]
+4. 3회전:   [1, 3, 5, 8] <- 정렬 완료</code></pre>
+
+                <h3>시간 복잡도</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>경우</th>
+                            <th>시간 복잡도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>최선 (Best)</td>
+                            <td>O(n)</td>
+                            <td>이미 정렬된 경우 (하나도 swap이 발생하지 않음)</td>
+                        </tr>
+                        <tr>
+                            <td>평균 (Average)</td>
+                            <td>O(n^2)</td>
+                            <td>일반적인 무작위 데이터</td>
+                        </tr>
+                        <tr>
+                            <td>최악 (Worst)</td>
+                            <td>O(n^2)</td>
+                            <td>역순으로 정렬된 데이터</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>구현</h3>
+                <pre><code class="language-python">def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+    return arr
+
+# 테스트
+nums = [5, 3, 8, 4, 2]
+print(bubble_sort(nums))  # [2, 3, 4, 5, 8]</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 선택 정렬 -->
+            <section>
+                <h2>선택 정렬 (Selection Sort)</h2>
+
+                <h3>특징</h3>
+                <ul>
+                    <li>선택 정렬은 배열에서 가장 작은(또는 큰) 값을 찾아서 앞쪽에 배치하는 방식으로 작동합니다.</li>
+                    <li>선택이라는 이름은 각 반복에서 최소값(또는 최대값)을 선택하여 정렬 위치에 배치하는 데서 유래합니다.</li>
+                    <li>한 번 배치된 원소는 이후에 다시 이동하지 않으므로, 단순하고 직관적인 구조입니다.</li>
+                    <li>하지만 모든 경우에 O(n^2) 시간 복잡도를 가지며, 대규모 데이터에는 비효율적입니다.</li>
+                </ul>
+
+                <p>선택 정렬은 비교 정렬이면서, 제자리 정렬(In-place) 방식입니다. 정렬 과정에서 교환 횟수는 최대 n-1번으로 적지만, 비교 연산은 약 n^2/2번 수행되며 이는 버블 정렬보다 효율적일 수도 있지만 <strong>안정성(Stability)</strong>이 없다는 단점이 있습니다. 안정성을 원할 경우엔 개량형 선택 정렬 등을 사용해야 합니다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>선택 정렬</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>적응형 Adaptive</td>
+                            <td>불가능</td>
+                            <td>데이터 상태에 관계없이 동일한 비교 횟수</td>
+                        </tr>
+                        <tr>
+                            <td>안정 정렬 Stable</td>
+                            <td>불가능</td>
+                            <td>동일한 값이 있어도 순서가 보장되지 않음</td>
+                        </tr>
+                        <tr>
+                            <td>제자리 In-place</td>
+                            <td>가능</td>
+                            <td>추가적인 메모리 불필요</td>
+                        </tr>
+                        <tr>
+                            <td>온라인 Online</td>
+                            <td>불가능</td>
+                            <td>새 데이터가 들어오면 처음부터 정렬해야 함</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>작동 방식</h3>
+                <ol>
+                    <li>배열에서 <strong>가장 작은 값을 찾음</strong></li>
+                    <li>찾은 값을 <strong>배열의 가장 앞쪽 위치와 교환</strong></li>
+                    <li>정렬된 첫 번째 원소를 제외하고 나머지에서 반복</li>
+                    <li>전체 데이터가 정렬될 때까지 반복</li>
+                </ol>
+
+                <h4>예시</h4>
+                <pre><code>1. 초기:    [5, 3, 8, 1]
+2. 1회전:   1을 선택 -> [1, 3, 8, 5]
+3. 2회전:   3은 이미 제자리 -> [1, 3, 8, 5]
+4. 3회전:   5을 선택 -> [1, 3, 5, 8] <- 정렬 완료</code></pre>
+
+                <h3>시간 복잡도</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>경우</th>
+                            <th>시간 복잡도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>최선 (Best)</td>
+                            <td>O(n^2)</td>
+                            <td>항상 전체 비교 필요</td>
+                        </tr>
+                        <tr>
+                            <td>평균 (Average)</td>
+                            <td>O(n^2)</td>
+                            <td>무작위 데이터</td>
+                        </tr>
+                        <tr>
+                            <td>최악 (Worst)</td>
+                            <td>O(n^2)</td>
+                            <td>역순이나 특수한 상황과 무관하게 동일</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>구현</h3>
+                <pre><code class="language-python">def selection_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    return arr
+
+# 테스트
+print(selection_sort([64, 25, 12, 22, 11]))  # [11, 12, 22, 25, 64]</code></pre>
+
+                <div class="note">
+                    <p><strong>요약</strong>: 선택 정렬은 구현이 간단하지만 느린 정렬 알고리즘으로, 학습 목적에는 적합하지만 실제 시스템에는 잘 사용되지 않습니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 삽입 정렬 -->
+            <section>
+                <h2>삽입 정렬 (Insertion Sort)</h2>
+
+                <h3>개요</h3>
+                <p>삽입 정렬은 <strong>간단하고 직관적인 정렬 알고리즘</strong>으로, 리스트를 <strong>앞에서부터 차례로 정렬된 상태를 유지하면서</strong> 확장해 나가는 방식입니다.</p>
+                <p>각 반복마다 하나의 요소를 올바른 위치에 삽입하여 <strong>정렬된 부분과 미정렬 부분</strong>으로 나누며 동작합니다.</p>
+                <p>퀵 정렬, 힙 정렬, 병합 정렬 등 고급 알고리즘보다 <strong>큰 데이터 집합에서는 느리지만</strong>, 작은 데이터나 부분적으로 정렬된 배열에서는 매우 효율적일 수 있습니다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>삽입 정렬</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>적응형 Adaptive</td>
+                            <td>가능</td>
+                            <td>거의 정렬된 배열에서는 매우 빠름 (O(n) 가능)</td>
+                        </tr>
+                        <tr>
+                            <td>안정 정렬 Stable</td>
+                            <td>가능</td>
+                            <td>동일 값 간의 기존 순서 유지</td>
+                        </tr>
+                        <tr>
+                            <td>제자리 In-place</td>
+                            <td>가능</td>
+                            <td>O(1) 추가 메모리 사용</td>
+                        </tr>
+                        <tr>
+                            <td>온라인 Online</td>
+                            <td>가능</td>
+                            <td>데이터를 하나씩 받아 순차적으로 정렬 수행 가능</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>작동 방식</h3>
+                <ol>
+                    <li>두 번째 원소부터 시작해 현재 원소를 이전 원소들과 비교</li>
+                    <li>주어진 위치보다 큰 원소들을 한 칸씩 오른쪽으로 이동</li>
+                    <li>현재 원소를 들어갈 올바른 위치에 삽입</li>
+                    <li>배열의 끝까지 반복하며 정렬된 부분을 확장</li>
+                </ol>
+
+                <h4>예시</h4>
+                <pre><code>1. 초기 배열: [5, 3, 8, 1]
+2. 1회전: [3, 5, 8, 1]
+3. 2회전: [3, 5, 8, 1] (변화 없음)
+4. 3회전: [1, 3, 5, 8] <- 정렬 완료</code></pre>
+
+                <h3>시간 복잡도</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>경우</th>
+                            <th>시간 복잡도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>최선 (Best)</td>
+                            <td>O(n)</td>
+                            <td>이미 정렬된 경우: 매 비교마다 바로 종료</td>
+                        </tr>
+                        <tr>
+                            <td>평균 (Average)</td>
+                            <td>O(n^2)</td>
+                            <td>무작위 입력의 경우</td>
+                        </tr>
+                        <tr>
+                            <td>최악 (Worst)</td>
+                            <td>O(n^2)</td>
+                            <td>역순인 입력의 경우 (모든 비교 및 이동 발생)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>구현</h3>
+                <pre><code class="language-python">def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and key < arr[j]:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr
+
+# 테스트
+print(insertion_sort([12, 11, 13, 5, 6]))  # [5, 6, 11, 12, 13]</code></pre>
+
+                <h3>장점</h3>
+                <ul>
+                    <li>구현이 쉽고 직관적</li>
+                    <li>작은 데이터셋에 대해 매우 효율적</li>
+                    <li>이미 정렬된 배열에 대해서는 선형 시간</li>
+                    <li>안정 정렬로서 중복 원소들의 순서를 보장</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li>큰 데이터셋에 대해 비효율적 O(n^2)</li>
+                    <li>많은 이동 연산을 요구하므로 데이터 크기가 클 경우 부적합</li>
+                </ul>
+
+                <div class="note">
+                    <p><strong>요약</strong>: 삽입 정렬은 <strong>부분적으로 정렬된 배열</strong>이나 <strong>실시간 데이터 처리</strong>에 유리한 알고리즘입니다. 학습 목적에도 자주 사용되며, 복잡한 정렬 알고리즘의 기초 개념을 이해하는 데 도움이 됩니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 비교 정리 -->
+            <section>
+                <h2>기초 정렬 알고리즘 비교</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>알고리즘</th>
+                            <th>최선</th>
+                            <th>평균</th>
+                            <th>최악</th>
+                            <th>안정성</th>
+                            <th>적합한 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>버블 정렬</td>
+                            <td>O(n)</td>
+                            <td>O(n^2)</td>
+                            <td>O(n^2)</td>
+                            <td>O</td>
+                            <td>학습용, 거의 정렬된 소규모 데이터</td>
+                        </tr>
+                        <tr>
+                            <td>선택 정렬</td>
+                            <td>O(n^2)</td>
+                            <td>O(n^2)</td>
+                            <td>O(n^2)</td>
+                            <td>X</td>
+                            <td>학습용, 메모리 제약 상황</td>
+                        </tr>
+                        <tr>
+                            <td>삽입 정렬</td>
+                            <td>O(n)</td>
+                            <td>O(n^2)</td>
+                            <td>O(n^2)</td>
+                            <td>O</td>
+                            <td>부분 정렬된 데이터, 실시간 데이터</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="tip">
+                    <h4>실무에서는?</h4>
+                    <p>실제 프로그래밍에서는 기초 정렬보다 효율적인 고급 정렬 알고리즘을 사용합니다:</p>
+                    <ul>
+                        <li><strong>Python의 sort()</strong>: Timsort (삽입 정렬 + 병합 정렬의 하이브리드)</li>
+                        <li><strong>시간 복잡도</strong>: 평균 O(n log n)</li>
+                        <li>기초 정렬은 알고리즘의 <strong>원리를 이해</strong>하고 <strong>면접 대비</strong>를 위해 학습합니다.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="03-search.html" class="prev">이전: 탐색 알고리즘</a>
+                <a href="05-linkedlist.html" class="next">다음: LinkedList</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

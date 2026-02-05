@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7. Heap & Priority Queue - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>7강 Heap & Priority Queue</h1>
+
+            <div class="toc">
+                <h3>구성표</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>순서</th>
+                            <th>섹션명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Heap 개념 & 원리</td></tr>
+                        <tr><td>2</td><td>Max Heap / Min Heap</td></tr>
+                        <tr><td>3</td><td>Heap 연산 (heapify_up, heapify_down)</td></tr>
+                        <tr><td>4</td><td>Heap 구현</td></tr>
+                        <tr><td>5</td><td>Priority Queue 개념 & 활용</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr>
+
+            <!-- 섹션: Heap 개념 -->
+            <section>
+                <h2>Heap 개념</h2>
+
+                <p>Heap은 <strong>완전 이진 트리</strong>의 일종으로서, <strong>Priority Queue</strong>의 구현을 위해 만들어진 자료 구조입니다. 그렇기 때문에 Heap과 Priority Queue는 동일어로 사용되는 경우가 많습니다.</p>
+
+                <p>여러 개의 값 중 <strong>최소 값</strong> 혹은 <strong>최대 값</strong>을 빠르게 찾기 위해 만들어졌으며, <strong>느슨한 정렬 상태</strong>를 유지합니다.</p>
+
+                <div class="note">
+                    <h4>완전 이진 트리 vs Heap</h4>
+                    <ul>
+                        <li><strong>완전 이진 트리</strong>: 완전한 정렬 상태 (왼쪽 < 오른쪽, 아래 < 위)</li>
+                        <li><strong>Heap</strong>: 느슨한 정렬 (아래 <= 위 만 유지), 중복 값 허용</li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <h4>참고: Heap 영역 vs 자료구조 Heap</h4>
+                    <p>컴퓨터의 stack 영역과 heap 영역이 있는데, 이때의 heap 영역은 자료구조 heap과는 다릅니다. "heap"이라는 단어가 '마구잡이로 쌓인 덩어리'라는 뜻이 있는데, 이 의미를 공유하고 있을 뿐입니다.</p>
+                </div>
+
+                <h3>장점</h3>
+                <ul>
+                    <li>max 혹은 min 값을 빠르게 구할 수 있음</li>
+                    <li>삽입과 삭제가 <strong>O(log n)</strong> 속도로 빠름</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li>검색의 시간 소요가 <strong>O(n)</strong>으로 느림 (완전한 정렬이 아니므로)</li>
+                    <li>정렬 상태 유지 overhead (삭제와 삽입 시 재정렬 필요)</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Heap 종류 -->
+            <section>
+                <h2>Heap 종류</h2>
+
+                <h3>Max Heap (최대 힙)</h3>
+                <ul>
+                    <li><strong>조건:</strong> 부모 노드의 키 값이 자식 노드의 키 값보다 항상 크거나 같음 (부모 >= 자식)</li>
+                    <li><strong>특징:</strong> 루트 노드는 힙의 모든 노드 중에서 <strong>가장 큰 값</strong>을 가짐</li>
+                </ul>
+
+                <pre><code>        100           <- 루트 (최대값)
+       /   \
+      50    70
+     /  \   /
+    20  30 60</code></pre>
+
+                <h3>Min Heap (최소 힙)</h3>
+                <ul>
+                    <li><strong>조건:</strong> 부모 노드의 키 값이 자식 노드의 키 값보다 항상 작거나 같음 (부모 <= 자식)</li>
+                    <li><strong>특징:</strong> 루트 노드는 힙의 모든 노드 중에서 <strong>가장 작은 값</strong>을 가짐</li>
+                </ul>
+
+                <pre><code>        10            <- 루트 (최소값)
+       /   \
+      20    30
+     /  \   /
+    50  40 60</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Heap 연산 -->
+            <section>
+                <h2>Heap 연산</h2>
+
+                <h3>용어 및 개념</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>연산</th>
+                            <th>의미</th>
+                            <th>복잡도</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>up-heap (heapify_up)</strong></td>
+                            <td>삽입 후 위로 끌어올림</td>
+                            <td>O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>down-heap (heapify_down)</strong></td>
+                            <td>루트/임의 위치에서 아래로 내림</td>
+                            <td>O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>heapify(i)</strong></td>
+                            <td>인덱스 i 서브트리만 정리 (=down-heap)</td>
+                            <td>O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>build-heap</strong></td>
+                            <td>배열 전체 힙화 (bottom-up)</td>
+                            <td><strong>O(n)</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>N번 삽입으로 빌드</strong></td>
+                            <td>N번 heappush (up-heap 누적)</td>
+                            <td>O(n log n)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note">
+                    <h4>heapify 용어 주의</h4>
+                    <ul>
+                        <li>함수 인자에 <strong>배열 하나</strong>만 받고 한 번에 힙으로 만들면 -> <strong>build-heap 의미 O(n)</strong></li>
+                        <li>인자에 <strong>인덱스 i</strong>가 있고 서브트리만 고치면 -> <strong>국소 heapify(i) = down-heap</strong></li>
+                    </ul>
+                </div>
+
+                <h3>Tree의 부모-자식 관계 공식 (배열 기반)</h3>
+                <ul>
+                    <li>왼쪽 자식의 index = <strong>(부모의 index) * 2</strong></li>
+                    <li>오른쪽 자식의 index = <strong>(부모의 index) * 2 + 1</strong></li>
+                    <li>부모의 index = <strong>(자식의 index) // 2</strong> (나머지 버림)</li>
+                </ul>
+
+                <pre><code>배열: [-1, 10, 20, 30, 50, 40, 60]
+       (0) (1) (2) (3) (4) (5) (6)  <- index
+
+트리로 표현:
+        index 1 (10)
+       /          \
+  index 2 (20)   index 3 (30)
+     / \            /
+    (4) (5)       (6)
+    50  40        60</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 기본 함수 -->
+            <section>
+                <h2>Heap 기본 함수</h2>
+
+                <h3>build_heap(arr) -> arr</h3>
+                <ul>
+                    <li><strong>정의:</strong> 배열을 받아 heap으로 만들어 반환</li>
+                    <li><strong>시간복잡도:</strong> <strong>O(n)</strong></li>
+                    <li>한 원소씩 add하면 O(n log n)이지만, bottom-up 방식으로 O(n) 달성</li>
+                </ul>
+
+                <h3>heappush(item) -> null</h3>
+                <ul>
+                    <li><strong>정의:</strong> heap 구조를 유지하며 item 추가</li>
+                    <li>up_heap 함수를 사용</li>
+                    <li><strong>시간복잡도:</strong> <strong>O(log n)</strong></li>
+                </ul>
+
+                <h3>heappop() -> item</h3>
+                <ul>
+                    <li><strong>정의:</strong> heap 구조를 유지하며 head(루트) 제거, 반환</li>
+                    <li>down_heap 함수를 사용</li>
+                    <li><strong>시간복잡도:</strong> <strong>O(log n)</strong></li>
+                </ul>
+
+                <h3>heapify_up(target)</h3>
+                <ul>
+                    <li>leaf node에서 head node까지 비교하며 올라감</li>
+                    <li>Min-heap: 자식이 부모보다 작으면 swap</li>
+                    <li><strong>시간복잡도:</strong> <strong>O(log n)</strong></li>
+                </ul>
+
+                <h3>heapify_down(target)</h3>
+                <ul>
+                    <li>head node에서 leaf node까지 비교하며 내려감</li>
+                    <li>Min-heap: 부모가 자식보다 크면 swap</li>
+                    <li><strong>시간복잡도:</strong> <strong>O(log n)</strong></li>
+                </ul>
+
+                <h3>nlargest(n, iterable) / nsmallest(n, iterable)</h3>
+                <ul>
+                    <li>n개의 가장 큰/작은 수를 반환</li>
+                    <li><strong>시간복잡도:</strong> <strong>O(n)</strong> (heap은 느슨한 정렬이므로 traversal 필요)</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Heap 구현 -->
+            <section>
+                <h2>Min Heap 구현 (Array 기반)</h2>
+
+                <pre><code class="language-python">class min_heap:
+    def __init__(self, heap=None):
+        self.heap = heap if heap else []
+        self.build_heap()
+
+    def build_heap(self):
+        # index 0은 사용하지 않음 (-1로 채움)
+        if self.heap and self.heap[0] != -1:
+            self.heap.append(self.heap[0])
+            self.heap[0] = -1
+        target = len(self.heap) - 1
+        # bottom-up heapify
+        for i in range(target // 2, 0, -1):
+            self.heapify_down(i)
+
+    def heappush(self, item):
+        self.heap.append(item)
+        self.heapify_up(len(self.heap) - 1)
+
+    def heappop(self):
+        if len(self.heap) < 2:
+            return "Error Raised: no more elements to pop."
+        head = self.heap[1]
+        self.heap[1] = self.heap.pop()
+        self.heapify_down(1)
+        return head
+
+    def compare_children(self, target):
+        left = target * 2
+        right = target * 2 + 1
+        if right < len(self.heap) and self.heap[right] < self.heap[left]:
+            return right
+        elif left < len(self.heap):
+            return left
+        return target
+
+    def heapify_up(self, target):
+        while target > 1 and self.heap[target] < self.heap[target // 2]:
+            self.heap[target], self.heap[target // 2] = \
+                self.heap[target // 2], self.heap[target]
+            target = target // 2
+
+    def heapify_down(self, target):
+        n = len(self.heap)
+
+        while target * 2 < n:
+            smaller = self.compare_children(target)
+            if smaller < n and self.heap[smaller] < self.heap[target]:
+                self.heap[smaller], self.heap[target] = \
+                    self.heap[target], self.heap[smaller]
+                target = smaller
+            else:
+                break</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Python heapq -->
+            <section>
+                <h2>Python heapq 라이브러리</h2>
+
+                <p>Python에서는 <code>heapq</code> 모듈을 통해 힙 자료구조를 쉽게 사용할 수 있습니다. 기본적으로 <strong>Min Heap</strong>으로 동작합니다.</p>
+
+                <pre><code class="language-python">import heapq
+
+# 리스트를 힙으로 변환
+heap = [8, 4, 3, 2, 4]
+heapq.heapify(heap)  # O(n)
+print(heap)  # [2, 4, 3, 8, 4]
+
+# 원소 추가
+heapq.heappush(heap, 5)
+print(heap)  # [2, 4, 3, 8, 4, 5]
+
+# 최소값 제거 및 반환
+min_val = heapq.heappop(heap)
+print(min_val)  # 2
+print(heap)     # [3, 4, 5, 8, 4]
+
+# 최소값 확인 (제거하지 않음)
+print(heap[0])  # 3
+
+# n개의 최소/최대값
+data = [1, 3, 5, 7, 9, 2, 4, 6, 8, 0]
+print(heapq.nsmallest(3, data))  # [0, 1, 2]
+print(heapq.nlargest(3, data))   # [9, 8, 7]</code></pre>
+
+                <h3>Max Heap 사용하기</h3>
+                <p>Python heapq는 Min Heap만 지원하므로, Max Heap을 사용하려면 <strong>값에 -1을 곱해서</strong> 사용합니다.</p>
+
+                <pre><code class="language-python">import heapq
+
+# Max Heap 구현
+heap = []
+heapq.heappush(heap, -3)  # 3을 넣을 때 -3으로
+heapq.heappush(heap, -1)
+heapq.heappush(heap, -5)
+
+# 최대값 꺼내기
+max_val = -heapq.heappop(heap)  # -1 곱해서 원래 값으로
+print(max_val)  # 5</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Priority Queue -->
+            <section>
+                <h2>Priority Queue (우선순위 큐)</h2>
+
+                <p>Priority Queue는 FIFO 순서가 아닌, <strong>우선 순위</strong>에 따라 순서가 결정되는 큐입니다. 일반적으로 <strong>Min-Heap</strong> 또는 <strong>Max-Heap</strong>을 통해 구현됩니다.</p>
+
+                <h3>Priority Queue vs 일반 Queue</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>일반 Queue</th>
+                            <th>Priority Queue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>순서 결정</td>
+                            <td>삽입 순서 (FIFO)</td>
+                            <td>우선순위</td>
+                        </tr>
+                        <tr>
+                            <td>삽입</td>
+                            <td>O(1)</td>
+                            <td>O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td>삭제</td>
+                            <td>O(1)</td>
+                            <td>O(log n)</td>
+                        </tr>
+                        <tr>
+                            <td>활용</td>
+                            <td>BFS, 대기열</td>
+                            <td>다익스트라, 작업 스케줄링</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>활용 사례</h3>
+                <ul>
+                    <li><strong>다익스트라 알고리즘</strong>: 최단 경로 탐색에서 가장 짧은 거리의 노드를 우선 처리</li>
+                    <li><strong>허프만 코딩</strong>: 빈도가 낮은 문자를 우선 처리</li>
+                    <li><strong>작업 스케줄링</strong>: 우선순위가 높은 작업 먼저 처리</li>
+                    <li><strong>이벤트 시뮬레이션</strong>: 시간순으로 이벤트 처리</li>
+                </ul>
+
+                <h3>Python에서 Priority Queue 사용</h3>
+                <pre><code class="language-python"># 방법 1: heapq 사용 (권장)
+import heapq
+
+pq = []
+heapq.heappush(pq, (3, "Task C"))  # (우선순위, 데이터)
+heapq.heappush(pq, (1, "Task A"))
+heapq.heappush(pq, (2, "Task B"))
+
+while pq:
+    priority, task = heapq.heappop(pq)
+    print(f"처리: {task} (우선순위: {priority})")
+# 출력:
+# 처리: Task A (우선순위: 1)
+# 처리: Task B (우선순위: 2)
+# 처리: Task C (우선순위: 3)
+
+# 방법 2: queue.PriorityQueue 사용 (스레드 안전)
+from queue import PriorityQueue
+
+pq = PriorityQueue()
+pq.put((3, "Task C"))
+pq.put((1, "Task A"))
+pq.put((2, "Task B"))
+
+while not pq.empty():
+    priority, task = pq.get()
+    print(f"처리: {task}")</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 정리 -->
+            <section>
+                <h2>Heap & Priority Queue 정리</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>연산</th>
+                            <th>시간복잡도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>heappush</td>
+                            <td>O(log n)</td>
+                            <td>원소 삽입</td>
+                        </tr>
+                        <tr>
+                            <td>heappop</td>
+                            <td>O(log n)</td>
+                            <td>최소/최대 원소 제거</td>
+                        </tr>
+                        <tr>
+                            <td>heapify</td>
+                            <td>O(n)</td>
+                            <td>배열을 힙으로 변환</td>
+                        </tr>
+                        <tr>
+                            <td>peek (heap[0])</td>
+                            <td>O(1)</td>
+                            <td>최소/최대 원소 확인</td>
+                        </tr>
+                        <tr>
+                            <td>검색</td>
+                            <td>O(n)</td>
+                            <td>특정 원소 찾기</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="tip">
+                    <h4>코딩테스트 팁</h4>
+                    <ul>
+                        <li><strong>"K번째 큰/작은 수"</strong> 문제 -> Heap 사용</li>
+                        <li><strong>다익스트라 알고리즘</strong>에서 필수로 사용</li>
+                        <li>Python에서는 <code>import heapq</code>로 바로 사용 가능</li>
+                        <li>Max Heap이 필요하면 <strong>값에 -1을 곱해서</strong> 사용</li>
+                        <li>튜플로 (우선순위, 데이터) 형태로 넣으면 자동 정렬</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="06-stack-queue.html" class="prev">이전: Stack & Queue & Deque</a>
+                <a href="08-advanced-sort.html" class="next">다음: 고급 정렬</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

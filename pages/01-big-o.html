@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. Big-O & 기본 패턴 - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>1강 알고리즘 기본기와 Big-O 표기법</h1>
+            <p class="intro">이 강의에서는 가장 기본적으로 사용되는 여러 기본기 알고리즘과 Big-O 표기법에 대해 복습을 목표로 합니다.</p>
+
+            <hr>
+
+            <!-- 섹션: 환경 설정 -->
+            <section>
+                <h2>Python Download & Jupyter Notebook Download</h2>
+
+                <h3>VScode</h3>
+                <ul>
+                    <li><a href="https://code.visualstudio.com/download" target="_blank">https://code.visualstudio.com/download</a></li>
+                    <li>OS에 맞게 다운로드</li>
+                </ul>
+
+                <h3>파이썬</h3>
+                <ul>
+                    <li><strong>Windows</strong>
+                        <ul>
+                            <li><a href="https://www.python.org/downloads/windows/" target="_blank">https://www.python.org/downloads/windows/</a></li>
+                            <li>Download Windows installer (64-bit) 선택</li>
+                        </ul>
+                    </li>
+                    <li><strong>MacOS</strong>
+                        <ul>
+                            <li><a href="https://www.python.org/downloads/macos/" target="_blank">https://www.python.org/downloads/macos/</a></li>
+                            <li>Latest Python 3 Release - Python 3.14.0 선택</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3>Jupyter Notebook</h3>
+                <ul>
+                    <li>VScode 에서 Ctrl + Shift + X 단축키로 Extensions 창 열기</li>
+                    <li>Jupyter 검색 후 최상단 다운로드</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Jupyter Notebook 기본 사용법 -->
+            <section>
+                <h2>Jupyter Notebook 기본 사용법</h2>
+                <ul>
+                    <li>셀을 실행하려면 <kbd>Shift + Enter</kbd></li>
+                    <li>셀은 두 종류가 있습니다: <strong>Code</strong> / <strong>Markdown</strong></li>
+                    <li>Code는 실행되고, Markdown은 설명문을 작성할 때 사용됩니다.</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 알고리즘이란? -->
+            <section>
+                <h2>알고리즘이란?</h2>
+                <p>알고리즘은 문제 해결을 하기 위한 <strong>절차(steps)</strong> 이다.</p>
+                <p>입력(Input)을 받아 처리(Process)하고, 결과(Output)을 만드는 과정이다.</p>
+
+                <h3>알고리즘의 좋은 기준</h3>
+                <ul>
+                    <li><strong>정확성</strong>: 문제를 올바르게 해결</li>
+                    <li><strong>효율성</strong>: 시간, 메모리 최소화</li>
+                    <li><strong>명확성</strong>: 이해하기 쉬운 절차</li>
+                    <li><strong>유한성</strong>: 끝이 있어야 함</li>
+                    <li><strong>재현성</strong>: 같은 입력 -> 같은 결과 도출</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Big-O Notation -->
+            <section>
+                <h2>Big-O Notation</h2>
+
+                <h3>시간 복잡도란</h3>
+                <blockquote>
+                    <p>입력의 크기에 N에 따라 알고리즘이 얼마나 오래 걸리는지를 나타내는 지표이다.</p>
+                    <p>보통 상한선을 기준으로 하며, 상한선은 최악을 의미하지 않는다. Big-O는 최선의 상한선을 의미한다.</p>
+                    <p>좋은 참고 자료: <a href="https://www.acmicpc.net/blog/view/136" target="_blank">백준 블로그</a></p>
+                </blockquote>
+
+                <h3>예시</h3>
+                <p>배열 <code>[1,3,7,9]</code> 의 모든 값을 더한다고 생각해보자.</p>
+
+                <pre><code class="language-python">arr = [1,3,7,9]
+total = 0
+for x in arr:
+    total += x
+
+print(total)  # 출력: 20</code></pre>
+
+                <p>위의 코드는 <em>배열의 길이만큼 반복</em> 한다. 즉, 받은 입력:N 만큼 돌아감으로, <strong>O(N)</strong>으로 표기한다.</p>
+
+                <h3>왜 시간 복잡도가 중요할까?</h3>
+                <p>N이 커짐에 따라 실행 시간 차이가 폭발적으로 커지기 때문이다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>복잡도</th>
+                            <th>N=1,000</th>
+                            <th>N=1,000,000</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>O(log N)</td>
+                            <td>10</td>
+                            <td>20</td>
+                        </tr>
+                        <tr>
+                            <td>O(N)</td>
+                            <td>1,000</td>
+                            <td>1,000,000</td>
+                        </tr>
+                        <tr>
+                            <td>O(N^2)</td>
+                            <td>1,000,000</td>
+                            <td>1,000,000,000,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Big-O 표기법 규칙</h3>
+                <p>Big-O는 <strong>가장 큰 항(term)만 남기는 표기법</strong> 이다.</p>
+                <ul>
+                    <li>3N + 5 = O(3N + 5) = <strong>O(N)</strong></li>
+                    <li>2N^2 + 4N = <strong>O(N^2)</strong></li>
+                    <li>N log N + N = <strong>O(N log N)</strong></li>
+                </ul>
+
+                <pre><code class="language-python">n = int(input())
+
+for i in range(n):
+    print(1)
+for i in range(n):
+    print(1)
+for i in range(n):
+    print(1)
+
+for i in range(5):
+    print(1)</code></pre>
+
+                <p>위의 예시에서 받은 입력:n, 반복문이 3번 돌아간다. Big-O는 상수번은 O(1)로 count하고, 입력은 O(n)으로 카운트하기 때문에, <strong>O(n)</strong>으로 표기한다.</p>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Big-O의 대표적 종류 -->
+            <section>
+                <h2>Big-O의 대표적 종류</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Big-O</th>
+                            <th>이름</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>O(1)</td>
+                            <td>상수 시간</td>
+                            <td>배열 인덱스 접근</td>
+                        </tr>
+                        <tr>
+                            <td>O(log N)</td>
+                            <td>로그 시간</td>
+                            <td>이진 탐색</td>
+                        </tr>
+                        <tr>
+                            <td>O(N)</td>
+                            <td>선형 시간</td>
+                            <td>단순 반복</td>
+                        </tr>
+                        <tr>
+                            <td>O(N log N)</td>
+                            <td>준선형</td>
+                            <td>퀵/병합 정렬</td>
+                        </tr>
+                        <tr>
+                            <td>O(N^2)</td>
+                            <td>이중 반복</td>
+                            <td>버블/선택 정렬</td>
+                        </tr>
+                        <tr>
+                            <td>O(2^N)</td>
+                            <td>지수</td>
+                            <td>완전탐색 (부분 집합)</td>
+                        </tr>
+                        <tr>
+                            <td>O(N!)</td>
+                            <td>팩토리얼</td>
+                            <td>N-Queen 완전 탐색</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 기본기 필수 암기 -->
+            <section>
+                <h2>기본기 필수 암기</h2>
+                <p>알고리즘 문제를 풀 때, 필수적으로 사용되는 로직 패턴이 있습니다. 웬만하면 외우되, 문제가 풀리지 않는다면, 다시 읽어보고 적용가능한 것을 찾아보도록 합니다.</p>
+
+                <!-- 1. 기본 반복/탐색 패턴 -->
+                <h3>1. 기본 반복/탐색 패턴</h3>
+
+                <h4>배열 순회</h4>
+                <pre><code class="language-python">arr = [1, 2, 3, 4]
+for x in arr:
+    print(x)</code></pre>
+
+                <h4>인덱스 기반 순회</h4>
+                <pre><code class="language-python">arr = [1, 2, 3, 4]
+for i in range(len(arr)):  # [0, 4)
+    print(arr[i])</code></pre>
+
+                <h4>최대/최소 갱신</h4>
+                <pre><code class="language-python">import math
+
+mx = -math.inf
+for x in arr:
+    if x > mx:
+        mx = x
+
+# 또는 내장 함수 사용
+min(x, y)
+max(x, y)</code></pre>
+
+                <h4>누적합</h4>
+                <pre><code class="language-python">s = 0
+for x in arr:
+    s += x</code></pre>
+
+                <!-- 2. 문자열 처리 패턴 -->
+                <h3>2. 문자열 처리 패턴</h3>
+
+                <h4>문자열 뒤집기 (기본 방식)</h4>
+                <pre><code class="language-python"># 가장 기본적인 방식이다.
+arr = [1, 2, 3, 4]
+back = len(arr) - 1
+print(arr)
+for i in range(len(arr) // 2):
+    x = arr[i]
+    arr[i] = arr[back]
+    arr[back] = x
+    back -= 1
+
+print(arr)  # [4, 3, 2, 1]</code></pre>
+
+                <h4>문자열 뒤집기 (파이썬 문법 활용)</h4>
+                <pre><code class="language-python"># 파이썬의 기본 문법을 활용한 방식이다.
+arr = [1, 2, 3, 4]
+back = len(arr) - 1
+for i in range(len(arr) // 2):
+    arr[i], arr[back] = arr[back], arr[i]  # 동시에 바뀜
+    back -= 1
+
+print(arr)  # [4, 3, 2, 1]</code></pre>
+
+                <h4>문자열 뒤집기 (슬라이싱)</h4>
+                <pre><code class="language-python"># 파이썬의 슬라이싱 문법을 활용한 방식이다.
+s = [1, 2, 3, 4]
+s[::-1]
+
+print(s)  # [1, 2, 3, 4] - 결과가 저장되지 않는다.
+s = s[::-1]  # 그러므로, 꼭 저장한다.
+print(s)  # [4, 3, 2, 1]</code></pre>
+
+                <div class="note">
+                    <p><strong>왜 저장되지 않을까?</strong></p>
+                    <p><code>arr[::-1]</code> 문법은 새 객체를 반환하기 때문이다. 반면, 같은 로직의 함수 <code>reverse()</code>가 있다. <code>reverse()</code> 함수는 None을 리턴하지만, 기존의 객체를 변환한다.</p>
+                </div>
+
+                <pre><code class="language-python">arr = [1, 2, 3, 4]
+arr.reverse()
+print(arr)  # [4, 3, 2, 1]</code></pre>
+
+                <h4>부분 문자열 찾기 (Brute-Force)</h4>
+                <pre><code class="language-python">sentence = "Algorithm is the best Study of the world. Alan Mathison Turing is Smarter than Albert Einstein."
+
+word = "Alan"
+for i in range(len(sentence) - len(word) + 1):
+    if sentence[i:i + len(word)] == word:  # 슬라이싱 뒷 부분은 항상 -1 까지
+        print(f"{i}부터 {i+len(word) - 1}")  # 출력: 42부터 45</code></pre>
+
+                <h4>문자 빈도 카운팅</h4>
+                <pre><code class="language-python">from collections import Counter
+
+word = "Alan"
+cnt = Counter(word)
+
+A = cnt["A"]
+print(f"cnt: {cnt}, A: {A}")
+# 출력: cnt: Counter({'A': 1, 'l': 1, 'a': 1, 'n': 1}), A: 1</code></pre>
+
+                <h4>투 포인터로 연속 부분 문자열 탐색</h4>
+                <pre><code class="language-python"># 기본 토대
+# l = 0
+# for r in range(n):
+#     while 조건 안 맞으면:
+#         l += 1
+
+# 목적: 같은 문자가 한 문자열안에 중복으로 들어오지 못하게 막는다.
+s = "abcabcbb"
+n = len(s)
+
+l = 0  # left
+used = set()
+
+for r in range(n):  # right
+    while s[r] in used:
+        used.remove(s[l])
+        l += 1
+
+    used.add(s[r])
+    print(s[l:r + 1])
+    print(used)</code></pre>
+
+                <h4>응용 투 포인터 / 슬라이딩 윈도우</h4>
+                <pre><code class="language-python"># arr[l:r]의 합이 언제나 K 이하가 되도록 l을 자동으로 조정하면서 윈도우 유지
+# 문제: 모든 합이 K의 이하가 되는 모든 구간을 구하라
+arr = [1, 2, 3, 4, 5]
+K = 7
+n = len(arr)
+
+l = 0  # left
+cur = 0
+
+for r in range(n):  # right
+    cur += arr[r]  # current 약자(현재 값)
+
+    while cur > K:
+        cur -= arr[l]
+        l += 1
+
+    print(f"left: {l}, right: {r}, cur:{cur}")</code></pre>
+
+                <!-- 3. 정렬 패턴 -->
+                <h3>3. 정렬 패턴</h3>
+
+                <h4>기본 정렬</h4>
+                <p>파이썬에는 두가지 기본 정렬 함수가 있다: <strong>sort()</strong>와 <strong>sorted()</strong></p>
+
+                <div class="note">
+                    <h5>sort()</h5>
+                    <p>이 메서드는 리스트의 함수이며, 입력값으로는 리스트만 받을 수 있다. 이 메서드는 큰 시퀀스를 정렬할 때 메모리를 아끼기 위해, 리스트 자체를 직접(in-place) 변경하는 방식으로 작동한다. 그리고 이 메서드는 리턴값을 반환하지 않는다.</p>
+
+                    <h5>sorted()</h5>
+                    <p>sort 메서드와 마찬가지로 stable 함수이며, stable하다는 것은 비교했을 때 값이 같은 것들은 비교 후에도 원래 서로 간의 순서가 그대로 유지된다는 의미이다. sorted() 메서드는 iterable 안의 요소들로부터 새로운 정렬된 리스트를 반환한다. 원본은 건드리지 않고 새로운 리스트를 만들어 반환한다.</p>
+                </div>
+
+                <pre><code class="language-python">arr = [4, 3, 2, 1]
+arr.sort()
+print(f"arr 원본: {arr}")  # arr 원본: [1, 2, 3, 4]
+
+arr = [4, 3, 2, 1]
+print(f"arr 원본: {arr}, sorted(arr): {sorted(arr)}")
+# arr 원본: [4, 3, 2, 1], sorted(arr): [1, 2, 3, 4]
+arr2 = sorted(arr)
+print(arr)  # [4, 3, 2, 1]</code></pre>
+
+                <h4>정렬 + key와 lambda</h4>
+                <p>파이썬에서는 key를 사용하여 정렬 할 수 있다. 이는 sort(), sorted() 메서드에서 모두 활용 가능하다.</p>
+
+                <div class="note">
+                    <h5>lambda 함수란?</h5>
+                    <p>파이썬에는 lambda라는 함수가 있다. 이 함수는 영어로는 Anonymous function이며, 해석하자면 익명 함수라는 의미를 갖고 있다.</p>
+                    <p><strong>왜 쓰나요?</strong> 함수를 만들 때는 def와 매개변수, 그리고 return을 함께 사용한다. 하지만, lambda는 이 일련의 과정을 생략하며, 이름 없는 일회성 함수를 만드는 것을 가능하게 해준다. lambda 함수의 장점은 메모리 절약과 간결성에 있다.</p>
+                </div>
+
+                <pre><code class="language-python"># method version
+def add_one(x):
+    return x + 1
+
+# lambda version
+# lambda x : x + 1
+
+x = 1
+x = add_one(x)
+
+y = 1
+f = lambda y : y + 1
+y = f(y)
+
+print(f"x 값: {x},  y 값: {y}")  # x 값: 2,  y 값: 2</code></pre>
+
+                <h4>정렬 + key 사용 방법</h4>
+                <pre><code class="language-python">arr = [(1,2),(1,3),(4,4),(2,3)]
+arr.sort(key = lambda x: (x[0], -x[1]))  # x[0] 기준 오름차순, x[1] 기준 내림차순
+print(arr)  # [(1, 3), (1, 2), (2, 3), (4, 4)]
+
+arr = [(1,2),(1,3),(4,4),(2,3)]
+print(sorted(arr, key=lambda x:(x[0], -x[1])))
+# [(1, 3), (1, 2), (2, 3), (4, 4)]
+print(arr)  # sorted는 기존 list를 수정하지 않음</code></pre>
+
+                <h4>커스텀 정렬 후 그리디 적용</h4>
+                <p>회의실 배정 / 가장 많은 활동 / 가장 빨리 끝나는 것 문제에 활용</p>
+
+                <pre><code class="language-python"># 기본적인 골자는 모두 같다.
+arr = [
+    (1, 4), (3, 5), (0, 6), (5, 7), (3, 9),
+    (5, 9), (6, 10), (8, 11), (8, 12), (2, 14), (12, 16)
+]
+
+# sort()
+arr.sort(key = lambda x : x[1])
+
+# 또는 sorted()
+arr = sorted(arr, key = lambda x : x[1])
+print(arr)</code></pre>
+
+                <h5>예시 1) 회의실 배정</h5>
+                <p><strong>문제:</strong> N개의 회의가 주어진다. 각 회의는 (시작시간, 종료시간) 형태이다. 회의가 서로 겹치지 않도록, 최대한 많은 회의를 선택하라. 단, 회의는 겹치지 않는한 끝나자마자 바로 다음회의를 즉각적으로 참여 할 수 있다.</p>
+
+                <pre><code class="language-python">import math
+
+def meetings(schedule):
+    sort_schedule = sorted(schedule, key=lambda x:x[1])
+    cnt = 0
+    last_end = -math.inf
+    chosen = []
+
+    for s, e in sort_schedule:
+        if s >= last_end:
+            cnt += 1
+            last_end = e
+            chosen.append((s, e))
+    return cnt, chosen
+
+arr = [
+    (1, 4), (3, 5), (0, 6), (5, 7), (3, 9),
+    (5, 9), (6, 10), (8, 11), (8, 12), (2, 14), (12, 16)
+]
+cnt, chosen = meetings(arr)
+print(f"count: {cnt}, chosen meetings: {chosen}")
+# count: 4, chosen meetings: [(1, 4), (5, 7), (8, 11), (12, 16)]</code></pre>
+
+                <h5>예시 2) 회의실 최소 개수</h5>
+                <p><strong>문제:</strong> N개의 회의 구간이 주어진다. 모든 회의를 진행하기 위해 필요한 최소 회의실 수를 구하라.</p>
+
+                <pre><code class="language-python">import heapq
+
+def meeting_room(schedule):
+    if not schedule:
+        return 0
+    sorted_schedule = sorted(schedule, key=lambda x:x[0])  # 시작 시간 기준으로 정렬
+
+    heap = []
+
+    for s, e in sorted_schedule:  # s는 start, e는 end
+        if heap and s >= heap[0]:  # 이전 회의가 끝났으면
+            heapq.heapreplace(heap, e)  # 방 재사용
+        else:
+            heapq.heappush(heap, e)
+    return len(heap)
+
+arr = [(0,30),(5,10),(15,20),(25,40)]
+print(f"최소 회의실 개수: {meeting_room(arr)}")  # 최소 회의실 개수: 2</code></pre>
+
+                <!-- 4. 해시 / 딕셔너리 패턴 -->
+                <h3>4. 해시 / 딕셔너리 패턴</h3>
+
+                <h4>빈도 세기 (frequency counting)</h4>
+                <pre><code class="language-python">d = {}
+arr = [1, 1, 1, 3, 2, 3, 4, 4, 4]
+for x in arr:
+    d[x] = d.get(x, 0) + 1
+print(d)  # {1: 3, 3: 2, 2: 1, 4: 3}</code></pre>
+
+                <div class="note">
+                    <p>파이썬 dictionary의 <code>get()</code>은 주어진 key에 해당하는 값을 반환하는 메서드입니다.</p>
+                    <ul>
+                        <li><code>get(key, default_value)</code></li>
+                        <li>디폴트 값은 해당 key가 존재하지 않을 시 반환되는 값입니다.</li>
+                        <li>만약 default_value를 지정하지 않았다면, <code>None</code>을 반환합니다.</li>
+                    </ul>
+                </div>
+
+                <h4>존재 여부 체크 (membership)</h4>
+                <pre><code class="language-python"># 해시 기반 O(1)에 가깝게 멤버십 검사
+if target in d:
+    ...
+
+# set이 더 가볍고 직관적
+s = set(arr)
+if target in s:
+    ...</code></pre>
+
+                <h4>(value -> index) 매핑</h4>
+                <pre><code class="language-python">arr = ["a", "b", "c", "b"]
+mp = {}
+for i, x in enumerate(arr):
+    # 파이썬 enumerate은 리스트를 받아 index와 함께 반환
+    mp[x] = i
+print(mp)  # {'a': 0, 'b': 3, 'c': 2} - 중복 값은 마지막 index로 갱신</code></pre>
+
+                <pre><code class="language-python"># 가장 처음 index가 필요하면 setdefault 사용
+mp = {}
+arr = ["a", "b", "c", "b"]
+for i, x in enumerate(arr):
+    mp.setdefault(x, i)  # 처음 것만 고정
+print(mp)  # {'a': 0, 'b': 1, 'c': 2}</code></pre>
+
+                <!-- 5. 투포인터 패턴 -->
+                <h3>5. 투포인터 패턴 (슬라이딩 윈도우)</h3>
+                <p>투포인터는 두 개의 포인터를 같이 움직이며 문제를 해결한다. 쉽게 말해, 투포인터는 두 개의 index를 활용하여 부분 배열/구간을 처리하는 기법이고, 특히 슬라이딩 윈도우는 연속된 구간을 유지하면서 조건을 만족시키는 기법이다.</p>
+
+                <h4>정렬된 배열에서 두 수의 합 찾기 (two-sum)</h4>
+                <pre><code class="language-python">l, r = 0, len(arr) - 1
+
+while l < r:
+    s = arr[l] + arr[r]
+    if s == target:
+        ...
+    elif s < target:
+        l += 1
+    else:
+        r -= 1</code></pre>
+
+                <h4>슬라이딩 윈도우 합 유지 (Sum <= K 유지)</h4>
+                <pre><code class="language-python">s = 0
+l = 0
+for r in range(n):
+    s += arr[r]
+
+    while s > K:
+        s -= arr[l]
+        l += 1</code></pre>
+
+                <!-- 6. 스택 / 큐 패턴 -->
+                <h3>6. 스택 / 큐 패턴</h3>
+
+                <h4>괄호 검사</h4>
+                <pre><code class="language-python">s = "(((())))"
+
+stack = []
+check = True
+for ch in s:
+    if ch == '(':
+        stack.append(ch)
+    else:
+        if not stack:
+            check = False
+            break
+        stack.pop()
+if stack:
+    check = False
+
+print(check)  # True</code></pre>
+
+                <div class="note">
+                    <ul>
+                        <li>여는 괄호가 나오면 push</li>
+                        <li>닫는 괄호가 나오면 pop</li>
+                        <li>중간에 pop 하려는데 stack이 비었으면 False -> 여는 괄호가 부족한 경우</li>
+                        <li>마지막에 stack이 남아있어도 False -> 닫는 괄호가 부족한 경우</li>
+                    </ul>
+                </div>
+
+                <h4>단조 스택 (Monotonic Stack)</h4>
+                <pre><code class="language-python">stack = []
+for i in range(n):
+    while stack and arr[stack[-1]] < arr[i]:
+        stack.pop()
+    stack.append(i)</code></pre>
+
+                <h5>예시: 오큰수</h5>
+                <p><strong>문제:</strong> 정수 배열 arr가 주어진다. 각 인덱스 i에 대해, 오른쪽에서 처음으로 arr[i] 보다 큰 값을 출력하라. 없으면 -1.</p>
+
+                <pre><code class="language-python">def next_greater(arr):
+    n = len(arr)
+    ans = [-1] * n
+    stack = []
+    for i in range(n):
+        while stack and arr[stack[-1]] < arr[i]:
+            idx = stack.pop()
+            ans[idx] = arr[i]
+        stack.append(i)
+    return ans
+
+arr = [2, 1, 5, 3, 4]
+print(next_greater(arr))  # [5, 5, -1, 4, -1]</code></pre>
+
+                <h4>BFS 기본</h4>
+                <pre><code class="language-python">from collections import deque
+
+# 시작 노드
+start = 0
+
+# 그래프 (인접 리스트)
+graph = [
+    [1, 2],   # 0번 노드 -> 1, 2로 갈 수 있음
+    [3],      # 1번 노드 -> 3
+    [3],      # 2번 노드 -> 3
+    []        # 3번 노드 -> 없음
+]
+
+# 방문 배열
+visited = [0] * len(graph)
+visited[start] = 1
+
+q = deque([start])
+while q:
+    x = q.popleft()
+    print(f"현재 노드: {x}")
+    for nx in graph[x]:  # nx는 next node의 약자
+        if not visited[nx]:
+            visited[nx] = 1
+            q.append(nx)</code></pre>
+
+                <div class="note">
+                    <h5>BFS 사용 시점</h5>
+                    <ul>
+                        <li>최단거리 (가중치 없을 때)</li>
+                        <li>미로 탐색</li>
+                        <li>그림 영역 세기</li>
+                        <li>섬 개수 찾기</li>
+                        <li>트리 level 순회</li>
+                        <li>그래프 전체 탐색</li>
+                        <li>최소 이동 횟수, 최소 단계 문제</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <span class="prev disabled">이전</span>
+                <a href="02-brute-force.html" class="next">다음: Brute-Force & Recursion</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

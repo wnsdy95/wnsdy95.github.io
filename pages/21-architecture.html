@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>21. 아키텍처 설계 - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>백엔드 아키텍처 설계 완벽 가이드</h1>
+            <p class="intro">소프트웨어 아키텍처는 시스템의 기본 구조를 정의하고, 품질 속성(성능, 확장성, 유지보수성 등)을 달성하기 위한 설계 결정의 집합입니다. 올바른 아키텍처 설계는 시스템의 성공과 장기적인 유지보수성을 결정짓는 핵심 요소입니다.</p>
+
+            <hr>
+
+            <!-- 1. 소프트웨어 아키텍처 기초 -->
+            <section>
+                <h2>1. 소프트웨어 아키텍처 기초</h2>
+
+                <h3>아키텍처란 무엇인가</h3>
+                <p>소프트웨어 아키텍처는 시스템의 <strong>구조(Structure)</strong>, <strong>행위(Behavior)</strong>, 그리고 이를 구성하는 요소들 간의 <strong>관계(Relationship)</strong>를 정의하는 고수준의 설계입니다. 아키텍처는 단순히 기술적인 결정을 넘어서, 비즈니스 요구사항을 기술적으로 어떻게 실현할 것인지에 대한 청사진입니다.</p>
+
+                <h3>아키텍처의 중요성</h3>
+                <ul>
+                    <li><strong>복잡성 관리</strong>: 대규모 시스템을 이해하고 관리할 수 있는 수준으로 분해</li>
+                    <li><strong>의사소통 수단</strong>: 이해관계자 간의 공통된 언어와 비전 제공</li>
+                    <li><strong>품질 속성 달성</strong>: 성능, 보안, 확장성 등의 비기능적 요구사항 충족</li>
+                    <li><strong>재사용성</strong>: 검증된 패턴과 구조의 재사용으로 개발 효율성 향상</li>
+                    <li><strong>위험 관리</strong>: 기술적 위험을 조기에 식별하고 완화</li>
+                </ul>
+
+                <div class="note">
+                    <p><strong>잘못된 아키텍처의 결과:</strong> 시스템 성능 저하 및 확장 불가, 변경에 대한 높은 비용과 긴 개발 시간, 버그 발생률 증가와 품질 저하, 팀 생산성 감소, 기술 부채 누적</p>
+                </div>
+
+                <h3>아키텍처 품질 속성</h3>
+                <h4>런타임 품질 속성</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>속성</th>
+                            <th>설명</th>
+                            <th>측정 지표</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>성능 (Performance)</td>
+                            <td>주어진 시간 내에 작업을 완료하는 능력</td>
+                            <td>응답 시간, 처리량, 지연 시간</td>
+                        </tr>
+                        <tr>
+                            <td>확장성 (Scalability)</td>
+                            <td>증가하는 부하를 처리하는 능력</td>
+                            <td>동시 사용자 수, TPS</td>
+                        </tr>
+                        <tr>
+                            <td>가용성 (Availability)</td>
+                            <td>시스템이 정상 작동하는 시간 비율</td>
+                            <td>업타임 %, MTBF, MTTR</td>
+                        </tr>
+                        <tr>
+                            <td>신뢰성 (Reliability)</td>
+                            <td>정해진 조건에서 올바르게 동작</td>
+                            <td>오류율, 장애 빈도</td>
+                        </tr>
+                        <tr>
+                            <td>보안 (Security)</td>
+                            <td>비인가 접근으로부터 보호</td>
+                            <td>취약점 수, 침입 시도 차단율</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>개발 시점 품질 속성</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>속성</th>
+                            <th>설명</th>
+                            <th>측정 지표</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>유지보수성 (Maintainability)</td>
+                            <td>시스템을 수정하기 쉬운 정도</td>
+                            <td>변경에 필요한 시간, 코드 복잡도</td>
+                        </tr>
+                        <tr>
+                            <td>테스트 용이성 (Testability)</td>
+                            <td>테스트하기 쉬운 정도</td>
+                            <td>코드 커버리지, 테스트 작성 시간</td>
+                        </tr>
+                        <tr>
+                            <td>배포 용이성 (Deployability)</td>
+                            <td>배포하기 쉬운 정도</td>
+                            <td>배포 시간, 배포 빈도</td>
+                        </tr>
+                        <tr>
+                            <td>이식성 (Portability)</td>
+                            <td>다른 환경으로 이전하기 쉬운 정도</td>
+                            <td>플랫폼 종속 코드 비율</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>아키텍처 결정 기록 (ADR)</h3>
+                <p>아키텍처 결정은 문서화되어야 합니다. ADR(Architecture Decision Record)은 주요 아키텍처 결정을 기록하는 표준 형식입니다.</p>
+                <pre><code class="language-markdown"># ADR-001: 데이터베이스 선택
+
+## 상태
+승인됨
+
+## 컨텍스트
+우리 시스템은 대량의 트랜잭션 데이터를 처리해야 하며,
+복잡한 조인 쿼리가 빈번하게 발생합니다.
+
+## 결정
+PostgreSQL을 주 데이터베이스로 사용합니다.
+
+## 이유
+- 복잡한 쿼리에 대한 우수한 성능
+- ACID 트랜잭션 지원
+- JSON 데이터 타입 지원으로 유연성 확보
+- 풍부한 확장 기능 (PostGIS, Full-text Search 등)
+
+## 결과
+- 팀원들의 PostgreSQL 학습 필요
+- 수평 확장 시 샤딩 전략 별도 구현 필요</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 2. 계층형 아키텍처 -->
+            <section>
+                <h2>2. 계층형 아키텍처 (Layered Architecture)</h2>
+
+                <h3>계층형 아키텍처란</h3>
+                <p>계층형 아키텍처는 가장 전통적이고 널리 사용되는 아키텍처 패턴입니다. 시스템을 수평적인 계층(Layer)으로 분리하여 각 계층이 특정 역할을 담당하도록 합니다. 상위 계층은 하위 계층의 서비스를 사용하고, 하위 계층은 상위 계층을 알지 못합니다.</p>
+
+                <h3>전통적인 3계층 아키텍처</h3>
+                <pre><code>┌─────────────────────────────────────┐
+│       프레젠테이션 계층              │
+│     (Presentation Layer)            │
+│   - 사용자 인터페이스               │
+│   - 요청 처리, 응답 생성            │
+├─────────────────────────────────────┤
+│         비즈니스 계층               │
+│       (Business Layer)              │
+│   - 비즈니스 로직                   │
+│   - 트랜잭션 관리                   │
+├─────────────────────────────────────┤
+│        데이터 접근 계층              │
+│     (Data Access Layer)             │
+│   - 데이터베이스 연동               │
+│   - CRUD 작업                       │
+└─────────────────────────────────────┘
+              │
+              ▼
+        [ Database ]</code></pre>
+
+                <h3>4계층 아키텍처 (Spring 표준)</h3>
+                <pre><code>┌─────────────────────────────────────┐
+│         Controller 계층             │
+│   - HTTP 요청/응답 처리             │
+│   - 입력 검증, DTO 변환             │
+├─────────────────────────────────────┤
+│          Service 계층               │
+│   - 비즈니스 로직                   │
+│   - 트랜잭션 경계                   │
+│   - 도메인 객체 조작                │
+├─────────────────────────────────────┤
+│        Repository 계층              │
+│   - 데이터 접근 추상화              │
+│   - 쿼리 작성, 영속성 관리          │
+├─────────────────────────────────────┤
+│          Domain 계층                │
+│   - 엔티티, 값 객체                 │
+│   - 도메인 로직                     │
+└─────────────────────────────────────┘</code></pre>
+
+                <h3>계층별 구현 예시</h3>
+                <h4>Controller 계층</h4>
+                <pre><code class="language-java">@RestController
+@RequestMapping("/api/orders")
+@RequiredArgsConstructor
+public class OrderController {
+
+    private final OrderService orderService;
+
+    @PostMapping
+    public ResponseEntity&lt;OrderResponse&gt; createOrder(
+            @Valid @RequestBody CreateOrderRequest request) {
+        Order order = orderService.createOrder(request.toCommand());
+        return ResponseEntity.ok(OrderResponse.from(order));
+    }
+}</code></pre>
+
+                <h4>Service 계층</h4>
+                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+@Transactional
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+    private final ProductRepository productRepository;
+
+    public Order createOrder(CreateOrderCommand command) {
+        Product product = productRepository.findById(command.getProductId())
+            .orElseThrow(() -> new ProductNotFoundException());
+
+        Order order = Order.create(command.getCustomerId(), product);
+        return orderRepository.save(order);
+    }
+}</code></pre>
+
+                <h3>계층형 아키텍처의 장단점</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>장점</th>
+                            <th>단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>이해하기 쉽고 구현이 간단</td>
+                            <td>비즈니스 로직이 데이터베이스에 의존</td>
+                        </tr>
+                        <tr>
+                            <td>관심사의 명확한 분리</td>
+                            <td>테스트하기 어려움 (DB 의존)</td>
+                        </tr>
+                        <tr>
+                            <td>팀 역할 분담이 용이</td>
+                            <td>계층 간 불필요한 전달 발생</td>
+                        </tr>
+                        <tr>
+                            <td>대부분의 프레임워크가 지원</td>
+                            <td>규모가 커지면 복잡도 급증</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 3. 클린 아키텍처 -->
+            <section>
+                <h2>3. 클린 아키텍처 (Clean Architecture)</h2>
+
+                <h3>클린 아키텍처란</h3>
+                <p>클린 아키텍처는 로버트 C. 마틴(Uncle Bob)이 제안한 아키텍처로, 비즈니스 규칙을 외부 세계(UI, 데이터베이스, 프레임워크)로부터 독립시키는 것을 목표로 합니다. 핵심 아이디어는 <strong>의존성 규칙(Dependency Rule)</strong>입니다: 소스 코드의 의존성은 항상 안쪽(고수준 정책)을 향해야 합니다.</p>
+
+                <h3>클린 아키텍처 동심원</h3>
+                <pre><code>┌─────────────────────────────────────────────────────────────┐
+│                  Frameworks & Drivers                        │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │              Interface Adapters                      │    │
+│  │  ┌─────────────────────────────────────────────┐    │    │
+│  │  │           Application Business Rules         │    │    │
+│  │  │  ┌─────────────────────────────────────┐    │    │    │
+│  │  │  │    Enterprise Business Rules        │    │    │    │
+│  │  │  │         (Entities)                  │    │    │    │
+│  │  │  └─────────────────────────────────────┘    │    │    │
+│  │  │              (Use Cases)                     │    │    │
+│  │  └─────────────────────────────────────────────┘    │    │
+│  │    (Controllers, Gateways, Presenters)              │    │
+│  └─────────────────────────────────────────────────────┘    │
+│      (Web, UI, DB, Devices, External Interfaces)            │
+└─────────────────────────────────────────────────────────────┘
+
+의존성 방향: 바깥쪽 → 안쪽 (항상 안쪽을 향함)</code></pre>
+
+                <h3>각 계층의 역할</h3>
+                <h4>Entities (엔티티)</h4>
+                <p>핵심 비즈니스 규칙을 캡슐화합니다. 가장 일반적이고 고수준의 규칙으로, 외부 변화에 영향받지 않습니다.</p>
+                <pre><code class="language-java">public class Order {
+    private OrderId id;
+    private CustomerId customerId;
+    private List&lt;OrderLine&gt; lines;
+    private OrderStatus status;
+    private Money totalAmount;
+
+    // 핵심 비즈니스 규칙
+    public void addItem(Product product, int quantity) {
+        if (status != OrderStatus.DRAFT) {
+            throw new OrderAlreadySubmittedException();
+        }
+        OrderLine line = new OrderLine(product, quantity);
+        lines.add(line);
+        recalculateTotal();
+    }
+
+    public void submit() {
+        if (lines.isEmpty()) {
+            throw new EmptyOrderException();
+        }
+        this.status = OrderStatus.SUBMITTED;
+    }
+}</code></pre>
+
+                <h4>Use Cases (유스케이스)</h4>
+                <p>애플리케이션 고유의 비즈니스 규칙을 담습니다. 엔티티를 조작하여 유스케이스를 수행합니다.</p>
+                <pre><code class="language-java">public class CreateOrderUseCase {
+    private final OrderRepository orderRepository;
+    private final CustomerRepository customerRepository;
+
+    public OrderId execute(CreateOrderInput input) {
+        Customer customer = customerRepository.findById(input.customerId())
+            .orElseThrow(CustomerNotFoundException::new);
+
+        Order order = Order.create(customer);
+        for (var item : input.items()) {
+            order.addItem(item.product(), item.quantity());
+        }
+
+        return orderRepository.save(order).getId();
+    }
+}</code></pre>
+
+                <h4>Interface Adapters (인터페이스 어댑터)</h4>
+                <p>외부 형식과 내부 형식을 변환합니다. Controller, Presenter, Gateway가 여기에 속합니다.</p>
+
+                <h4>Frameworks & Drivers (프레임워크와 드라이버)</h4>
+                <p>가장 바깥쪽 계층으로, 웹 프레임워크, 데이터베이스 드라이버 등이 위치합니다.</p>
+
+                <h3>의존성 역전 원칙 적용</h3>
+                <pre><code class="language-java">// 유스케이스 계층의 인터페이스 (Port)
+public interface OrderRepository {
+    Order findById(OrderId id);
+    Order save(Order order);
+}
+
+// 인프라 계층의 구현 (Adapter)
+@Repository
+public class JpaOrderRepository implements OrderRepository {
+    private final JpaOrderEntityRepository jpaRepository;
+
+    @Override
+    public Order findById(OrderId id) {
+        return jpaRepository.findById(id.getValue())
+            .map(this::toDomain)
+            .orElseThrow();
+    }
+}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 4. 헥사고날 아키텍처 -->
+            <section>
+                <h2>4. 헥사고날 아키텍처 (Hexagonal Architecture)</h2>
+
+                <h3>헥사고날 아키텍처란</h3>
+                <p>헥사고날 아키텍처는 앨리스터 코번(Alistair Cockburn)이 제안한 아키텍처로, <strong>포트와 어댑터(Ports and Adapters)</strong> 아키텍처라고도 합니다. 비즈니스 로직을 외부로부터 격리시키는 것이 목표이며, 포트와 어댑터라는 명확한 개념을 통해 외부 시스템과의 상호작용을 정의합니다.</p>
+
+                <h3>핵심 구조</h3>
+                <pre><code>                        [웹 UI]
+                           │
+                     ┌─────▼─────┐
+                     │ Web       │
+                     │ Adapter   │
+                     └─────┬─────┘
+                           │
+    [CLI] ──► ┌────────────▼────────────┐ ◄── [테스트]
+              │      INPUT PORTS        │
+              │    (Driving Ports)      │
+              ├─────────────────────────┤
+              │                         │
+              │    APPLICATION CORE     │
+              │   (Domain + Use Cases)  │
+              │                         │
+              ├─────────────────────────┤
+              │     OUTPUT PORTS        │
+              │    (Driven Ports)       │
+              └────────────┬────────────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+        ┌─────▼─────┐┌─────▼─────┐┌─────▼─────┐
+        │ Database  ││ Message   ││ External  │
+        │ Adapter   ││ Adapter   ││ API       │
+        └───────────┘└───────────┘└───────────┘
+              │            │            │
+           [DB]      [Message Q]   [외부 API]</code></pre>
+
+                <h3>Port와 Adapter</h3>
+                <h4>Port (포트)</h4>
+                <p>포트는 애플리케이션 코어가 외부와 통신하는 인터페이스입니다.</p>
+                <ul>
+                    <li><strong>Input Port (Driving Port)</strong>: 외부에서 애플리케이션을 호출하는 인터페이스</li>
+                    <li><strong>Output Port (Driven Port)</strong>: 애플리케이션이 외부를 호출하는 인터페이스</li>
+                </ul>
+
+                <h4>Adapter (어댑터)</h4>
+                <p>어댑터는 포트의 구현체로, 특정 기술을 사용하여 포트를 구현합니다.</p>
+                <ul>
+                    <li><strong>Input Adapter</strong>: HTTP Controller, CLI, Message Consumer 등</li>
+                    <li><strong>Output Adapter</strong>: Repository 구현, 외부 API 클라이언트 등</li>
+                </ul>
+
+                <h3>구현 예시</h3>
+                <h4>Input Port (Driving Port)</h4>
+                <pre><code class="language-java">// 유스케이스 인터페이스 정의
+public interface CreateOrderUseCase {
+    OrderId execute(CreateOrderCommand command);
+}
+
+public record CreateOrderCommand(
+    CustomerId customerId,
+    List&lt;OrderItemCommand&gt; items
+) {}</code></pre>
+
+                <h4>Output Port (Driven Port)</h4>
+                <pre><code class="language-java">// 외부 시스템 호출을 위한 인터페이스
+public interface OrderRepository {
+    Order findById(OrderId id);
+    Order save(Order order);
+}
+
+public interface PaymentGateway {
+    PaymentResult process(PaymentRequest request);
+}</code></pre>
+
+                <h4>Input Adapter</h4>
+                <pre><code class="language-java">@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
+    private final CreateOrderUseCase createOrderUseCase;
+
+    @PostMapping
+    public ResponseEntity&lt;OrderResponse&gt; createOrder(
+            @RequestBody CreateOrderRequest request) {
+        OrderId orderId = createOrderUseCase.execute(
+            request.toCommand()
+        );
+        return ResponseEntity.ok(new OrderResponse(orderId));
+    }
+}</code></pre>
+
+                <h4>Output Adapter</h4>
+                <pre><code class="language-java">@Repository
+public class JpaOrderRepository implements OrderRepository {
+    private final JpaOrderEntityRepository jpaRepository;
+    private final OrderMapper mapper;
+
+    @Override
+    public Order save(Order order) {
+        OrderEntity entity = mapper.toEntity(order);
+        OrderEntity saved = jpaRepository.save(entity);
+        return mapper.toDomain(saved);
+    }
+}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 5. DDD -->
+            <section>
+                <h2>5. 도메인 주도 설계 (Domain-Driven Design)</h2>
+
+                <h3>DDD란 무엇인가</h3>
+                <p>도메인 주도 설계(DDD)는 에릭 에반스(Eric Evans)가 2003년에 제안한 소프트웨어 설계 방법론입니다. DDD는 복잡한 비즈니스 도메인을 소프트웨어로 모델링하는 데 초점을 맞추며, 도메인 전문가와 개발자 간의 협업을 강조합니다.</p>
+
+                <h3>전략적 설계 (Strategic Design)</h3>
+
+                <h4>유비쿼터스 언어 (Ubiquitous Language)</h4>
+                <p>도메인 전문가와 개발자가 공통으로 사용하는 언어입니다. 코드, 문서, 대화 모두에서 동일한 용어를 사용합니다.</p>
+                <pre><code>// 나쁜 예: 기술 용어와 비즈니스 용어 혼용
+"User 테이블에서 status가 1인 row를 select해서 OrderVO를 만들어..."
+
+// 좋은 예: 유비쿼터스 언어 사용
+"활성 상태인 고객의 주문을 조회해서 주문 목록을 반환해..."</code></pre>
+
+                <pre><code class="language-java">// 유비쿼터스 언어를 코드에 반영
+public class Order {
+    // "주문을 확정한다" - 비즈니스 용어 그대로
+    public void confirm() { ... }
+
+    // "주문을 취소한다"
+    public void cancel() { ... }
+
+    // "주문에 상품을 추가한다"
+    public void addItem(Product product, int quantity) { ... }
+}</code></pre>
+
+                <h4>바운디드 컨텍스트 (Bounded Context)</h4>
+                <p>바운디드 컨텍스트는 특정 도메인 모델이 적용되는 명확한 경계입니다. 같은 용어라도 컨텍스트에 따라 다른 의미를 가질 수 있습니다.</p>
+                <pre><code>┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   주문 컨텍스트   │    │   배송 컨텍스트   │    │   결제 컨텍스트   │
+│                 │    │                 │    │                 │
+│  Order          │    │  Shipment       │    │  Payment        │
+│  - 상품 목록    │    │  - 배송지       │    │  - 결제 금액    │
+│  - 총 금액     │    │  - 배송 상태    │    │  - 결제 수단    │
+│  - 주문 상태   │    │  - 송장 번호    │    │  - 결제 상태    │
+│                 │    │                 │    │                 │
+│  "고객" = 주문자  │    │  "고객" = 수령인  │    │  "고객" = 결제자  │
+└─────────────────┘    └─────────────────┘    └─────────────────┘</code></pre>
+
+                <h4>컨텍스트 매핑 (Context Mapping)</h4>
+                <p>바운디드 컨텍스트 간의 관계를 정의합니다.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>관계 유형</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Partnership</td>
+                            <td>두 팀이 함께 성공/실패</td>
+                        </tr>
+                        <tr>
+                            <td>Customer-Supplier</td>
+                            <td>상류가 하류의 요구를 반영</td>
+                        </tr>
+                        <tr>
+                            <td>Conformist</td>
+                            <td>하류가 상류 모델을 그대로 따름</td>
+                        </tr>
+                        <tr>
+                            <td>Anti-corruption Layer</td>
+                            <td>외부 모델로부터 보호하는 계층</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>전술적 설계 (Tactical Design)</h3>
+
+                <h4>Entity (엔티티)</h4>
+                <p>고유 식별자를 가지며, 생명주기 동안 연속성을 유지하는 객체입니다.</p>
+                <pre><code class="language-java">public class Order {
+    private final OrderId id;  // 고유 식별자
+    private OrderStatus status;
+    private List&lt;OrderLine&gt; lines;
+
+    // 비즈니스 로직을 엔티티에 포함
+    public void cancel() {
+        if (this.status == OrderStatus.SHIPPED) {
+            throw new CannotCancelShippedOrderException();
+        }
+        this.status = OrderStatus.CANCELLED;
+    }
+}</code></pre>
+
+                <h4>Value Object (값 객체)</h4>
+                <p>식별자 없이 속성만으로 동등성을 판단하는 불변 객체입니다.</p>
+                <pre><code class="language-java">public record Money(BigDecimal amount, Currency currency) {
+    public Money add(Money other) {
+        if (!this.currency.equals(other.currency)) {
+            throw new CurrencyMismatchException();
+        }
+        return new Money(this.amount.add(other.amount), this.currency);
+    }
+}</code></pre>
+
+                <h4>Aggregate (애그리거트)</h4>
+                <p>관련된 엔티티와 값 객체의 묶음으로, 트랜잭션 일관성의 단위입니다.</p>
+                <pre><code class="language-java">// Order가 Aggregate Root
+public class Order {
+    private OrderId id;
+    private List&lt;OrderLine&gt; lines;  // Order 내부에서만 관리
+
+    // 외부에서는 반드시 Order를 통해 OrderLine 조작
+    public void addLine(Product product, int quantity) {
+        lines.add(new OrderLine(product, quantity));
+    }
+}</code></pre>
+
+                <h4>Domain Service (도메인 서비스)</h4>
+                <p>엔티티나 값 객체에 속하지 않는 도메인 로직을 담습니다.</p>
+                <pre><code class="language-java">public class PricingService {
+    public Money calculatePrice(Order order, Customer customer) {
+        Money basePrice = order.calculateBasePrice();
+        Money discount = calculateDiscount(customer);
+        return basePrice.subtract(discount);
+    }
+}</code></pre>
+
+                <h4>Repository (리포지토리)</h4>
+                <p>애그리거트의 영속성을 담당하는 인터페이스입니다.</p>
+                <pre><code class="language-java">public interface OrderRepository {
+    Order findById(OrderId id);
+    void save(Order order);
+    void delete(Order order);
+}</code></pre>
+
+                <h4>Domain Event (도메인 이벤트)</h4>
+                <p>도메인에서 발생한 중요한 사건을 나타냅니다.</p>
+                <pre><code class="language-java">public record OrderPlacedEvent(
+    OrderId orderId,
+    CustomerId customerId,
+    Money totalAmount,
+    LocalDateTime occurredAt
+) implements DomainEvent {}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 6. 마이크로서비스 아키텍처 -->
+            <section>
+                <h2>6. 마이크로서비스 아키텍처 (Microservices Architecture)</h2>
+
+                <h3>마이크로서비스란</h3>
+                <p>마이크로서비스 아키텍처는 애플리케이션을 작고 독립적인 서비스들의 집합으로 구성하는 아키텍처 스타일입니다. 각 서비스는 특정 비즈니스 기능을 담당하며, 자체 프로세스에서 실행되고, 경량 프로토콜(주로 HTTP/REST 또는 메시징)을 통해 통신합니다.</p>
+
+                <h3>모놀리식 vs 마이크로서비스</h3>
+                <pre><code>모놀리식 (Monolithic)                     마이크로서비스 (Microservices)
+
+┌─────────────────────────┐              ┌────────┐ ┌────────┐ ┌────────┐
+│                         │              │ 주문   │ │ 결제   │ │ 배송   │
+│    ┌─────┐ ┌─────┐     │              │ 서비스 │ │ 서비스 │ │ 서비스 │
+│    │주문 │ │결제 │     │              └────┬───┘ └───┬────┘ └───┬────┘
+│    └─────┘ └─────┘     │                   │         │         │
+│                         │                   ▼         ▼         ▼
+│    ┌─────┐ ┌─────┐     │              ┌────────┐ ┌────────┐ ┌────────┐
+│    │배송 │ │재고 │     │              │ DB 1   │ │ DB 2   │ │ DB 3   │
+│    └─────┘ └─────┘     │              └────────┘ └────────┘ └────────┘
+│                         │
+│    ┌──────────────┐    │              ┌────────┐ ┌────────┐
+│    │   공유 DB    │    │              │ 재고   │ │ 회원   │
+│    └──────────────┘    │              │ 서비스 │ │ 서비스 │
+└─────────────────────────┘              └───┬────┘ └───┬────┘
+
+     하나의 배포 단위                         독립적인 배포 단위</code></pre>
+
+                <h3>마이크로서비스 특징</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특징</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>단일 책임</td>
+                            <td>각 서비스는 하나의 비즈니스 기능만 담당</td>
+                        </tr>
+                        <tr>
+                            <td>독립적 배포</td>
+                            <td>다른 서비스에 영향 없이 배포 가능</td>
+                        </tr>
+                        <tr>
+                            <td>분산 데이터 관리</td>
+                            <td>각 서비스가 자체 데이터베이스 보유</td>
+                        </tr>
+                        <tr>
+                            <td>기술 다양성</td>
+                            <td>서비스별로 다른 기술 스택 사용 가능</td>
+                        </tr>
+                        <tr>
+                            <td>탈중앙화된 거버넌스</td>
+                            <td>각 팀이 독립적으로 의사결정</td>
+                        </tr>
+                        <tr>
+                            <td>장애 격리</td>
+                            <td>한 서비스의 장애가 전체로 확산되지 않음</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>서비스 간 통신</h3>
+                <h4>동기 통신 (Synchronous)</h4>
+                <pre><code class="language-java">// REST API 호출
+@Service
+public class OrderService {
+    private final RestTemplate restTemplate;
+
+    public Order createOrder(CreateOrderRequest request) {
+        // 동기적으로 재고 서비스 호출
+        InventoryResponse inventory = restTemplate.getForObject(
+            "http://inventory-service/api/products/{id}/stock",
+            InventoryResponse.class,
+            request.getProductId()
+        );
+
+        if (inventory.getStock() < request.getQuantity()) {
+            throw new InsufficientStockException();
+        }
+        // ...
+    }
+}</code></pre>
+
+                <h4>비동기 통신 (Asynchronous)</h4>
+                <pre><code class="language-java">// 이벤트 발행
+@Service
+public class OrderService {
+    private final KafkaTemplate&lt;String, OrderEvent&gt; kafka;
+
+    public Order createOrder(CreateOrderRequest request) {
+        Order order = orderRepository.save(/* ... */);
+
+        // 비동기적으로 이벤트 발행
+        kafka.send("order-events", new OrderCreatedEvent(order));
+
+        return order;
+    }
+}
+
+// 이벤트 구독
+@Service
+public class InventoryService {
+    @KafkaListener(topics = "order-events")
+    public void handleOrderCreated(OrderCreatedEvent event) {
+        // 재고 차감 처리
+        reduceStock(event.getProductId(), event.getQuantity());
+    }
+}</code></pre>
+
+                <h3>서비스 분해 전략</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>전략</th>
+                            <th>설명</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>비즈니스 기능 기반</td>
+                            <td>비즈니스 도메인별 분리</td>
+                            <td>주문, 결제, 배송 서비스</td>
+                        </tr>
+                        <tr>
+                            <td>DDD 바운디드 컨텍스트</td>
+                            <td>컨텍스트 경계로 분리</td>
+                            <td>판매, 재고, 배송 컨텍스트</td>
+                        </tr>
+                        <tr>
+                            <td>데이터 기반</td>
+                            <td>데이터 소유권 기준</td>
+                            <td>상품 DB, 주문 DB 담당 서비스</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 7. 이벤트 기반 아키텍처 -->
+            <section>
+                <h2>7. 이벤트 기반 아키텍처 (Event-Driven Architecture)</h2>
+
+                <h3>이벤트 기반 아키텍처란</h3>
+                <p>이벤트 기반 아키텍처(EDA)는 시스템의 구성 요소들이 이벤트를 통해 비동기적으로 통신하는 아키텍처 스타일입니다. 이벤트는 시스템 내에서 발생한 중요한 상태 변화를 나타내며, 이벤트 생산자와 소비자가 느슨하게 결합됩니다.</p>
+
+                <h3>핵심 구성 요소</h3>
+                <pre><code>┌─────────────┐    이벤트    ┌─────────────┐    이벤트    ┌─────────────┐
+│   Event     │ ──────────► │   Event     │ ──────────► │   Event     │
+│  Producer   │             │   Broker    │             │  Consumer   │
+│   (생산자)   │             │   (브로커)   │             │   (소비자)   │
+└─────────────┘             └─────────────┘             └─────────────┘
+      │                           │                           │
+  상태 변화 발생              이벤트 라우팅/저장           이벤트 처리</code></pre>
+
+                <h4>Event (이벤트)</h4>
+                <p>과거에 발생한 사실(Fact)을 나타냅니다. 불변이며, 이름은 과거형을 사용합니다.</p>
+                <pre><code class="language-java">public class OrderCreatedEvent {
+    private final String eventId;
+    private final LocalDateTime occurredAt;
+    private final OrderId orderId;
+    private final CustomerId customerId;
+    private final List&lt;OrderItem&gt; items;
+    private final Money totalAmount;
+    // 이벤트는 불변
+}</code></pre>
+
+                <h4>Event Producer (이벤트 생산자)</h4>
+                <pre><code class="language-java">@Service
+@RequiredArgsConstructor
+public class OrderService {
+    private final OrderRepository orderRepository;
+    private final ApplicationEventPublisher eventPublisher;
+
+    @Transactional
+    public Order createOrder(CreateOrderCommand command) {
+        Order order = Order.create(command);
+        orderRepository.save(order);
+
+        // 이벤트 발행
+        eventPublisher.publishEvent(new OrderCreatedEvent(order));
+
+        return order;
+    }
+}</code></pre>
+
+                <h4>Event Consumer (이벤트 소비자)</h4>
+                <pre><code class="language-java">@Component
+public class OrderEventHandler {
+
+    @EventListener
+    public void handleOrderCreated(OrderCreatedEvent event) {
+        // 이벤트 처리 로직
+        sendNotification(event.getCustomerId());
+        updateInventory(event.getItems());
+    }
+}</code></pre>
+
+                <h3>이벤트 기반 패턴</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>패턴</th>
+                            <th>설명</th>
+                            <th>사용 사례</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Event Notification</td>
+                            <td>이벤트 발생 알림만 전달</td>
+                            <td>알림, 로깅</td>
+                        </tr>
+                        <tr>
+                            <td>Event-Carried State Transfer</td>
+                            <td>이벤트에 필요한 데이터 포함</td>
+                            <td>서비스 간 데이터 동기화</td>
+                        </tr>
+                        <tr>
+                            <td>Event Sourcing</td>
+                            <td>이벤트를 상태의 원본으로 저장</td>
+                            <td>감사 추적, 이력 관리</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 8. CQRS와 이벤트 소싱 -->
+            <section>
+                <h2>8. CQRS와 이벤트 소싱</h2>
+
+                <h3>CQRS (Command Query Responsibility Segregation)</h3>
+                <p>CQRS는 명령(Command)과 조회(Query)의 책임을 분리하는 패턴입니다. 데이터를 변경하는 작업과 데이터를 조회하는 작업에 서로 다른 모델을 사용합니다.</p>
+
+                <pre><code>전통적인 CRUD                              CQRS
+
+┌─────────────────┐                   ┌─────────────────┐
+│      Client     │                   │      Client     │
+└────────┬────────┘                   └───────┬─────────┘
+         │                                    │
+         ▼                              ┌─────┴─────┐
+┌─────────────────┐                    │           │
+│    Service      │                    ▼           ▼
+│  (CRUD 모두)    │              ┌──────────┐ ┌──────────┐
+└────────┬────────┘              │ Command  │ │  Query   │
+         │                       │  Side    │ │  Side    │
+         ▼                       └────┬─────┘ └────┬─────┘
+┌─────────────────┐                   │            │
+│   Single DB     │                   ▼            ▼
+└─────────────────┘              ┌──────────┐ ┌──────────┐
+                                 │ Write DB │ │ Read DB  │
+                                 └──────────┘ └──────────┘</code></pre>
+
+                <h4>Command Side (쓰기)</h4>
+                <pre><code class="language-java">// Command 정의
+@Value
+public class CreateOrderCommand {
+    CustomerId customerId;
+    List&lt;OrderItemCommand&gt; items;
+}
+
+// Command Handler
+@Service
+@RequiredArgsConstructor
+public class OrderCommandHandler {
+    private final OrderRepository orderRepository;
+    private final EventPublisher eventPublisher;
+
+    @Transactional
+    public OrderId handle(CreateOrderCommand command) {
+        Order order = Order.create(
+            command.getCustomerId(),
+            command.getItems()
+        );
+        orderRepository.save(order);
+        eventPublisher.publish(new OrderCreatedEvent(order));
+        return order.getId();
+    }
+}</code></pre>
+
+                <h4>Query Side (읽기)</h4>
+                <pre><code class="language-java">// Query 정의
+public record OrderQuery(OrderId orderId) {}
+
+// Query Handler
+@Service
+@RequiredArgsConstructor
+public class OrderQueryHandler {
+    private final OrderReadRepository readRepository;
+
+    public OrderView handle(OrderQuery query) {
+        return readRepository.findById(query.orderId())
+            .orElseThrow(OrderNotFoundException::new);
+    }
+}</code></pre>
+
+                <h3>Event Sourcing</h3>
+                <p>이벤트 소싱은 상태 변화를 이벤트의 시퀀스로 저장하는 패턴입니다. 현재 상태는 이벤트들을 재생(replay)하여 계산합니다.</p>
+
+                <pre><code class="language-java">public class Order {
+    private OrderId id;
+    private OrderStatus status;
+    private List&lt;OrderLine&gt; lines;
+
+    // 이벤트로부터 상태 복원
+    public static Order reconstitute(List&lt;DomainEvent&gt; events) {
+        Order order = new Order();
+        events.forEach(order::apply);
+        return order;
+    }
+
+    private void apply(DomainEvent event) {
+        if (event instanceof OrderCreatedEvent e) {
+            this.id = e.getOrderId();
+            this.status = OrderStatus.CREATED;
+        } else if (event instanceof OrderConfirmedEvent e) {
+            this.status = OrderStatus.CONFIRMED;
+        }
+    }
+}</code></pre>
+
+                <h3>CQRS + Event Sourcing 장단점</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>장점</th>
+                            <th>단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>읽기/쓰기 독립적 최적화</td>
+                            <td>복잡성 증가</td>
+                        </tr>
+                        <tr>
+                            <td>완벽한 감사 추적</td>
+                            <td>이벤트 스키마 진화 어려움</td>
+                        </tr>
+                        <tr>
+                            <td>시점 복원 가능</td>
+                            <td>최종 일관성 처리 필요</td>
+                        </tr>
+                        <tr>
+                            <td>확장성 향상</td>
+                            <td>학습 곡선 높음</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 9. 데이터베이스 설계 -->
+            <section>
+                <h2>9. 데이터베이스 설계</h2>
+
+                <h3>데이터베이스 유형 선택</h3>
+                <h4>관계형 데이터베이스 (RDBMS)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DB</th>
+                            <th>특징</th>
+                            <th>적합한 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PostgreSQL</td>
+                            <td>확장성, JSON 지원, 풍부한 기능</td>
+                            <td>범용, 복잡한 쿼리</td>
+                        </tr>
+                        <tr>
+                            <td>MySQL</td>
+                            <td>읽기 성능, 복제 용이</td>
+                            <td>웹 애플리케이션</td>
+                        </tr>
+                        <tr>
+                            <td>Oracle</td>
+                            <td>엔터프라이즈 기능</td>
+                            <td>대기업, 금융</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>NoSQL 데이터베이스</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DB</th>
+                            <th>유형</th>
+                            <th>적합한 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>MongoDB</td>
+                            <td>Document</td>
+                            <td>유연한 스키마, 빠른 개발</td>
+                        </tr>
+                        <tr>
+                            <td>Redis</td>
+                            <td>Key-Value</td>
+                            <td>캐시, 세션, 실시간 데이터</td>
+                        </tr>
+                        <tr>
+                            <td>Cassandra</td>
+                            <td>Wide-Column</td>
+                            <td>대용량 쓰기, 시계열</td>
+                        </tr>
+                        <tr>
+                            <td>Neo4j</td>
+                            <td>Graph</td>
+                            <td>소셜 네트워크, 추천</td>
+                        </tr>
+                        <tr>
+                            <td>Elasticsearch</td>
+                            <td>Search</td>
+                            <td>전문 검색, 로그 분석</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>정규화와 비정규화</h3>
+                <h4>정규화 (Normalization)</h4>
+                <pre><code class="language-sql">-- 정규화된 설계
+CREATE TABLE customers (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100)
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    customer_id BIGINT REFERENCES customers(id),
+    order_date TIMESTAMP,
+    total_amount DECIMAL(10,2)
+);
+
+CREATE TABLE order_items (
+    id BIGINT PRIMARY KEY,
+    order_id BIGINT REFERENCES orders(id),
+    product_id BIGINT REFERENCES products(id),
+    quantity INT,
+    price DECIMAL(10,2)
+);</code></pre>
+
+                <h4>비정규화 (Denormalization)</h4>
+                <pre><code class="language-sql">-- 비정규화된 설계 (조회 최적화)
+CREATE TABLE order_summary (
+    id BIGINT PRIMARY KEY,
+    customer_id BIGINT,
+    customer_name VARCHAR(100),     -- 중복 저장
+    customer_email VARCHAR(100),    -- 중복 저장
+    order_date TIMESTAMP,
+    total_amount DECIMAL(10,2),
+    item_count INT,                 -- 계산된 값 저장
+    status VARCHAR(20)
+);</code></pre>
+
+                <h3>인덱스 전략</h3>
+                <pre><code class="language-sql">-- 단일 컬럼 인덱스
+CREATE INDEX idx_orders_customer_id ON orders(customer_id);
+
+-- 복합 인덱스 (순서 중요!)
+CREATE INDEX idx_orders_status_date ON orders(status, order_date);
+
+-- 커버링 인덱스
+CREATE INDEX idx_orders_covering ON orders(customer_id, status, order_date)
+    INCLUDE (total_amount);
+
+-- 부분 인덱스
+CREATE INDEX idx_orders_pending ON orders(order_date)
+    WHERE status = 'PENDING';</code></pre>
+
+                <h4>인덱스 설계 원칙</h4>
+                <ul>
+                    <li>WHERE 조건에 자주 사용되는 컬럼</li>
+                    <li>JOIN 조건에 사용되는 컬럼</li>
+                    <li>ORDER BY에 사용되는 컬럼</li>
+                    <li>선택도(Selectivity)가 높은 컬럼 우선</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 10. API Gateway와 서비스 메시 -->
+            <section>
+                <h2>10. API Gateway와 서비스 메시</h2>
+
+                <h3>API Gateway</h3>
+                <p>API Gateway는 클라이언트와 백엔드 서비스 사이의 단일 진입점 역할을 합니다.</p>
+                <pre><code>                     ┌─────────────────────┐
+    클라이언트 ────► │    API Gateway      │
+                     │  - 라우팅            │
+                     │  - 인증/인가         │
+                     │  - Rate Limiting    │
+                     │  - 로깅/모니터링     │
+                     └──────────┬──────────┘
+                                │
+              ┌─────────────────┼─────────────────┐
+              │                 │                 │
+              ▼                 ▼                 ▼
+        ┌──────────┐     ┌──────────┐     ┌──────────┐
+        │  주문    │     │  결제    │     │  회원    │
+        │ 서비스   │     │ 서비스   │     │ 서비스   │
+        └──────────┘     └──────────┘     └──────────┘</code></pre>
+
+                <h4>API Gateway 주요 기능</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>기능</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>라우팅</td>
+                            <td>요청을 적절한 서비스로 전달</td>
+                        </tr>
+                        <tr>
+                            <td>인증/인가</td>
+                            <td>JWT 검증, OAuth 처리</td>
+                        </tr>
+                        <tr>
+                            <td>Rate Limiting</td>
+                            <td>요청 제한으로 서비스 보호</td>
+                        </tr>
+                        <tr>
+                            <td>로드 밸런싱</td>
+                            <td>여러 인스턴스에 부하 분산</td>
+                        </tr>
+                        <tr>
+                            <td>캐싱</td>
+                            <td>응답 캐싱으로 성능 향상</td>
+                        </tr>
+                        <tr>
+                            <td>Circuit Breaker</td>
+                            <td>장애 전파 방지</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Spring Cloud Gateway 예시</h4>
+                <pre><code class="language-java">@Configuration
+public class GatewayConfig {
+
+    @Bean
+    public RouteLocator routes(RouteLocatorBuilder builder) {
+        return builder.routes()
+            .route("order-service", r -> r
+                .path("/api/orders/**")
+                .filters(f -> f
+                    .stripPrefix(1)
+                    .addRequestHeader("X-Request-Source", "gateway")
+                    .circuitBreaker(c -> c
+                        .setName("orderCircuitBreaker")
+                        .setFallbackUri("forward:/fallback/orders")))
+                .uri("lb://order-service"))
+            .route("user-service", r -> r
+                .path("/api/users/**")
+                .filters(f -> f.stripPrefix(1))
+                .uri("lb://user-service"))
+            .build();
+    }
+}</code></pre>
+
+                <h3>서비스 메시 (Service Mesh)</h3>
+                <p>서비스 메시는 서비스 간 통신을 관리하는 인프라 계층입니다. 대표적인 구현체로 Istio, Linkerd가 있습니다.</p>
+
+                <h4>서비스 메시 주요 기능</h4>
+                <ul>
+                    <li><strong>서비스 디스커버리</strong>: 동적으로 서비스 위치 파악</li>
+                    <li><strong>로드 밸런싱</strong>: 트래픽 분산</li>
+                    <li><strong>암호화</strong>: mTLS로 서비스 간 통신 보안</li>
+                    <li><strong>관찰 가능성</strong>: 분산 추적, 메트릭 수집</li>
+                    <li><strong>트래픽 관리</strong>: 카나리 배포, A/B 테스트</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 11. 최종 정리 -->
+            <section>
+                <h2>11. 아키텍처 선택 가이드</h2>
+
+                <h3>프로젝트 규모별 권장 아키텍처</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>규모</th>
+                            <th>권장 아키텍처</th>
+                            <th>특징</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>소규모</td>
+                            <td>모놀리식 + 계층형</td>
+                            <td>빠른 개발, 단순한 운영</td>
+                        </tr>
+                        <tr>
+                            <td>중규모</td>
+                            <td>모듈러 모놀리스</td>
+                            <td>확장 준비, 적절한 복잡도</td>
+                        </tr>
+                        <tr>
+                            <td>대규모</td>
+                            <td>마이크로서비스</td>
+                            <td>독립 배포, 팀 자율성</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>아키텍처 패턴 비교</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>패턴</th>
+                            <th>복잡도</th>
+                            <th>적합한 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>계층형</td>
+                            <td>낮음</td>
+                            <td>대부분의 애플리케이션</td>
+                        </tr>
+                        <tr>
+                            <td>클린/헥사고날</td>
+                            <td>중간</td>
+                            <td>복잡한 도메인, 테스트 중요</td>
+                        </tr>
+                        <tr>
+                            <td>마이크로서비스</td>
+                            <td>높음</td>
+                            <td>대규모 팀, 독립 배포 필요</td>
+                        </tr>
+                        <tr>
+                            <td>이벤트 기반</td>
+                            <td>중간~높음</td>
+                            <td>비동기 처리, 느슨한 결합</td>
+                        </tr>
+                        <tr>
+                            <td>CQRS</td>
+                            <td>높음</td>
+                            <td>읽기/쓰기 분리 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>핵심 체크리스트</h3>
+                <h4>설계 원칙</h4>
+                <ul>
+                    <li>단일 책임 원칙 준수</li>
+                    <li>높은 응집도, 낮은 결합도</li>
+                    <li>의존성 역전 적용</li>
+                    <li>관심사의 분리</li>
+                </ul>
+
+                <h4>확장성</h4>
+                <ul>
+                    <li>수평 확장 가능 설계</li>
+                    <li>상태 없는(Stateless) 서비스</li>
+                    <li>로드 밸런싱 적용</li>
+                    <li>오토스케일링 설정</li>
+                </ul>
+
+                <h4>신뢰성</h4>
+                <ul>
+                    <li>Circuit Breaker 적용</li>
+                    <li>Retry/Timeout 설정</li>
+                    <li>장애 격리 (Bulkhead)</li>
+                    <li>헬스 체크 구현</li>
+                </ul>
+
+                <h4>보안</h4>
+                <ul>
+                    <li>인증/인가 구현</li>
+                    <li>HTTPS 필수</li>
+                    <li>입력 검증</li>
+                    <li>비밀 정보 안전 관리</li>
+                </ul>
+
+                <h3>참고 자료</h3>
+                <h4>도서</h4>
+                <ul>
+                    <li>Clean Architecture - Robert C. Martin</li>
+                    <li>Domain-Driven Design - Eric Evans</li>
+                    <li>Building Microservices - Sam Newman</li>
+                    <li>Designing Data-Intensive Applications - Martin Kleppmann</li>
+                    <li>Release It! - Michael Nygard</li>
+                </ul>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="20-http-rest.html" class="prev">이전: HTTP & REST API</a>
+                <a href="22-nodejs.html" class="next">다음: Node.js 백엔드</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

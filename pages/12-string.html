@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12. 문자열 알고리즘 - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>문자열 알고리즘 (String Algorithm)</h1>
+            <p class="intro">코딩 테스트에서 자주 출제되는 문자열 처리 패턴과 알고리즘을 학습합니다. Python의 강력한 문자열 기능과 함께 핵심 알고리즘을 익힙니다.</p>
+
+            <hr>
+
+            <!-- 기본 문자열 처리 -->
+            <section>
+                <h2>1. Python 기본 문자열 처리</h2>
+
+                <h3>문자열 기본 연산</h3>
+                <pre><code class="language-python"># 문자열 선언
+s = "hello world"
+
+# 길이
+print(len(s))  # 11
+
+# 인덱싱
+print(s[0])    # 'h'
+print(s[-1])   # 'd'
+
+# 슬라이싱
+print(s[0:5])  # 'hello'
+print(s[6:])   # 'world'
+print(s[::-1]) # 'dlrow olleh' (뒤집기)
+
+# 문자열 불변성 (immutable)
+# s[0] = 'H'  # Error! 문자열은 수정 불가
+s = 'H' + s[1:]  # 새 문자열 생성</code></pre>
+
+                <h3>문자열 메서드</h3>
+                <pre><code class="language-python">s = "Hello World"
+
+# 대소문자 변환
+print(s.lower())      # 'hello world'
+print(s.upper())      # 'HELLO WORLD'
+print(s.swapcase())   # 'hELLO wORLD'
+
+# 공백 제거
+s = "  hello  "
+print(s.strip())      # 'hello'
+print(s.lstrip())     # 'hello  '
+print(s.rstrip())     # '  hello'
+
+# 분리와 결합
+s = "a,b,c,d"
+arr = s.split(',')    # ['a', 'b', 'c', 'd']
+joined = '-'.join(arr) # 'a-b-c-d'
+
+# 찾기
+s = "hello hello"
+print(s.find('ll'))   # 2 (첫 번째 위치)
+print(s.rfind('ll'))  # 8 (마지막 위치)
+print(s.count('ll'))  # 2 (개수)
+
+# 치환
+print(s.replace('ll', 'LL'))  # 'heLLo heLLo'</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 문자열 검색 패턴 -->
+            <section>
+                <h2>2. 문자열 검색 패턴</h2>
+
+                <h3>부분 문자열 찾기 (Brute-Force)</h3>
+                <pre><code class="language-python"># 가장 기본적인 방식: O(N * M)
+def find_substring(text, pattern):
+    n = len(text)
+    m = len(pattern)
+
+    positions = []
+    for i in range(n - m + 1):
+        if text[i:i+m] == pattern:
+            positions.append(i)
+
+    return positions
+
+text = "ABABCABABD"
+pattern = "ABAB"
+print(find_substring(text, pattern))  # [0, 5]</code></pre>
+
+                <h3>Python 내장 함수 활용</h3>
+                <pre><code class="language-python"># in 연산자
+if "pattern" in text:
+    print("Found!")
+
+# find() - 첫 번째 위치 반환, 없으면 -1
+pos = text.find("pattern")
+
+# index() - 첫 번째 위치 반환, 없으면 예외 발생
+try:
+    pos = text.index("pattern")
+except ValueError:
+    print("Not found")
+
+# count() - 출현 횟수
+cnt = text.count("pattern")</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 문자 빈도 카운팅 -->
+            <section>
+                <h2>3. 문자 빈도 카운팅</h2>
+
+                <h3>Counter 사용</h3>
+                <pre><code class="language-python">from collections import Counter
+
+s = "aabbccaaa"
+cnt = Counter(s)
+
+print(cnt)              # Counter({'a': 5, 'b': 2, 'c': 2})
+print(cnt['a'])         # 5
+print(cnt.most_common(2))  # [('a', 5), ('b', 2)]</code></pre>
+
+                <h3>딕셔너리로 직접 구현</h3>
+                <pre><code class="language-python">s = "aabbccaaa"
+freq = {}
+
+for ch in s:
+    freq[ch] = freq.get(ch, 0) + 1
+
+print(freq)  # {'a': 5, 'b': 2, 'c': 2}</code></pre>
+
+                <h3>아나그램 판별</h3>
+                <pre><code class="language-python">from collections import Counter
+
+def is_anagram(s1, s2):
+    return Counter(s1) == Counter(s2)
+
+print(is_anagram("listen", "silent"))  # True
+print(is_anagram("hello", "world"))    # False</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 회문 검사 -->
+            <section>
+                <h2>4. 회문(Palindrome) 검사</h2>
+
+                <h3>기본 방식</h3>
+                <pre><code class="language-python"># 슬라이싱 활용
+def is_palindrome(s):
+    return s == s[::-1]
+
+print(is_palindrome("level"))   # True
+print(is_palindrome("hello"))   # False</code></pre>
+
+                <h3>투 포인터 방식</h3>
+                <pre><code class="language-python">def is_palindrome_two_pointer(s):
+    left, right = 0, len(s) - 1
+
+    while left < right:
+        if s[left] != s[right]:
+            return False
+        left += 1
+        right -= 1
+
+    return True
+
+print(is_palindrome_two_pointer("racecar"))  # True</code></pre>
+
+                <h3>영문자/숫자만 고려하는 회문</h3>
+                <pre><code class="language-python">def is_valid_palindrome(s):
+    # 영문자와 숫자만 추출, 소문자로 변환
+    cleaned = ''.join(ch.lower() for ch in s if ch.isalnum())
+    return cleaned == cleaned[::-1]
+
+print(is_valid_palindrome("A man, a plan, a canal: Panama"))  # True</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 문자열 뒤집기 -->
+            <section>
+                <h2>5. 문자열 뒤집기</h2>
+
+                <h3>다양한 방법</h3>
+                <pre><code class="language-python">s = "hello"
+
+# 방법 1: 슬라이싱
+reversed_s = s[::-1]
+
+# 방법 2: reversed() + join()
+reversed_s = ''.join(reversed(s))
+
+# 방법 3: 리스트 변환 후 reverse()
+arr = list(s)
+arr.reverse()
+reversed_s = ''.join(arr)
+
+# 방법 4: 투 포인터 (in-place for list)
+def reverse_list(arr):
+    left, right = 0, len(arr) - 1
+    while left < right:
+        arr[left], arr[right] = arr[right], arr[left]
+        left += 1
+        right -= 1
+    return arr</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 투 포인터 문자열 -->
+            <section>
+                <h2>6. 투 포인터 문자열 탐색</h2>
+
+                <h3>중복 없는 가장 긴 부분 문자열</h3>
+                <pre><code class="language-python">def longest_unique_substring(s):
+    """
+    중복 문자가 없는 가장 긴 부분 문자열의 길이를 반환
+    """
+    n = len(s)
+    left = 0
+    used = set()
+    max_len = 0
+
+    for right in range(n):
+        # 중복이 있으면 왼쪽 포인터 이동
+        while s[right] in used:
+            used.remove(s[left])
+            left += 1
+
+        # 현재 문자 추가
+        used.add(s[right])
+        max_len = max(max_len, right - left + 1)
+
+    return max_len
+
+print(longest_unique_substring("abcabcbb"))  # 3 ("abc")
+print(longest_unique_substring("bbbbb"))     # 1 ("b")</code></pre>
+
+                <h3>슬라이딩 윈도우로 애너그램 찾기</h3>
+                <pre><code class="language-python">from collections import Counter
+
+def find_anagrams(s, p):
+    """
+    s에서 p의 애너그램인 부분 문자열의 시작 인덱스를 모두 반환
+    """
+    result = []
+    p_count = Counter(p)
+    s_count = Counter()
+
+    for i in range(len(s)):
+        # 윈도우에 문자 추가
+        s_count[s[i]] += 1
+
+        # 윈도우 크기가 p보다 크면 왼쪽 문자 제거
+        if i >= len(p):
+            left_char = s[i - len(p)]
+            s_count[left_char] -= 1
+            if s_count[left_char] == 0:
+                del s_count[left_char]
+
+        # 애너그램인지 확인
+        if s_count == p_count:
+            result.append(i - len(p) + 1)
+
+    return result
+
+print(find_anagrams("cbaebabacd", "abc"))  # [0, 6]</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 문자열 정렬 -->
+            <section>
+                <h2>7. 문자열 정렬</h2>
+
+                <h3>기본 정렬</h3>
+                <pre><code class="language-python"># 문자열 정렬 (알파벳 순)
+s = "dcba"
+sorted_s = ''.join(sorted(s))  # "abcd"
+
+# 문자열 리스트 정렬
+words = ["banana", "apple", "cherry"]
+words.sort()  # ['apple', 'banana', 'cherry']
+
+# 길이 기준 정렬
+words.sort(key=len)  # ['apple', 'banana', 'cherry']
+
+# 복합 정렬 (길이 먼저, 같으면 사전순)
+words.sort(key=lambda x: (len(x), x))</code></pre>
+
+                <h3>문자열 사전식 비교</h3>
+                <pre><code class="language-python"># 문자열은 사전식으로 비교됨
+print("abc" < "abd")   # True
+print("abc" < "abcd")  # True (짧은 것이 앞)
+
+# 숫자 문자열 주의
+print("9" > "10")      # True (문자열 비교!)
+print(int("9") > int("10"))  # False (숫자 비교)</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 정규표현식 -->
+            <section>
+                <h2>8. 정규표현식 (Regular Expression)</h2>
+
+                <h3>기본 사용법</h3>
+                <pre><code class="language-python">import re
+
+text = "My phone is 010-1234-5678 and email is test@email.com"
+
+# 패턴 찾기
+phones = re.findall(r'\d{3}-\d{4}-\d{4}', text)
+print(phones)  # ['010-1234-5678']
+
+emails = re.findall(r'[\w.-]+@[\w.-]+', text)
+print(emails)  # ['test@email.com']
+
+# 패턴 치환
+cleaned = re.sub(r'\d', '*', text)
+print(cleaned)  # "My phone is ***-****-**** and email is test@email.com"
+
+# 패턴 매칭
+pattern = r'^[a-zA-Z0-9]+$'
+print(bool(re.match(pattern, "hello123")))  # True
+print(bool(re.match(pattern, "hello 123")))  # False</code></pre>
+
+                <h3>자주 쓰는 패턴</h3>
+                <pre><code class="language-python">import re
+
+# 숫자만 추출
+s = "abc123def456"
+numbers = re.findall(r'\d+', s)  # ['123', '456']
+
+# 단어만 추출
+s = "Hello, World! How are you?"
+words = re.findall(r'\w+', s)  # ['Hello', 'World', 'How', 'are', 'you']
+
+# 공백으로 분리 (여러 공백도 처리)
+s = "hello   world  python"
+words = re.split(r'\s+', s)  # ['hello', 'world', 'python']</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 문자열 검열/정규화 -->
+            <section>
+                <h2>9. 문자열 검열 / 정규화</h2>
+
+                <h3>허용 문자 기준 필터링</h3>
+                <pre><code class="language-python">import string
+
+# 허용할 문자 집합 정의
+allowed = set(string.ascii_lowercase + string.digits + '._-')
+
+s = "AbC-12./, Z"
+result = ''.join(c for c in s.lower() if c in allowed)
+print(result)  # 'abc-12.'</code></pre>
+
+                <h3>string 모듈 상수</h3>
+                <pre><code class="language-python">import string
+
+print(string.ascii_lowercase)  # 'abcdefghijklmnopqrstuvwxyz'
+print(string.ascii_uppercase)  # 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+print(string.ascii_letters)    # 모든 알파벳
+print(string.digits)           # '0123456789'
+print(string.punctuation)      # 특수문자들</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 문자열 DP -->
+            <section>
+                <h2>10. 문자열 DP 문제</h2>
+
+                <h3>가장 긴 공통 부분 수열 (LCS)</h3>
+                <pre><code class="language-python">def lcs(s1, s2):
+    """
+    Longest Common Subsequence
+    """
+    n, m = len(s1), len(s2)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s1[i-1] == s2[j-1]:
+                dp[i][j] = dp[i-1][j-1] + 1
+            else:
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+
+    return dp[n][m]
+
+print(lcs("ABCBDAB", "BDCAB"))  # 4 ("BCAB")</code></pre>
+
+                <h3>편집 거리 (Edit Distance)</h3>
+                <pre><code class="language-python">def edit_distance(s1, s2):
+    """
+    두 문자열 사이의 최소 편집 거리
+    (삽입, 삭제, 교체)
+    """
+    n, m = len(s1), len(s2)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+
+    # 초기화
+    for i in range(n + 1):
+        dp[i][0] = i
+    for j in range(m + 1):
+        dp[0][j] = j
+
+    # DP
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if s1[i-1] == s2[j-1]:
+                dp[i][j] = dp[i-1][j-1]
+            else:
+                dp[i][j] = 1 + min(
+                    dp[i-1][j],    # 삭제
+                    dp[i][j-1],    # 삽입
+                    dp[i-1][j-1]   # 교체
+                )
+
+    return dp[n][m]
+
+print(edit_distance("kitten", "sitting"))  # 3</code></pre>
+
+                <h3>가장 긴 팰린드롬 부분 수열</h3>
+                <pre><code class="language-python">def longest_palindrome_subseq(s):
+    """
+    가장 긴 팰린드롬 부분 수열의 길이
+    """
+    n = len(s)
+    dp = [[0] * n for _ in range(n)]
+
+    # 길이 1인 팰린드롬
+    for i in range(n):
+        dp[i][i] = 1
+
+    # 길이 2 이상
+    for length in range(2, n + 1):
+        for i in range(n - length + 1):
+            j = i + length - 1
+            if s[i] == s[j]:
+                dp[i][j] = dp[i+1][j-1] + 2
+            else:
+                dp[i][j] = max(dp[i+1][j], dp[i][j-1])
+
+    return dp[0][n-1]
+
+print(longest_palindrome_subseq("bbbab"))  # 4 ("bbbb")</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 요약 -->
+            <section>
+                <h2>문자열 알고리즘 요약</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>유형</th>
+                            <th>핵심 기법</th>
+                            <th>시간복잡도</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>부분 문자열 검색</td>
+                            <td>Brute-Force / KMP / Rabin-Karp</td>
+                            <td>O(NM) / O(N+M)</td>
+                        </tr>
+                        <tr>
+                            <td>빈도 카운팅</td>
+                            <td>Counter / Dictionary</td>
+                            <td>O(N)</td>
+                        </tr>
+                        <tr>
+                            <td>회문 검사</td>
+                            <td>슬라이싱 / 투 포인터</td>
+                            <td>O(N)</td>
+                        </tr>
+                        <tr>
+                            <td>중복 없는 부분 문자열</td>
+                            <td>슬라이딩 윈도우 + Set</td>
+                            <td>O(N)</td>
+                        </tr>
+                        <tr>
+                            <td>LCS</td>
+                            <td>2D DP</td>
+                            <td>O(NM)</td>
+                        </tr>
+                        <tr>
+                            <td>편집 거리</td>
+                            <td>2D DP</td>
+                            <td>O(NM)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note">
+                    <h4>코딩 테스트 팁</h4>
+                    <ul>
+                        <li>Python의 문자열은 <strong>불변(immutable)</strong>이므로 수정이 필요하면 리스트로 변환</li>
+                        <li><code>Counter</code>를 적극 활용하면 빈도 관련 문제를 쉽게 해결</li>
+                        <li>슬라이싱 <code>[::-1]</code>로 뒤집기가 간편</li>
+                        <li>정규표현식은 복잡한 패턴 매칭에 유용하지만, 성능 주의</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="11-graph.html" class="prev">이전: 그래프 알고리즘</a>
+                <a href="13-bfs-master.html" class="next">다음: BFS 4단계 마스터</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

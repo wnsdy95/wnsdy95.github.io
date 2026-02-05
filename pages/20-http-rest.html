@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>20. HTTP & REST API - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>HTTP API 기본기 완벽 가이드</h1>
+            <p class="intro">HTTP 프로토콜의 핵심 개념과 REST API 설계 원칙을 체계적으로 학습합니다. 현대 웹 개발에서 API는 클라이언트와 서버 간의 통신을 담당하는 핵심 요소이며, HTTP 프로토콜에 대한 깊은 이해는 효율적인 API 설계와 구현의 기반이 됩니다.</p>
+
+            <hr>
+
+            <!-- 1. HTTP 프로토콜 기초 -->
+            <section>
+                <h2>1. HTTP 프로토콜 기초</h2>
+
+                <h3>HTTP란 무엇인가</h3>
+                <p>HTTP(HyperText Transfer Protocol)는 웹에서 클라이언트와 서버 간에 데이터를 주고받기 위한 프로토콜입니다. 1991년 팀 버너스리에 의해 처음 제안된 이후, 웹의 발전과 함께 지속적으로 진화해왔습니다. HTTP는 JSON, XML, 이미지, 동영상 등 거의 모든 형태의 데이터를 전송할 수 있는 범용 프로토콜로 발전했습니다.</p>
+
+                <p>HTTP의 가장 중요한 특성은 <strong>무상태성(Stateless)</strong>입니다. 이는 각각의 요청이 독립적이며, 서버가 이전 요청의 상태를 기억하지 않는다는 것을 의미합니다. 이 특성 덕분에 서버는 수평적 확장이 용이하고, 각 요청을 독립적으로 처리할 수 있어 시스템의 단순성과 확장성이 보장됩니다.</p>
+
+                <p>또 다른 중요한 특성은 <strong>비연결성(Connectionless)</strong>입니다. HTTP/1.1부터는 <strong>지속 연결(Persistent Connection)</strong>이 기본으로 적용되어 하나의 TCP 연결에서 여러 요청과 응답을 주고받을 수 있게 되었습니다.</p>
+
+                <h3>HTTP 버전의 발전</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>버전</th>
+                            <th>연도</th>
+                            <th>주요 특징</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>HTTP/0.9</td>
+                            <td>1991</td>
+                            <td>GET 메서드만 지원, 헤더 없음</td>
+                        </tr>
+                        <tr>
+                            <td>HTTP/1.0</td>
+                            <td>1996</td>
+                            <td>헤더 도입, POST/HEAD 메서드 추가</td>
+                        </tr>
+                        <tr>
+                            <td>HTTP/1.1</td>
+                            <td>1997</td>
+                            <td>지속 연결, 파이프라이닝, Host 헤더 필수</td>
+                        </tr>
+                        <tr>
+                            <td>HTTP/2</td>
+                            <td>2015</td>
+                            <td>바이너리 프로토콜, 멀티플렉싱, 헤더 압축, 서버 푸시</td>
+                        </tr>
+                        <tr>
+                            <td>HTTP/3</td>
+                            <td>2022</td>
+                            <td>QUIC 기반, 0-RTT 연결, 향상된 멀티플렉싱</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>클라이언트-서버 모델</h3>
+                <p>HTTP는 클라이언트-서버 모델을 따릅니다. 클라이언트(브라우저, 모바일 앱, 다른 서버 등)가 요청(Request)을 보내면, 서버가 이를 처리하여 응답(Response)을 반환합니다.</p>
+
+                <pre><code>클라이언트                                    서버
+    |                                          |
+    |  -------- HTTP 요청 (Request) -------->  |
+    |                                          |
+    |  <------- HTTP 응답 (Response) --------  |
+    |                                          |</code></pre>
+
+                <h3>HTTP 메시지 구조</h3>
+
+                <h4>요청 메시지</h4>
+                <pre><code class="language-http">GET /api/users/123 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...</code></pre>
+                <ul>
+                    <li><strong>시작 라인</strong>: 메서드, URI, HTTP 버전</li>
+                    <li><strong>헤더</strong>: 요청에 대한 메타데이터</li>
+                    <li><strong>빈 줄</strong>: 헤더와 본문의 구분</li>
+                    <li><strong>본문(Body)</strong>: 전송할 데이터 (선택적)</li>
+                </ul>
+
+                <h4>응답 메시지</h4>
+                <pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 85
+
+{"id": 123, "name": "홍길동", "email": "hong@example.com"}</code></pre>
+                <ul>
+                    <li><strong>상태 라인</strong>: HTTP 버전, 상태 코드, 상태 메시지</li>
+                    <li><strong>헤더</strong>: 응답에 대한 메타데이터</li>
+                    <li><strong>본문(Body)</strong>: 응답 데이터</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 2. HTTP 메서드 -->
+            <section>
+                <h2>2. HTTP 메서드</h2>
+
+                <h3>HTTP 메서드의 중요성</h3>
+                <p>HTTP 메서드(Method)는 클라이언트가 서버에게 수행하고자 하는 동작의 종류를 알려주는 방법입니다. 올바른 메서드 사용은 RESTful API 설계의 핵심이며, API의 직관성과 예측 가능성을 높여줍니다.</p>
+
+                <h3>GET - 리소스 조회</h3>
+                <p>GET은 서버로부터 리소스를 조회하는 메서드입니다. 데이터를 읽기만 하고 서버의 상태를 변경하지 않습니다.</p>
+                <pre><code class="language-http">GET /api/users HTTP/1.1
+Host: api.example.com
+Accept: application/json
+
+GET /api/users/123 HTTP/1.1
+Host: api.example.com</code></pre>
+                <p><strong>특징</strong>: 안전(Safe), 멱등(Idempotent), 캐시 가능, 본문 없음</p>
+
+                <h3>POST - 리소스 생성</h3>
+                <p>POST는 새로운 리소스를 생성하거나, 서버에 데이터를 제출하는 메서드입니다.</p>
+                <pre><code class="language-http">POST /api/users HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+    "name": "홍길동",
+    "email": "hong@example.com",
+    "age": 30
+}</code></pre>
+                <p><strong>특징</strong>: 안전하지 않음, 멱등하지 않음, 본문 포함</p>
+
+                <h3>PUT - 리소스 전체 수정</h3>
+                <p>PUT은 리소스를 완전히 대체(교체)하는 메서드입니다. 클라이언트가 리소스의 전체 상태를 알고 있으며, 이를 서버에 전송합니다.</p>
+                <pre><code class="language-http">PUT /api/users/123 HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+    "id": 123,
+    "name": "홍길동",
+    "email": "newemail@example.com",
+    "age": 31
+}</code></pre>
+                <p><strong>특징</strong>: 멱등(Idempotent), 전체 교체, 없으면 생성</p>
+
+                <h3>PATCH - 리소스 부분 수정</h3>
+                <p>PATCH는 리소스의 일부만 수정하는 메서드입니다.</p>
+                <pre><code class="language-http">PATCH /api/users/123 HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+    "email": "updated@example.com"
+}</code></pre>
+                <p><strong>특징</strong>: 부분 수정, 변경할 필드만 전송, 효율적</p>
+
+                <h3>DELETE - 리소스 삭제</h3>
+                <p>DELETE는 리소스를 삭제하는 메서드입니다.</p>
+                <pre><code class="language-http">DELETE /api/users/123 HTTP/1.1
+Host: api.example.com</code></pre>
+                <p><strong>특징</strong>: 멱등(Idempotent), 일반적으로 요청 본문 없음</p>
+
+                <h3>기타 HTTP 메서드</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>메서드</th>
+                            <th>설명</th>
+                            <th>사용 예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>HEAD</td>
+                            <td>GET과 동일하나 본문 없이 헤더만 반환</td>
+                            <td>리소스 존재 확인, 메타데이터 조회</td>
+                        </tr>
+                        <tr>
+                            <td>OPTIONS</td>
+                            <td>서버가 지원하는 메서드 확인</td>
+                            <td>CORS preflight 요청</td>
+                        </tr>
+                        <tr>
+                            <td>TRACE</td>
+                            <td>요청 메시지를 그대로 반환 (디버깅용)</td>
+                            <td>거의 사용하지 않음</td>
+                        </tr>
+                        <tr>
+                            <td>CONNECT</td>
+                            <td>터널링 목적의 연결</td>
+                            <td>프록시 서버를 통한 SSL 터널링</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>메서드 속성 비교</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>메서드</th>
+                            <th>안전(Safe)</th>
+                            <th>멱등(Idempotent)</th>
+                            <th>캐시 가능</th>
+                            <th>요청 본문</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>GET</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>X</td>
+                            <td>X</td>
+                            <td>조건부</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>PUT</td>
+                            <td>X</td>
+                            <td>O</td>
+                            <td>X</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>PATCH</td>
+                            <td>X</td>
+                            <td>조건부</td>
+                            <td>X</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>DELETE</td>
+                            <td>X</td>
+                            <td>O</td>
+                            <td>X</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>HEAD</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>OPTIONS</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>X</td>
+                            <td>X</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>안전성과 멱등성</h3>
+                <p><strong>안전성 (Safety)</strong>: 안전한 메서드는 서버의 상태를 변경하지 않습니다. GET, HEAD, OPTIONS가 이에 해당합니다.</p>
+                <p><strong>멱등성 (Idempotency)</strong>: 멱등한 메서드는 여러 번 호출해도 결과가 동일합니다. GET, PUT, DELETE가 이에 해당합니다. 네트워크 오류로 인해 요청이 중복 전송되더라도 안전하게 재시도할 수 있습니다.</p>
+            </section>
+
+            <hr>
+
+            <!-- 3. HTTP 상태 코드 -->
+            <section>
+                <h2>3. HTTP 상태 코드</h2>
+
+                <h3>상태 코드의 역할</h3>
+                <p>HTTP 상태 코드(Status Code)는 서버가 클라이언트의 요청을 어떻게 처리했는지를 3자리 숫자로 알려주는 방법입니다. 상태 코드는 첫 번째 숫자에 따라 5개의 클래스로 분류됩니다:</p>
+                <ul>
+                    <li><strong>1xx (정보)</strong>: 요청을 받았으며 처리가 계속됨</li>
+                    <li><strong>2xx (성공)</strong>: 요청이 성공적으로 처리됨</li>
+                    <li><strong>3xx (리다이렉션)</strong>: 요청 완료를 위해 추가 동작 필요</li>
+                    <li><strong>4xx (클라이언트 오류)</strong>: 요청에 오류가 있음</li>
+                    <li><strong>5xx (서버 오류)</strong>: 서버가 유효한 요청을 처리하지 못함</li>
+                </ul>
+
+                <h3>2xx - 성공 (Success)</h3>
+
+                <h4>200 OK</h4>
+                <p>가장 일반적인 성공 응답입니다.</p>
+                <pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id": 123, "name": "홍길동"}</code></pre>
+
+                <h4>201 Created</h4>
+                <p>새로운 리소스가 성공적으로 생성되었음을 나타냅니다. POST 요청에 대한 응답으로 주로 사용됩니다.</p>
+                <pre><code class="language-http">HTTP/1.1 201 Created
+Location: /api/users/124
+Content-Type: application/json
+
+{"id": 124, "name": "김철수"}</code></pre>
+
+                <h4>204 No Content</h4>
+                <p>요청이 성공했으나 반환할 콘텐츠가 없음을 나타냅니다. DELETE 요청에 대한 응답으로 자주 사용됩니다.</p>
+
+                <h4>2xx 코드 비교</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>코드</th>
+                            <th>사용 상황</th>
+                            <th>응답 본문</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>200 OK</td>
+                            <td>GET 성공, PUT/PATCH 성공</td>
+                            <td>있음</td>
+                        </tr>
+                        <tr>
+                            <td>201 Created</td>
+                            <td>POST로 리소스 생성 성공</td>
+                            <td>생성된 리소스</td>
+                        </tr>
+                        <tr>
+                            <td>202 Accepted</td>
+                            <td>비동기 처리 요청 수락</td>
+                            <td>처리 상태 정보</td>
+                        </tr>
+                        <tr>
+                            <td>204 No Content</td>
+                            <td>DELETE 성공, 본문 없는 응답</td>
+                            <td>없음</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>3xx - 리다이렉션 (Redirection)</h3>
+
+                <h4>301 Moved Permanently</h4>
+                <p>리소스가 영구적으로 다른 URI로 이동했음을 나타냅니다.</p>
+                <pre><code class="language-http">HTTP/1.1 301 Moved Permanently
+Location: https://newdomain.com/api/users</code></pre>
+
+                <h4>302 Found (임시 이동)</h4>
+                <p>리소스가 임시로 다른 URI에 있음을 나타냅니다.</p>
+
+                <h4>304 Not Modified</h4>
+                <p>캐시된 리소스가 여전히 유효함을 나타냅니다. 조건부 GET 요청에서 사용됩니다.</p>
+
+                <h3>4xx - 클라이언트 오류 (Client Error)</h3>
+
+                <h4>400 Bad Request</h4>
+                <p>요청의 구문이 잘못되었거나 유효하지 않은 요청임을 나타냅니다.</p>
+                <pre><code class="language-json">{
+    "error": "Bad Request",
+    "message": "email 필드는 필수입니다"
+}</code></pre>
+
+                <h4>401 Unauthorized</h4>
+                <p>인증이 필요하거나 인증에 실패했음을 나타냅니다.</p>
+                <pre><code class="language-json">{
+    "error": "Unauthorized",
+    "message": "유효한 인증 토큰이 필요합니다"
+}</code></pre>
+
+                <h4>403 Forbidden</h4>
+                <p>서버가 요청을 이해했지만 권한이 없어 거부함을 나타냅니다.</p>
+
+                <h4>404 Not Found</h4>
+                <p>요청한 리소스를 찾을 수 없음을 나타냅니다.</p>
+
+                <h4>409 Conflict</h4>
+                <p>요청이 현재 리소스 상태와 충돌함을 나타냅니다.</p>
+                <pre><code class="language-json">{
+    "error": "Conflict",
+    "message": "이미 존재하는 이메일 주소입니다"
+}</code></pre>
+
+                <h4>422 Unprocessable Entity</h4>
+                <p>요청 형식은 올바르나 의미상 오류가 있음을 나타냅니다.</p>
+                <pre><code class="language-json">{
+    "error": "Validation Failed",
+    "details": [
+        {"field": "age", "message": "나이는 0보다 커야 합니다"},
+        {"field": "email", "message": "유효한 이메일 형식이 아닙니다"}
+    ]
+}</code></pre>
+
+                <h4>429 Too Many Requests</h4>
+                <p>클라이언트가 너무 많은 요청을 보냈음을 나타냅니다 (Rate Limiting).</p>
+                <pre><code class="language-http">HTTP/1.1 429 Too Many Requests
+Retry-After: 60
+
+{
+    "error": "Rate Limit Exceeded",
+    "message": "1분 후에 다시 시도해주세요"
+}</code></pre>
+
+                <h3>5xx - 서버 오류 (Server Error)</h3>
+
+                <h4>500 Internal Server Error</h4>
+                <p>서버에서 예기치 않은 오류가 발생했음을 나타냅니다.</p>
+
+                <h4>502 Bad Gateway</h4>
+                <p>게이트웨이/프록시가 상위 서버로부터 잘못된 응답을 받았음을 나타냅니다.</p>
+
+                <h4>503 Service Unavailable</h4>
+                <p>서버가 일시적으로 요청을 처리할 수 없음을 나타냅니다 (과부하, 점검 등).</p>
+            </section>
+
+            <hr>
+
+            <!-- 4. HTTP 헤더 -->
+            <section>
+                <h2>4. HTTP 헤더</h2>
+
+                <h3>헤더의 역할</h3>
+                <p>HTTP 헤더(Header)는 요청이나 응답에 대한 부가 정보(메타데이터)를 전달합니다. 헤더는 클라이언트와 서버 간의 협상, 인증, 캐싱, 콘텐츠 협상 등 다양한 기능을 수행하는 핵심 메커니즘입니다.</p>
+
+                <h3>요청 헤더 (Request Headers)</h3>
+
+                <h4>Host</h4>
+                <p>요청하는 서버의 호스트명과 포트를 지정합니다. HTTP/1.1에서 유일한 필수 헤더입니다.</p>
+                <pre><code>Host: api.example.com
+Host: api.example.com:8080</code></pre>
+
+                <h4>Accept</h4>
+                <p>클라이언트가 처리할 수 있는 미디어 타입을 서버에 알립니다.</p>
+                <pre><code>Accept: application/json
+Accept: application/json, application/xml
+Accept: text/html, application/xhtml+xml, */*;q=0.8</code></pre>
+
+                <h4>Content-Type</h4>
+                <p>요청 본문의 미디어 타입을 지정합니다.</p>
+                <pre><code>Content-Type: application/json
+Content-Type: application/x-www-form-urlencoded
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary</code></pre>
+
+                <h4>Authorization</h4>
+                <p>인증 정보를 전달합니다.</p>
+                <pre><code>Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+Authorization: ApiKey abc123xyz</code></pre>
+
+                <h4>User-Agent</h4>
+                <p>클라이언트 애플리케이션 정보를 전달합니다.</p>
+                <pre><code>User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/91.0
+User-Agent: MyApp/1.0.0 (contact@example.com)</code></pre>
+
+                <h3>응답 헤더 (Response Headers)</h3>
+
+                <h4>Content-Type</h4>
+                <p>응답 본문의 미디어 타입을 지정합니다.</p>
+                <pre><code>Content-Type: application/json; charset=utf-8
+Content-Type: text/html; charset=UTF-8</code></pre>
+
+                <h4>Location</h4>
+                <p>리다이렉션 대상 URI 또는 새로 생성된 리소스의 URI를 지정합니다.</p>
+                <pre><code>Location: /api/users/124
+Location: https://newsite.com/resource</code></pre>
+
+                <h4>Set-Cookie</h4>
+                <p>클라이언트에 쿠키를 설정합니다.</p>
+                <pre><code>Set-Cookie: sessionId=abc123; Path=/; HttpOnly; Secure; SameSite=Strict
+Set-Cookie: theme=dark; Max-Age=31536000</code></pre>
+
+                <h3>캐시 관련 헤더</h3>
+
+                <h4>Cache-Control</h4>
+                <p>캐시 동작을 제어합니다.</p>
+                <pre><code>Cache-Control: no-cache
+Cache-Control: no-store
+Cache-Control: max-age=3600
+Cache-Control: public, max-age=86400
+Cache-Control: private, must-revalidate</code></pre>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>지시어</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>no-cache</td>
+                            <td>캐시하지만 사용 전 서버에 검증 필요</td>
+                        </tr>
+                        <tr>
+                            <td>no-store</td>
+                            <td>캐시하지 않음 (민감한 데이터)</td>
+                        </tr>
+                        <tr>
+                            <td>max-age=N</td>
+                            <td>N초 동안 캐시 유효</td>
+                        </tr>
+                        <tr>
+                            <td>public</td>
+                            <td>공유 캐시에 저장 가능</td>
+                        </tr>
+                        <tr>
+                            <td>private</td>
+                            <td>개인 캐시에만 저장 가능</td>
+                        </tr>
+                        <tr>
+                            <td>must-revalidate</td>
+                            <td>만료 후 반드시 서버 검증</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>ETag</h4>
+                <p>리소스의 특정 버전 식별자입니다.</p>
+                <pre><code>ETag: "abc123"
+ETag: W/"weak-etag"</code></pre>
+
+                <h4>If-None-Match / If-Match</h4>
+                <p>조건부 요청에 사용됩니다.</p>
+                <pre><code>If-None-Match: "abc123"
+If-Match: "abc123"</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 5. REST 아키텍처 원칙 -->
+            <section>
+                <h2>5. REST 아키텍처 원칙</h2>
+
+                <h3>REST란 무엇인가</h3>
+                <p>REST(Representational State Transfer)는 2000년 로이 필딩(Roy Fielding)이 그의 박사 논문에서 제안한 웹 아키텍처 스타일입니다. REST는 특정 기술이나 프로토콜이 아니라, 분산 시스템을 설계하기 위한 아키텍처 제약 조건의 집합입니다.</p>
+
+                <h3>REST의 6가지 제약 조건</h3>
+
+                <h4>1. 클라이언트-서버 구조 (Client-Server)</h4>
+                <p>클라이언트와 서버는 서로 독립적으로 발전할 수 있어야 합니다. 클라이언트는 사용자 인터페이스를 담당하고, 서버는 데이터 저장과 비즈니스 로직을 담당합니다.</p>
+
+                <h4>2. 무상태성 (Stateless)</h4>
+                <p>서버는 클라이언트의 상태를 저장하지 않습니다. 각 요청은 해당 요청을 처리하는 데 필요한 모든 정보를 포함해야 합니다.</p>
+                <pre><code class="language-http"># 좋은 예: 요청에 모든 필요한 정보 포함
+GET /api/orders HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+
+# 나쁜 예: 서버의 이전 상태에 의존
+GET /api/next-page HTTP/1.1
+# 서버가 이전 페이지 정보를 기억한다고 가정</code></pre>
+
+                <h4>3. 캐시 가능성 (Cacheable)</h4>
+                <p>응답은 캐시 가능 여부를 명시해야 합니다. 적절한 캐싱은 성능과 확장성을 향상시킵니다.</p>
+
+                <h4>4. 계층화된 시스템 (Layered System)</h4>
+                <p>클라이언트는 직접 서버에 연결되었는지, 중간 서버를 통해 연결되었는지 알 수 없어야 합니다.</p>
+                <pre><code>클라이언트 → CDN → 로드밸런서 → API Gateway → 서버</code></pre>
+
+                <h4>5. 균일한 인터페이스 (Uniform Interface)</h4>
+                <p>REST의 가장 핵심적인 제약 조건입니다.</p>
+                <ul>
+                    <li><strong>리소스 식별</strong>: 개별 리소스는 URI로 식별됩니다.</li>
+                    <li><strong>표현을 통한 리소스 조작</strong>: 클라이언트는 리소스의 표현(JSON, XML 등)을 통해 리소스를 조작합니다.</li>
+                    <li><strong>자기 서술적 메시지</strong>: 각 메시지는 자신을 어떻게 처리해야 하는지에 대한 충분한 정보를 포함합니다.</li>
+                    <li><strong>HATEOAS</strong>: 클라이언트는 응답에 포함된 하이퍼링크를 통해 다음 가능한 동작을 발견합니다.</li>
+                </ul>
+
+                <pre><code class="language-json">{
+    "id": 123,
+    "name": "홍길동",
+    "links": [
+        {"rel": "self", "href": "/api/users/123"},
+        {"rel": "orders", "href": "/api/users/123/orders"},
+        {"rel": "delete", "href": "/api/users/123", "method": "DELETE"}
+    ]
+}</code></pre>
+
+                <h4>6. 주문형 코드 (Code on Demand) - 선택사항</h4>
+                <p>서버는 클라이언트에게 실행 가능한 코드를 전송할 수 있습니다 (JavaScript 등).</p>
+
+                <h3>RESTful API 설계의 핵심 원칙</h3>
+
+                <h4>리소스 중심 설계</h4>
+                <p>API는 동사가 아닌 명사(리소스)를 중심으로 설계합니다.</p>
+                <pre><code># 좋은 예: 리소스 중심
+GET    /api/users          # 사용자 목록 조회
+GET    /api/users/123      # 특정 사용자 조회
+POST   /api/users          # 새 사용자 생성
+PUT    /api/users/123      # 사용자 정보 수정
+DELETE /api/users/123      # 사용자 삭제
+
+# 나쁜 예: 동사 중심 (RPC 스타일)
+GET    /api/getUsers
+POST   /api/createUser
+POST   /api/updateUser/123
+POST   /api/deleteUser/123</code></pre>
+
+                <h4>HTTP 메서드의 의미론적 사용</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>동작</th>
+                            <th>HTTP 메서드</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>생성</td>
+                            <td>POST</td>
+                            <td>POST /api/users</td>
+                        </tr>
+                        <tr>
+                            <td>조회</td>
+                            <td>GET</td>
+                            <td>GET /api/users/123</td>
+                        </tr>
+                        <tr>
+                            <td>전체 수정</td>
+                            <td>PUT</td>
+                            <td>PUT /api/users/123</td>
+                        </tr>
+                        <tr>
+                            <td>부분 수정</td>
+                            <td>PATCH</td>
+                            <td>PATCH /api/users/123</td>
+                        </tr>
+                        <tr>
+                            <td>삭제</td>
+                            <td>DELETE</td>
+                            <td>DELETE /api/users/123</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 6. URI 설계 -->
+            <section>
+                <h2>6. URI 설계</h2>
+
+                <h3>URI 설계의 중요성</h3>
+                <p>URI(Uniform Resource Identifier)는 API의 진입점이자 리소스를 식별하는 고유한 주소입니다. 잘 설계된 URI는 API를 직관적이고 예측 가능하게 만들어 개발자 경험(DX)을 크게 향상시킵니다.</p>
+
+                <h3>URI 설계 원칙</h3>
+
+                <h4>1. 리소스 명명 규칙</h4>
+                <p>리소스는 명사를 사용하고, 복수형을 권장합니다.</p>
+                <pre><code># 좋은 예: 복수형 명사
+/api/users
+/api/products
+/api/orders
+
+# 나쁜 예: 동사 또는 단수형
+/api/getUser
+/api/user
+/api/createProduct</code></pre>
+
+                <h4>2. 계층적 구조</h4>
+                <p>리소스 간의 관계를 계층적으로 표현합니다.</p>
+                <pre><code># 사용자의 주문 목록
+GET /api/users/123/orders
+
+# 특정 주문의 항목들
+GET /api/orders/456/items
+
+# 주문 항목의 상세 정보
+GET /api/orders/456/items/789</code></pre>
+
+                <h4>3. 소문자와 하이픈 사용</h4>
+                <p>URI는 소문자를 사용하고, 단어 구분에는 하이픈(-)을 사용합니다.</p>
+                <pre><code># 좋은 예
+/api/user-profiles
+/api/order-items
+/api/shopping-carts
+
+# 나쁜 예
+/api/userProfiles     # 카멜케이스
+/api/user_profiles    # 언더스코어
+/api/UserProfiles     # 대문자</code></pre>
+
+                <h4>4. 파일 확장자 사용 금지</h4>
+                <p>URI에 파일 확장자를 포함하지 않습니다. 대신 Content-Type 헤더를 사용합니다.</p>
+
+                <h4>5. 후행 슬래시 금지</h4>
+                <p>URI 끝에 슬래시를 붙이지 않습니다.</p>
+
+                <h3>컬렉션과 단일 리소스</h3>
+
+                <h4>컬렉션 (Collection)</h4>
+                <pre><code>GET  /api/users          # 사용자 목록 조회
+POST /api/users          # 새 사용자 생성</code></pre>
+
+                <h4>단일 리소스 (Document/Resource)</h4>
+                <pre><code>GET    /api/users/123    # 특정 사용자 조회
+PUT    /api/users/123    # 특정 사용자 수정
+DELETE /api/users/123    # 특정 사용자 삭제</code></pre>
+
+                <h3>쿼리 파라미터 활용</h3>
+
+                <h4>필터링</h4>
+                <pre><code>GET /api/users?status=active
+GET /api/users?role=admin&status=active
+GET /api/products?category=electronics&minPrice=100&maxPrice=500</code></pre>
+
+                <h4>정렬</h4>
+                <pre><code>GET /api/users?sort=createdAt
+GET /api/users?sort=-createdAt              # 내림차순
+GET /api/products?sort=price,-rating        # 가격 오름차순, 평점 내림차순</code></pre>
+
+                <h4>페이지네이션</h4>
+                <pre><code># 오프셋 기반
+GET /api/users?page=2&size=20
+GET /api/users?offset=40&limit=20
+
+# 커서 기반
+GET /api/users?cursor=abc123&limit=20</code></pre>
+
+                <h4>필드 선택 (Sparse Fieldsets)</h4>
+                <pre><code>GET /api/users?fields=id,name,email
+GET /api/users/123?fields=name,profile.avatar</code></pre>
+
+                <h4>검색</h4>
+                <pre><code>GET /api/users?search=홍길동
+GET /api/products?q=노트북</code></pre>
+
+                <h3>특수한 엔드포인트</h3>
+
+                <h4>컨트롤러 액션</h4>
+                <p>리소스에 대한 특별한 동작을 수행할 때는 동사를 사용할 수 있습니다.</p>
+                <pre><code># 주문 취소
+POST /api/orders/123/cancel
+
+# 사용자 비활성화
+POST /api/users/456/deactivate
+
+# 비밀번호 재설정
+POST /api/users/789/reset-password</code></pre>
+
+                <h4>단일 리소스 (Singleton)</h4>
+                <pre><code># 현재 로그인한 사용자
+GET /api/me
+PATCH /api/me
+
+# 현재 사용자의 설정
+GET /api/me/settings
+PUT /api/me/settings</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 7. 요청과 응답 구조 -->
+            <section>
+                <h2>7. 요청과 응답 구조</h2>
+
+                <h3>JSON 데이터 형식</h3>
+                <p>현대 API에서 가장 널리 사용되는 데이터 형식은 JSON(JavaScript Object Notation)입니다. JSON은 가볍고 읽기 쉬우며, 대부분의 프로그래밍 언어에서 쉽게 파싱할 수 있습니다.</p>
+
+                <h4>필드 명명 규칙</h4>
+                <p>JSON 필드명은 <strong>camelCase</strong> 또는 <strong>snake_case</strong>를 일관되게 사용합니다.</p>
+                <pre><code class="language-json">// camelCase (JavaScript 스타일)
+{
+    "userId": 123,
+    "firstName": "홍길동",
+    "createdAt": "2024-01-15T10:30:00Z"
+}
+
+// snake_case (Python 스타일)
+{
+    "user_id": 123,
+    "first_name": "홍길동",
+    "created_at": "2024-01-15T10:30:00Z"
+}</code></pre>
+
+                <h3>요청 본문 구조</h3>
+
+                <h4>단일 리소스 생성/수정</h4>
+                <pre><code class="language-json">// POST /api/users
+{
+    "name": "홍길동",
+    "email": "hong@example.com",
+    "age": 30,
+    "address": {
+        "city": "서울",
+        "street": "강남대로 123"
+    }
+}</code></pre>
+
+                <h4>부분 수정 (PATCH)</h4>
+                <pre><code class="language-json">// PATCH /api/users/123
+{
+    "email": "newemail@example.com"
+}</code></pre>
+
+                <h4>벌크 작업</h4>
+                <pre><code class="language-json">// POST /api/users/bulk
+{
+    "users": [
+        {"name": "홍길동", "email": "hong@example.com"},
+        {"name": "김철수", "email": "kim@example.com"}
+    ]
+}
+
+// DELETE /api/users/bulk
+{
+    "ids": [123, 456, 789]
+}</code></pre>
+
+                <h3>응답 본문 구조</h3>
+
+                <h4>단일 리소스 응답</h4>
+                <pre><code class="language-json">// GET /api/users/123
+{
+    "id": 123,
+    "name": "홍길동",
+    "email": "hong@example.com",
+    "createdAt": "2024-01-15T10:30:00Z",
+    "updatedAt": "2024-01-20T14:00:00Z"
+}</code></pre>
+
+                <h4>컬렉션 응답 (목록)</h4>
+                <pre><code class="language-json">// GET /api/users
+{
+    "data": [
+        {"id": 1, "name": "홍길동", "email": "hong@example.com"},
+        {"id": 2, "name": "김철수", "email": "kim@example.com"}
+    ],
+    "meta": {
+        "totalCount": 100,
+        "page": 1,
+        "pageSize": 20,
+        "totalPages": 5
+    }
+}</code></pre>
+
+                <h4>커서 기반 페이지네이션</h4>
+                <pre><code class="language-json">{
+    "data": [...],
+    "meta": {
+        "hasMore": true,
+        "nextCursor": "eyJpZCI6MTAwfQ=="
+    }
+}</code></pre>
+
+                <h3>래퍼(Envelope) 패턴</h3>
+                <p>응답을 일관된 구조로 감싸는 패턴입니다.</p>
+
+                <h4>성공 응답</h4>
+                <pre><code class="language-json">{
+    "success": true,
+    "data": {
+        "id": 123,
+        "name": "홍길동"
+    },
+    "meta": {
+        "requestId": "req-abc123",
+        "timestamp": "2024-01-15T10:30:00Z"
+    }
+}</code></pre>
+
+                <h4>에러 응답</h4>
+                <pre><code class="language-json">{
+    "success": false,
+    "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "입력값이 올바르지 않습니다",
+        "details": [
+            {"field": "email", "message": "유효한 이메일 형식이 아닙니다"}
+        ]
+    },
+    "meta": {
+        "requestId": "req-abc123",
+        "timestamp": "2024-01-15T10:30:00Z"
+    }
+}</code></pre>
+
+                <h3>날짜/시간 형식</h3>
+                <p>날짜와 시간은 <strong>ISO 8601</strong> 형식을 사용합니다.</p>
+                <pre><code class="language-json">{
+    "createdAt": "2024-01-15T10:30:00Z",         // UTC
+    "updatedAt": "2024-01-15T19:30:00+09:00",    // 타임존 포함
+    "date": "2024-01-15",                         // 날짜만
+    "time": "10:30:00"                            // 시간만
+}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 8. 인증과 인가 -->
+            <section>
+                <h2>8. 인증과 인가</h2>
+
+                <h3>인증(Authentication)과 인가(Authorization)의 차이</h3>
+                <p><strong>인증(Authentication)</strong>은 "당신이 누구인지" 확인하는 과정입니다. 사용자가 제공한 자격 증명을 검증하여 사용자의 신원을 확인합니다.</p>
+                <p><strong>인가(Authorization)</strong>는 "당신이 무엇을 할 수 있는지" 결정하는 과정입니다. 인증된 사용자가 특정 리소스에 접근하거나 특정 작업을 수행할 권한이 있는지 확인합니다.</p>
+                <pre><code>인증: "이 사용자가 홍길동인가?" → 토큰/세션 검증
+인가: "홍길동이 이 리소스에 접근할 수 있는가?" → 권한 검사</code></pre>
+
+                <h3>주요 인증 방식</h3>
+
+                <h4>1. Basic 인증</h4>
+                <p>사용자 이름과 비밀번호를 Base64로 인코딩하여 전송합니다. 가장 단순하지만 보안이 취약합니다.</p>
+                <pre><code class="language-http">GET /api/users HTTP/1.1
+Authorization: Basic dXNlcm5hbWU6cGFzc3dvcmQ=</code></pre>
+                <p><strong>주의사항</strong>: 반드시 HTTPS와 함께 사용, 매 요청마다 자격 증명 전송, 로그아웃 메커니즘 없음</p>
+
+                <h4>2. API Key 인증</h4>
+                <p>서버에서 발급한 고유한 키를 사용합니다. 서버 간 통신이나 간단한 인증에 적합합니다.</p>
+                <pre><code class="language-http"># 헤더 방식
+GET /api/data HTTP/1.1
+X-API-Key: abc123xyz789
+
+# 쿼리 파라미터 방식 (권장하지 않음)
+GET /api/data?api_key=abc123xyz789</code></pre>
+
+                <h4>3. Bearer Token (JWT)</h4>
+                <p>JSON Web Token(JWT)을 사용한 토큰 기반 인증입니다. 현재 가장 널리 사용되는 방식입니다.</p>
+                <pre><code class="language-http">GET /api/users HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code></pre>
+
+                <h5>JWT 구조</h5>
+                <p>JWT는 점(.)으로 구분된 세 부분으로 구성됩니다: <code>헤더.페이로드.서명</code></p>
+                <pre><code class="language-json">// 헤더 (Header)
+{
+    "alg": "HS256",
+    "typ": "JWT"
+}
+
+// 페이로드 (Payload)
+{
+    "sub": "1234567890",
+    "name": "홍길동",
+    "role": "admin",
+    "iat": 1516239022,
+    "exp": 1516242622
+}</code></pre>
+
+                <p><strong>JWT 장점</strong>: 상태를 서버에 저장하지 않음 (Stateless), 서버 간 공유 용이, 토큰 자체에 정보 포함</p>
+                <p><strong>JWT 단점</strong>: 토큰 크기가 큼, 발급 후 즉시 무효화 어려움, 페이로드는 암호화되지 않음</p>
+
+                <h4>4. OAuth 2.0</h4>
+                <p>제3자 인증을 위한 표준 프로토콜입니다. "Google로 로그인", "GitHub로 로그인" 등에 사용됩니다.</p>
+
+                <h5>OAuth 2.0 토큰 종류</h5>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>토큰</th>
+                            <th>용도</th>
+                            <th>유효 기간</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Access Token</td>
+                            <td>API 접근</td>
+                            <td>짧음 (분~시간)</td>
+                        </tr>
+                        <tr>
+                            <td>Refresh Token</td>
+                            <td>Access Token 갱신</td>
+                            <td>김 (일~월)</td>
+                        </tr>
+                        <tr>
+                            <td>ID Token</td>
+                            <td>사용자 정보 (OIDC)</td>
+                            <td>짧음</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>토큰 갱신 전략</h3>
+
+                <h4>Access Token + Refresh Token 패턴</h4>
+                <pre><code class="language-http"># 1. 로그인
+POST /api/auth/login
+{
+    "email": "hong@example.com",
+    "password": "password123"
+}
+
+# 응답
+{
+    "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+    "refreshToken": "dGhpcyBpcyByZWZyZXNo...",
+    "expiresIn": 3600
+}
+
+# 2. Access Token 만료 시 갱신
+POST /api/auth/refresh
+{
+    "refreshToken": "dGhpcyBpcyByZWZyZXNo..."
+}
+
+# 응답
+{
+    "accessToken": "새로운 Access Token",
+    "expiresIn": 3600
+}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 9. API 버전 관리 -->
+            <section>
+                <h2>9. API 버전 관리</h2>
+
+                <h3>버전 관리의 필요성</h3>
+                <p>API는 시간이 지남에 따라 변경됩니다. 기존 클라이언트를 깨뜨리지 않으면서 API를 발전시키기 위해 버전 관리가 필요합니다.</p>
+
+                <h3>API 버전 관리 전략</h3>
+
+                <h4>1. URI 경로 버전 관리 (Path Versioning)</h4>
+                <p>가장 직관적이고 널리 사용되는 방식입니다.</p>
+                <pre><code>GET /api/v1/users
+GET /api/v2/users</code></pre>
+                <p><strong>장점</strong>: 명확하고 직관적, 캐싱이 용이, 브라우저에서 직접 테스트 가능</p>
+
+                <h4>2. 쿼리 파라미터 버전 관리 (Query Parameter)</h4>
+                <pre><code>GET /api/users?version=1
+GET /api/users?v=2</code></pre>
+
+                <h4>3. 헤더 버전 관리 (Header Versioning)</h4>
+                <pre><code class="language-http"># 커스텀 헤더
+GET /api/users HTTP/1.1
+X-API-Version: 2
+
+# Accept 헤더 (Content Negotiation)
+GET /api/users HTTP/1.1
+Accept: application/vnd.company.api+json;version=2</code></pre>
+
+                <h3>버전 관리 전략 비교</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>전략</th>
+                            <th>직관성</th>
+                            <th>REST 준수</th>
+                            <th>캐싱</th>
+                            <th>테스트 용이성</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>URI 경로</td>
+                            <td>높음</td>
+                            <td>낮음</td>
+                            <td>쉬움</td>
+                            <td>쉬움</td>
+                        </tr>
+                        <tr>
+                            <td>쿼리 파라미터</td>
+                            <td>중간</td>
+                            <td>중간</td>
+                            <td>어려움</td>
+                            <td>중간</td>
+                        </tr>
+                        <tr>
+                            <td>헤더</td>
+                            <td>낮음</td>
+                            <td>높음</td>
+                            <td>중간</td>
+                            <td>어려움</td>
+                        </tr>
+                        <tr>
+                            <td>미디어 타입</td>
+                            <td>낮음</td>
+                            <td>높음</td>
+                            <td>중간</td>
+                            <td>어려움</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>하위 호환성 유지</h3>
+
+                <h4>하위 호환되는 변경 (Non-Breaking Changes)</h4>
+                <ul>
+                    <li>새로운 엔드포인트 추가</li>
+                    <li>기존 응답에 새 필드 추가</li>
+                    <li>새로운 선택적 요청 파라미터 추가</li>
+                    <li>기존 필드를 선택적으로 변경 (필수 → 선택)</li>
+                </ul>
+
+                <h4>하위 호환되지 않는 변경 (Breaking Changes)</h4>
+                <ul>
+                    <li>엔드포인트 제거 또는 이름 변경</li>
+                    <li>필수 파라미터 추가</li>
+                    <li>응답 필드 제거 또는 이름 변경</li>
+                    <li>필드 데이터 타입 변경</li>
+                    <li>에러 코드 변경</li>
+                </ul>
+
+                <h3>폐기(Deprecation) 알림</h3>
+                <pre><code class="language-http">HTTP/1.1 200 OK
+Deprecation: true
+Sunset: Sat, 31 Dec 2025 23:59:59 GMT
+Link: &lt;/api/v2/users&gt;; rel="successor-version"
+
+{
+    "data": [...],
+    "warnings": [
+        "이 API 버전은 2025년 12월 31일에 종료됩니다. v2로 마이그레이션해주세요."
+    ]
+}</code></pre>
+
+                <div class="note">
+                    <p><strong>실무 권장사항:</strong></p>
+                    <ul>
+                        <li>버전 1부터 시작: /api/v1/...</li>
+                        <li>최소 2개 버전 동시 지원: 마이그레이션 기간 확보</li>
+                        <li>명확한 폐기 정책 수립: 최소 6개월~1년 전 공지</li>
+                        <li>변경 로그 유지: API 변경 사항 문서화</li>
+                    </ul>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 10. 에러 처리 -->
+            <section>
+                <h2>10. 에러 처리</h2>
+
+                <h3>에러 처리의 중요성</h3>
+                <p>API 에러 처리는 개발자 경험(DX)과 시스템 안정성에 큰 영향을 미칩니다. 잘 설계된 에러 응답은 클라이언트 개발자가 문제를 빠르게 파악하고 해결할 수 있게 도와줍니다.</p>
+
+                <h3>에러 응답 구조</h3>
+
+                <h4>기본 에러 응답</h4>
+                <pre><code class="language-json">{
+    "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "요청 데이터가 유효하지 않습니다"
+    }
+}</code></pre>
+
+                <h4>상세 에러 응답</h4>
+                <pre><code class="language-json">{
+    "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "요청 데이터가 유효하지 않습니다",
+        "details": [
+            {
+                "field": "email",
+                "code": "INVALID_FORMAT",
+                "message": "유효한 이메일 형식이 아닙니다"
+            },
+            {
+                "field": "age",
+                "code": "OUT_OF_RANGE",
+                "message": "나이는 0보다 커야 합니다"
+            }
+        ],
+        "timestamp": "2024-01-15T10:30:00Z",
+        "path": "/api/users",
+        "requestId": "req-abc123"
+    }
+}</code></pre>
+
+                <h3>에러 코드 체계</h3>
+                <pre><code class="language-java">public enum ErrorCode {
+    // 인증/인가 에러 (AUTH_xxx)
+    AUTH_INVALID_CREDENTIALS("AUTH_001", "잘못된 인증 정보입니다"),
+    AUTH_TOKEN_EXPIRED("AUTH_002", "토큰이 만료되었습니다"),
+    AUTH_INSUFFICIENT_PERMISSION("AUTH_003", "권한이 부족합니다"),
+
+    // 유효성 검사 에러 (VALIDATION_xxx)
+    VALIDATION_REQUIRED_FIELD("VAL_001", "필수 필드가 누락되었습니다"),
+    VALIDATION_INVALID_FORMAT("VAL_002", "잘못된 형식입니다"),
+    VALIDATION_OUT_OF_RANGE("VAL_003", "허용 범위를 벗어났습니다"),
+
+    // 리소스 에러 (RESOURCE_xxx)
+    RESOURCE_NOT_FOUND("RES_001", "리소스를 찾을 수 없습니다"),
+    RESOURCE_ALREADY_EXISTS("RES_002", "이미 존재하는 리소스입니다"),
+    RESOURCE_CONFLICT("RES_003", "리소스 충돌이 발생했습니다"),
+
+    // 서버 에러 (SERVER_xxx)
+    SERVER_INTERNAL_ERROR("SRV_001", "내부 서버 오류가 발생했습니다"),
+    SERVER_SERVICE_UNAVAILABLE("SRV_002", "서비스를 일시적으로 사용할 수 없습니다");
+}</code></pre>
+
+                <h3>HTTP 상태 코드와 에러 매핑</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>HTTP 상태 코드</th>
+                            <th>에러 유형</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>400 Bad Request</td>
+                            <td>잘못된 요청</td>
+                            <td>필수 파라미터 누락, 잘못된 JSON</td>
+                        </tr>
+                        <tr>
+                            <td>401 Unauthorized</td>
+                            <td>인증 실패</td>
+                            <td>토큰 없음, 토큰 만료</td>
+                        </tr>
+                        <tr>
+                            <td>403 Forbidden</td>
+                            <td>권한 없음</td>
+                            <td>접근 권한 부족</td>
+                        </tr>
+                        <tr>
+                            <td>404 Not Found</td>
+                            <td>리소스 없음</td>
+                            <td>존재하지 않는 ID</td>
+                        </tr>
+                        <tr>
+                            <td>409 Conflict</td>
+                            <td>충돌</td>
+                            <td>중복된 이메일</td>
+                        </tr>
+                        <tr>
+                            <td>422 Unprocessable Entity</td>
+                            <td>유효성 검사 실패</td>
+                            <td>비즈니스 규칙 위반</td>
+                        </tr>
+                        <tr>
+                            <td>429 Too Many Requests</td>
+                            <td>요청 제한 초과</td>
+                            <td>Rate Limit</td>
+                        </tr>
+                        <tr>
+                            <td>500 Internal Server Error</td>
+                            <td>서버 오류</td>
+                            <td>예상치 못한 오류</td>
+                        </tr>
+                        <tr>
+                            <td>503 Service Unavailable</td>
+                            <td>서비스 불가</td>
+                            <td>점검, 과부하</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 11. CORS -->
+            <section>
+                <h2>11. CORS (Cross-Origin Resource Sharing)</h2>
+
+                <h3>CORS란 무엇인가</h3>
+                <p>CORS(Cross-Origin Resource Sharing)는 웹 브라우저에서 다른 출처(Origin)의 리소스에 접근할 수 있도록 허용하는 메커니즘입니다. 기본적으로 브라우저는 보안상의 이유로 <strong>동일 출처 정책(Same-Origin Policy)</strong>을 적용하여 다른 출처의 리소스 접근을 차단합니다.</p>
+
+                <h4>출처(Origin)란?</h4>
+                <p>출처는 프로토콜, 호스트, 포트의 조합입니다.</p>
+                <pre><code>https://example.com:443/path
+|-----|  |---------|  |--|
+프로토콜    호스트     포트</code></pre>
+
+                <p><strong>다른 출처 예시</strong>:</p>
+                <pre><code>https://example.com  vs  http://example.com     ← 프로토콜 다름
+https://example.com  vs  https://api.example.com ← 호스트 다름
+https://example.com  vs  https://example.com:8080 ← 포트 다름</code></pre>
+
+                <h3>CORS 동작 방식</h3>
+
+                <h4>1. 단순 요청 (Simple Request)</h4>
+                <p>특정 조건을 만족하는 요청은 Preflight 없이 바로 전송됩니다.</p>
+                <p><strong>조건</strong>: 메서드가 GET, HEAD, POST이고, 특정 헤더와 Content-Type만 사용</p>
+                <pre><code class="language-http"># 요청
+GET /api/users HTTP/1.1
+Host: api.example.com
+Origin: https://app.example.com
+
+# 응답
+HTTP/1.1 200 OK
+Access-Control-Allow-Origin: https://app.example.com</code></pre>
+
+                <h4>2. Preflight 요청 (사전 요청)</h4>
+                <p>단순 요청 조건을 만족하지 않는 경우, 브라우저는 먼저 OPTIONS 요청을 보내 서버가 해당 요청을 허용하는지 확인합니다.</p>
+                <pre><code class="language-http"># 1. Preflight 요청
+OPTIONS /api/users HTTP/1.1
+Host: api.example.com
+Origin: https://app.example.com
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: Content-Type, Authorization
+
+# 2. Preflight 응답
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: https://app.example.com
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE
+Access-Control-Allow-Headers: Content-Type, Authorization
+Access-Control-Max-Age: 86400
+
+# 3. 실제 요청
+POST /api/users HTTP/1.1
+Host: api.example.com
+Origin: https://app.example.com
+Content-Type: application/json
+Authorization: Bearer token...
+
+{"name": "홍길동"}
+
+# 4. 실제 응답
+HTTP/1.1 201 Created
+Access-Control-Allow-Origin: https://app.example.com</code></pre>
+
+                <h3>CORS 관련 헤더</h3>
+
+                <h4>요청 헤더 (브라우저가 자동 설정)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>헤더</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Origin</td>
+                            <td>요청의 출처</td>
+                        </tr>
+                        <tr>
+                            <td>Access-Control-Request-Method</td>
+                            <td>Preflight에서 실제 사용할 메서드</td>
+                        </tr>
+                        <tr>
+                            <td>Access-Control-Request-Headers</td>
+                            <td>Preflight에서 실제 사용할 헤더</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>응답 헤더 (서버가 설정)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>헤더</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Access-Control-Allow-Origin</td>
+                            <td>허용할 출처 (* 또는 특정 도메인)</td>
+                        </tr>
+                        <tr>
+                            <td>Access-Control-Allow-Methods</td>
+                            <td>허용할 HTTP 메서드</td>
+                        </tr>
+                        <tr>
+                            <td>Access-Control-Allow-Headers</td>
+                            <td>허용할 요청 헤더</td>
+                        </tr>
+                        <tr>
+                            <td>Access-Control-Allow-Credentials</td>
+                            <td>쿠키 포함 요청 허용 여부</td>
+                        </tr>
+                        <tr>
+                            <td>Access-Control-Expose-Headers</td>
+                            <td>클라이언트가 접근할 수 있는 응답 헤더</td>
+                        </tr>
+                        <tr>
+                            <td>Access-Control-Max-Age</td>
+                            <td>Preflight 결과 캐시 시간(초)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>CORS 설정 예시 (Spring Boot)</h3>
+                <pre><code class="language-java">@Configuration
+public class CorsConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/api/**")
+            .allowedOrigins("https://app.example.com", "https://admin.example.com")
+            .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH")
+            .allowedHeaders("Content-Type", "Authorization")
+            .allowCredentials(true)
+            .maxAge(86400);
+    }
+}</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 12. API 설계 모범 사례 -->
+            <section>
+                <h2>12. API 설계 모범 사례</h2>
+
+                <h3>일관성 있는 API 설계</h3>
+                <p>API 설계에서 가장 중요한 원칙은 <strong>일관성(Consistency)</strong>입니다. 일관된 API는 학습하기 쉽고 사용하기 편리하며 유지보수도 용이합니다.</p>
+
+                <h4>명명 규칙 일관성</h4>
+                <pre><code># 좋은 예: 일관된 복수형 사용
+/api/users
+/api/products
+/api/orders
+
+# 나쁜 예: 혼합 사용
+/api/users
+/api/product      # 단수형
+/api/order-list   # 다른 패턴</code></pre>
+
+                <h4>응답 구조 일관성</h4>
+                <pre><code class="language-json">// 모든 API에서 동일한 응답 구조 사용
+{
+    "data": { ... },           // 단일 또는 배열
+    "meta": { ... },           // 페이지네이션, 요청 ID 등
+    "errors": [ ... ]          // 에러 발생 시
+}</code></pre>
+
+                <h3>페이지네이션 설계</h3>
+
+                <h4>오프셋 기반 페이지네이션</h4>
+                <pre><code>GET /api/users?page=2&size=20
+
+응답:
+{
+    "data": [...],
+    "pagination": {
+        "page": 2,
+        "size": 20,
+        "totalItems": 150,
+        "totalPages": 8
+    }
+}</code></pre>
+                <p><strong>장점</strong>: 특정 페이지로 바로 이동 가능</p>
+                <p><strong>단점</strong>: 데이터 변경 시 중복/누락 가능, 대용량 데이터에서 성능 저하</p>
+
+                <h4>커서 기반 페이지네이션</h4>
+                <pre><code>GET /api/users?cursor=eyJpZCI6MTAwfQ&limit=20
+
+응답:
+{
+    "data": [...],
+    "pagination": {
+        "nextCursor": "eyJpZCI6MTIwfQ",
+        "hasMore": true
+    }
+}</code></pre>
+                <p><strong>장점</strong>: 대용량 데이터에서도 일정한 성능, 실시간 데이터에 적합</p>
+                <p><strong>단점</strong>: 특정 페이지로 바로 이동 불가</p>
+
+                <h3>Rate Limiting</h3>
+                <p>API 남용을 방지하고 서버를 보호하기 위해 요청 제한을 설정합니다.</p>
+
+                <h4>Rate Limit 헤더</h4>
+                <pre><code class="language-http">HTTP/1.1 200 OK
+X-RateLimit-Limit: 100           # 허용된 요청 수
+X-RateLimit-Remaining: 95        # 남은 요청 수
+X-RateLimit-Reset: 1705312800    # 리셋 시간 (Unix timestamp)</code></pre>
+
+                <h4>제한 초과 응답</h4>
+                <pre><code class="language-http">HTTP/1.1 429 Too Many Requests
+Retry-After: 60
+Content-Type: application/json
+
+{
+    "error": {
+        "code": "RATE_LIMIT_EXCEEDED",
+        "message": "요청 제한을 초과했습니다. 60초 후에 다시 시도해주세요.",
+        "retryAfter": 60
+    }
+}</code></pre>
+
+                <h4>Rate Limiting 전략</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>전략</th>
+                            <th>설명</th>
+                            <th>적합한 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Fixed Window</td>
+                            <td>고정 시간 창 (예: 분당 100회)</td>
+                            <td>간단한 구현</td>
+                        </tr>
+                        <tr>
+                            <td>Sliding Window</td>
+                            <td>이동 시간 창</td>
+                            <td>더 정확한 제한</td>
+                        </tr>
+                        <tr>
+                            <td>Token Bucket</td>
+                            <td>토큰 기반</td>
+                            <td>버스트 트래픽 허용</td>
+                        </tr>
+                        <tr>
+                            <td>Leaky Bucket</td>
+                            <td>일정한 처리율</td>
+                            <td>균일한 트래픽 보장</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 최종 정리 -->
+            <section>
+                <h2>최종 정리</h2>
+
+                <h3>HTTP API 핵심 개념 요약</h3>
+
+                <h4>HTTP 프로토콜</h4>
+                <ul>
+                    <li>무상태(Stateless), 비연결성(Connectionless) 특성</li>
+                    <li>요청-응답 패턴의 클라이언트-서버 모델</li>
+                    <li>HTTP/1.1, HTTP/2, HTTP/3으로 진화</li>
+                </ul>
+
+                <h4>HTTP 메서드</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>메서드</th>
+                            <th>용도</th>
+                            <th>안전</th>
+                            <th>멱등</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>GET</td>
+                            <td>조회</td>
+                            <td>O</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>생성</td>
+                            <td>X</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>PUT</td>
+                            <td>전체 수정</td>
+                            <td>X</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>PATCH</td>
+                            <td>부분 수정</td>
+                            <td>X</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>DELETE</td>
+                            <td>삭제</td>
+                            <td>X</td>
+                            <td>O</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>HTTP 상태 코드</h4>
+                <ul>
+                    <li><strong>2xx</strong>: 성공 (200 OK, 201 Created, 204 No Content)</li>
+                    <li><strong>4xx</strong>: 클라이언트 오류 (400, 401, 403, 404, 409, 422, 429)</li>
+                    <li><strong>5xx</strong>: 서버 오류 (500, 502, 503)</li>
+                </ul>
+
+                <h4>REST 원칙</h4>
+                <ol>
+                    <li>클라이언트-서버 분리</li>
+                    <li>무상태성</li>
+                    <li>캐시 가능성</li>
+                    <li>계층화된 시스템</li>
+                    <li>균일한 인터페이스</li>
+                    <li>주문형 코드 (선택)</li>
+                </ol>
+
+                <h4>URI 설계 규칙</h4>
+                <ul>
+                    <li>리소스는 명사, 복수형 사용</li>
+                    <li>소문자와 하이픈(-) 사용</li>
+                    <li>계층 구조로 관계 표현</li>
+                    <li>쿼리 파라미터로 필터링/정렬/페이지네이션</li>
+                </ul>
+
+                <h4>인증 방식</h4>
+                <ul>
+                    <li><strong>Basic</strong>: 간단하지만 보안 취약</li>
+                    <li><strong>API Key</strong>: 서버 간 통신에 적합</li>
+                    <li><strong>JWT</strong>: 무상태 토큰 기반 인증</li>
+                    <li><strong>OAuth 2.0</strong>: 제3자 인증</li>
+                </ul>
+
+                <h4>주요 헤더</h4>
+                <ul>
+                    <li><strong>Content-Type</strong>: 본문의 미디어 타입</li>
+                    <li><strong>Authorization</strong>: 인증 정보</li>
+                    <li><strong>Accept</strong>: 수신 가능한 미디어 타입</li>
+                    <li><strong>Cache-Control</strong>: 캐시 제어</li>
+                </ul>
+
+                <h3>실무 체크리스트</h3>
+                <ul>
+                    <li>URI는 리소스 중심으로 설계했는가?</li>
+                    <li>HTTP 메서드를 의미에 맞게 사용했는가?</li>
+                    <li>적절한 상태 코드를 반환하는가?</li>
+                    <li>에러 응답이 일관되고 명확한가?</li>
+                    <li>페이지네이션을 지원하는가?</li>
+                    <li>인증/인가가 적절히 구현되었는가?</li>
+                    <li>CORS 설정이 올바른가?</li>
+                    <li>API 문서가 작성되었는가?</li>
+                    <li>Rate Limiting이 적용되었는가?</li>
+                    <li>HTTPS를 사용하는가?</li>
+                </ul>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="19-transaction.html" class="prev">이전: 트랜잭션 & DB</a>
+                <a href="21-architecture.html" class="next">다음: 아키텍처 설계</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

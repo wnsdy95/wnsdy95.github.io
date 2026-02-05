@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8. 고급 정렬 - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>8강 고급 정렬 알고리즘</h1>
+
+            <div class="toc">
+                <h3>구성표</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>순서</th>
+                            <th>섹션명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>고급 정렬 개요</td></tr>
+                        <tr><td>2</td><td>병합 정렬 (Merge Sort)</td></tr>
+                        <tr><td>3</td><td>퀵 정렬 (Quick Sort)</td></tr>
+                        <tr><td>4</td><td>힙 정렬 (Heap Sort)</td></tr>
+                        <tr><td>5</td><td>고급 정렬 비교 및 정리</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr>
+
+            <!-- 섹션: 고급 정렬 개요 -->
+            <section>
+                <h2>고급 정렬 개요</h2>
+
+                <p>기초 정렬 알고리즘(버블, 선택, 삽입)은 시간 복잡도가 <strong>O(n^2)</strong>으로 대규모 데이터에서 비효율적입니다. 고급 정렬 알고리즘은 <strong>분할 정복(Divide and Conquer)</strong> 기법을 활용하여 <strong>O(n log n)</strong>의 시간 복잡도를 달성합니다.</p>
+
+                <h3>고급 정렬 알고리즘 비교</h3>
+                <table class="small-text">
+                    <thead>
+                        <tr>
+                            <th>알고리즘</th>
+                            <th>평균 시간</th>
+                            <th>최악 시간</th>
+                            <th>공간</th>
+                            <th>안정성</th>
+                            <th>In-Place</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Merge Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(n)</td>
+                            <td>O</td>
+                            <td>X</td>
+                        </tr>
+                        <tr>
+                            <td>Quick Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n^2)</td>
+                            <td>O(log n)</td>
+                            <td>X</td>
+                            <td>O</td>
+                        </tr>
+                        <tr>
+                            <td>Heap Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(1)</td>
+                            <td>X</td>
+                            <td>O</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note">
+                    <h4>분할 정복 (Divide and Conquer)</h4>
+                    <p>큰 문제를 작은 부분 문제로 나누어 해결한 뒤, 결과를 합쳐서 최종 답을 구하는 알고리즘 설계 기법입니다.</p>
+                    <ol>
+                        <li><strong>Divide</strong>: 문제를 더 작은 하위 문제로 분할</li>
+                        <li><strong>Conquer</strong>: 하위 문제를 재귀적으로 해결</li>
+                        <li><strong>Combine</strong>: 하위 문제의 해답을 합쳐 원래 문제의 해답 도출</li>
+                    </ol>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 병합 정렬 -->
+            <section>
+                <h2>병합 정렬 (Merge Sort)</h2>
+
+                <p>병합 정렬은 <strong>분할 정복</strong> 알고리즘의 대표적인 예입니다. 배열을 반으로 나누어 각각 정렬한 뒤, 두 정렬된 배열을 <strong>병합(merge)</strong>하여 최종 정렬된 배열을 만듭니다.</p>
+
+                <h3>특징</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>병합 정렬</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>적응형 Adaptive</td>
+                            <td>X</td>
+                            <td>입력 상태와 관계없이 동일한 연산 수행</td>
+                        </tr>
+                        <tr>
+                            <td>안정 정렬 Stable</td>
+                            <td>O</td>
+                            <td>동일 값의 상대적 순서 유지</td>
+                        </tr>
+                        <tr>
+                            <td>제자리 In-place</td>
+                            <td>X</td>
+                            <td>추가 배열 O(n) 필요</td>
+                        </tr>
+                        <tr>
+                            <td>온라인 Online</td>
+                            <td>X</td>
+                            <td>전체 데이터가 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>작동 방식</h3>
+                <ol>
+                    <li><strong>분할(Divide)</strong>: 배열을 반으로 나눔</li>
+                    <li><strong>정복(Conquer)</strong>: 각 부분 배열을 재귀적으로 정렬</li>
+                    <li><strong>병합(Combine)</strong>: 두 정렬된 배열을 하나로 병합</li>
+                </ol>
+
+                <h4>예시</h4>
+                <pre><code>원본:     [38, 27, 43, 3, 9, 82, 10]
+
+분할:
+          [38, 27, 43, 3]    [9, 82, 10]
+        [38, 27]  [43, 3]   [9, 82]  [10]
+       [38] [27] [43] [3]  [9] [82] [10]
+
+병합:
+       [27, 38] [3, 43]    [9, 82] [10]
+        [3, 27, 38, 43]     [9, 10, 82]
+          [3, 9, 10, 27, 38, 43, 82]</code></pre>
+
+                <h3>시간 복잡도</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>경우</th>
+                            <th>시간 복잡도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>최선 (Best)</td>
+                            <td>O(n log n)</td>
+                            <td>항상 동일</td>
+                        </tr>
+                        <tr>
+                            <td>평균 (Average)</td>
+                            <td>O(n log n)</td>
+                            <td>항상 동일</td>
+                        </tr>
+                        <tr>
+                            <td>최악 (Worst)</td>
+                            <td>O(n log n)</td>
+                            <td>항상 동일 (안정적)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>구현</h3>
+                <pre><code class="language-python">def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+
+    # 분할
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+
+    # 병합
+    return merge(left, right)
+
+def merge(left, right):
+    result = []
+    i = j = 0
+
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    # 남은 요소 추가
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+
+# 테스트
+arr = [38, 27, 43, 3, 9, 82, 10]
+print(merge_sort(arr))  # [3, 9, 10, 27, 38, 43, 82]</code></pre>
+
+                <h3>장점</h3>
+                <ul>
+                    <li><strong>안정적인 O(n log n)</strong> - 최악의 경우에도 보장</li>
+                    <li><strong>안정 정렬</strong> - 동일 값의 순서 보존</li>
+                    <li><strong>연결 리스트 정렬에 적합</strong> - 순차 접근만 필요</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li><strong>추가 메모리 O(n) 필요</strong> - In-place가 아님</li>
+                    <li>배열의 경우 Quick Sort보다 느릴 수 있음</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 퀵 정렬 -->
+            <section>
+                <h2>퀵 정렬 (Quick Sort)</h2>
+
+                <p>퀵 정렬은 <strong>피벗(pivot)</strong>을 기준으로 배열을 분할하여 정렬하는 분할 정복 알고리즘입니다. 실제로 가장 널리 사용되는 정렬 알고리즘 중 하나입니다.</p>
+
+                <h3>특징</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>퀵 정렬</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>적응형 Adaptive</td>
+                            <td>부분적</td>
+                            <td>피벗 선택에 따라 성능 변화</td>
+                        </tr>
+                        <tr>
+                            <td>안정 정렬 Stable</td>
+                            <td>X</td>
+                            <td>동일 값의 순서 보장 안됨</td>
+                        </tr>
+                        <tr>
+                            <td>제자리 In-place</td>
+                            <td>O</td>
+                            <td>추가 배열 불필요 (재귀 스택 제외)</td>
+                        </tr>
+                        <tr>
+                            <td>온라인 Online</td>
+                            <td>X</td>
+                            <td>전체 데이터가 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>작동 방식</h3>
+                <ol>
+                    <li><strong>피벗 선택</strong>: 배열에서 피벗 요소를 선택</li>
+                    <li><strong>분할(Partition)</strong>: 피벗보다 작은 요소는 왼쪽, 큰 요소는 오른쪽으로 분할</li>
+                    <li><strong>재귀 정렬</strong>: 분할된 두 부분을 재귀적으로 정렬</li>
+                </ol>
+
+                <h4>예시</h4>
+                <pre><code>원본:     [3, 6, 8, 10, 1, 2, 1]
+
+피벗 = 3으로 선택:
+왼쪽 (3보다 작음): [1, 2, 1]
+피벗: [3]
+오른쪽 (3보다 큼): [6, 8, 10]
+
+재귀 정렬 후:
+[1, 1, 2] + [3] + [6, 8, 10]
+= [1, 1, 2, 3, 6, 8, 10]</code></pre>
+
+                <h3>시간 복잡도</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>경우</th>
+                            <th>시간 복잡도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>최선 (Best)</td>
+                            <td>O(n log n)</td>
+                            <td>피벗이 항상 중앙값</td>
+                        </tr>
+                        <tr>
+                            <td>평균 (Average)</td>
+                            <td>O(n log n)</td>
+                            <td>대부분의 경우</td>
+                        </tr>
+                        <tr>
+                            <td>최악 (Worst)</td>
+                            <td>O(n^2)</td>
+                            <td>이미 정렬된 배열 + 첫/끝 피벗</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>구현 (기본)</h3>
+                <pre><code class="language-python">def quick_sort(arr):
+    if len(arr) <= 1:
+        return arr
+
+    pivot = arr[len(arr) // 2]  # 중간값을 피벗으로
+    left = [x for x in arr if x < pivot]
+    middle = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+
+    return quick_sort(left) + middle + quick_sort(right)
+
+# 테스트
+arr = [3, 6, 8, 10, 1, 2, 1]
+print(quick_sort(arr))  # [1, 1, 2, 3, 6, 8, 10]</code></pre>
+
+                <h3>구현 (In-place)</h3>
+                <pre><code class="language-python">def quick_sort_inplace(arr, low, high):
+    if low < high:
+        pi = partition(arr, low, high)
+        quick_sort_inplace(arr, low, pi - 1)
+        quick_sort_inplace(arr, pi + 1, high)
+
+def partition(arr, low, high):
+    pivot = arr[high]  # 마지막 요소를 피벗으로
+    i = low - 1  # 작은 요소들의 인덱스
+
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+# 테스트
+arr = [3, 6, 8, 10, 1, 2, 1]
+quick_sort_inplace(arr, 0, len(arr) - 1)
+print(arr)  # [1, 1, 2, 3, 6, 8, 10]</code></pre>
+
+                <h3>피벗 선택 전략</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>전략</th>
+                            <th>설명</th>
+                            <th>장단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>첫 번째 요소</td>
+                            <td>arr[0]</td>
+                            <td>정렬된 배열에서 최악 성능</td>
+                        </tr>
+                        <tr>
+                            <td>마지막 요소</td>
+                            <td>arr[-1]</td>
+                            <td>정렬된 배열에서 최악 성능</td>
+                        </tr>
+                        <tr>
+                            <td>중간 요소</td>
+                            <td>arr[len//2]</td>
+                            <td>일반적으로 좋은 성능</td>
+                        </tr>
+                        <tr>
+                            <td>랜덤 요소</td>
+                            <td>random.choice(arr)</td>
+                            <td>최악 케이스 방지</td>
+                        </tr>
+                        <tr>
+                            <td>Median of Three</td>
+                            <td>첫/중간/끝 중 중앙값</td>
+                            <td>가장 안정적</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>장점</h3>
+                <ul>
+                    <li><strong>평균적으로 가장 빠름</strong> - 캐시 효율이 좋음</li>
+                    <li><strong>In-place 구현 가능</strong> - 추가 메모리 거의 불필요</li>
+                    <li><strong>실제 환경에서 가장 널리 사용</strong></li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li><strong>최악의 경우 O(n^2)</strong> - 피벗 선택에 따라</li>
+                    <li><strong>불안정 정렬</strong> - 동일 값의 순서 보장 안됨</li>
+                    <li><strong>재귀 깊이</strong> - 스택 오버플로우 가능성</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 힙 정렬 -->
+            <section>
+                <h2>힙 정렬 (Heap Sort)</h2>
+
+                <p>힙 정렬은 <strong>힙(Heap)</strong> 자료구조를 이용한 정렬 알고리즘입니다. Max Heap을 구성한 뒤, 루트(최대값)를 하나씩 추출하여 정렬합니다.</p>
+
+                <h3>특징</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>힙 정렬</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>적응형 Adaptive</td>
+                            <td>X</td>
+                            <td>입력 상태와 관계없이 동일</td>
+                        </tr>
+                        <tr>
+                            <td>안정 정렬 Stable</td>
+                            <td>X</td>
+                            <td>동일 값의 순서 보장 안됨</td>
+                        </tr>
+                        <tr>
+                            <td>제자리 In-place</td>
+                            <td>O</td>
+                            <td>추가 배열 불필요</td>
+                        </tr>
+                        <tr>
+                            <td>온라인 Online</td>
+                            <td>X</td>
+                            <td>전체 데이터가 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>작동 방식</h3>
+                <ol>
+                    <li><strong>Build Max Heap</strong>: 배열을 Max Heap으로 변환</li>
+                    <li><strong>Extract Max</strong>: 루트(최대값)를 배열 끝으로 이동</li>
+                    <li><strong>Heapify</strong>: 힙 크기를 줄이고 다시 Max Heap 유지</li>
+                    <li>배열이 모두 정렬될 때까지 2-3 반복</li>
+                </ol>
+
+                <h4>예시</h4>
+                <pre><code>원본: [4, 10, 3, 5, 1]
+
+1. Build Max Heap:
+      10
+     /  \
+    5    3
+   / \
+  4   1
+배열: [10, 5, 3, 4, 1]
+
+2. Extract Max (10을 끝으로):
+[1, 5, 3, 4] | [10]
+   -> Heapify -> [5, 4, 3, 1] | [10]
+
+3. Extract Max (5를 끝으로):
+[1, 4, 3] | [5, 10]
+   -> Heapify -> [4, 1, 3] | [5, 10]
+
+... 반복
+
+최종: [1, 3, 4, 5, 10]</code></pre>
+
+                <h3>시간 복잡도</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>경우</th>
+                            <th>시간 복잡도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>최선 (Best)</td>
+                            <td>O(n log n)</td>
+                            <td>항상 동일</td>
+                        </tr>
+                        <tr>
+                            <td>평균 (Average)</td>
+                            <td>O(n log n)</td>
+                            <td>항상 동일</td>
+                        </tr>
+                        <tr>
+                            <td>최악 (Worst)</td>
+                            <td>O(n log n)</td>
+                            <td>항상 동일 (안정적)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>구현</h3>
+                <pre><code class="language-python">def heap_sort(arr):
+    n = len(arr)
+
+    # Build Max Heap
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(arr, n, i)
+
+    # Extract elements one by one
+    for i in range(n - 1, 0, -1):
+        arr[0], arr[i] = arr[i], arr[0]  # 최대값을 끝으로
+        heapify(arr, i, 0)  # 힙 크기 줄이고 heapify
+
+    return arr
+
+def heapify(arr, n, i):
+    largest = i  # 루트를 가장 큰 값으로 초기화
+    left = 2 * i + 1
+    right = 2 * i + 2
+
+    # 왼쪽 자식이 루트보다 크면
+    if left < n and arr[left] > arr[largest]:
+        largest = left
+
+    # 오른쪽 자식이 현재 가장 큰 값보다 크면
+    if right < n and arr[right] > arr[largest]:
+        largest = right
+
+    # 가장 큰 값이 루트가 아니면 교환
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        heapify(arr, n, largest)  # 재귀적으로 heapify
+
+# 테스트
+arr = [4, 10, 3, 5, 1]
+print(heap_sort(arr))  # [1, 3, 4, 5, 10]</code></pre>
+
+                <h3>장점</h3>
+                <ul>
+                    <li><strong>항상 O(n log n) 보장</strong> - 최악의 경우에도 안정적</li>
+                    <li><strong>In-place</strong> - 추가 메모리 O(1)</li>
+                    <li><strong>메모리 제약</strong> 환경에 적합</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li><strong>불안정 정렬</strong> - 동일 값의 순서 보장 안됨</li>
+                    <li><strong>캐시 효율이 낮음</strong> - Quick Sort보다 느린 경우가 많음</li>
+                    <li>상수 계수가 커서 작은 데이터에서는 비효율적</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 비교 정리 -->
+            <section>
+                <h2>고급 정렬 알고리즘 비교 정리</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>알고리즘</th>
+                            <th>평균</th>
+                            <th>최악</th>
+                            <th>공간</th>
+                            <th>안정성</th>
+                            <th>적합한 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Merge Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(n)</td>
+                            <td>O</td>
+                            <td>연결 리스트, 안정성 필요 시</td>
+                        </tr>
+                        <tr>
+                            <td>Quick Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n^2)</td>
+                            <td>O(log n)</td>
+                            <td>X</td>
+                            <td>일반적인 배열 정렬, 가장 빠름</td>
+                        </tr>
+                        <tr>
+                            <td>Heap Sort</td>
+                            <td>O(n log n)</td>
+                            <td>O(n log n)</td>
+                            <td>O(1)</td>
+                            <td>X</td>
+                            <td>메모리 제약, 최악 성능 보장 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="tip">
+                    <h4>실무에서의 선택</h4>
+                    <ul>
+                        <li><strong>Python의 sort()</strong>: Timsort (Merge Sort + Insertion Sort 하이브리드)</li>
+                        <li><strong>C/C++ qsort()</strong>: Quick Sort 기반</li>
+                        <li><strong>Java Arrays.sort()</strong>: Dual-Pivot Quick Sort (기본형), Timsort (객체)</li>
+                        <li><strong>메모리 제약</strong>이 심하면 Heap Sort</li>
+                        <li><strong>안정성</strong>이 필요하면 Merge Sort</li>
+                        <li><strong>일반적인 상황</strong>에서는 Quick Sort (또는 언어 내장 정렬)</li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <h4>코딩테스트 팁</h4>
+                    <p>대부분의 경우 <strong>언어 내장 정렬 함수</strong>를 사용하면 됩니다:</p>
+                    <pre><code class="language-python"># Python
+arr.sort()  # In-place 정렬
+sorted_arr = sorted(arr)  # 새 리스트 반환
+
+# 커스텀 정렬
+arr.sort(key=lambda x: x[1])  # 두 번째 요소 기준
+arr.sort(key=lambda x: (-x[0], x[1]))  # 첫 번째 내림차순, 두 번째 오름차순</code></pre>
+                    <p>직접 구현이 필요한 경우는 드물지만, <strong>원리를 이해</strong>하는 것이 면접에서 중요합니다!</p>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="07-heap.html" class="prev">이전: Heap & Priority Queue</a>
+                <a href="09-dp.html" class="next">다음: Dynamic Programming</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

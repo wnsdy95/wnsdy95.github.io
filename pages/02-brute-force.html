@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Brute-Force & Recursion - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>2강 Brute-Force & Recursion</h1>
+
+            <div class="toc">
+                <h3>구성표</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>순서</th>
+                            <th>섹션명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Brute-Force 개념 및 분류</td></tr>
+                        <tr><td>2</td><td>순열, 조합, 부분 집합</td></tr>
+                        <tr><td>3</td><td>Brute-Force 응용</td></tr>
+                        <tr><td>4</td><td>재귀 기본 (Base / Recursion Case)</td></tr>
+                        <tr><td>5</td><td>재귀의 시각화 / 규칙 / 응용</td></tr>
+                        <tr><td>6</td><td>재귀 최적화 - 꼬리 재귀 (Tail Recursion)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr>
+
+            <!-- 섹션 1: Brute-Force -->
+            <section>
+                <h2>1. Brute-Force 란?</h2>
+
+                <p><strong>Brute-Force</strong>: 한국에서는 brute-force를 완전 탐색이라고 번역한다. 완전 탐색이란 가능한 모든 경우의 수를 탐색하여 해를 찾는 방법을 의미한다.</p>
+
+                <p>즉, '모든 조합을 전부 시도해보는-' 가장 단순하지만 확실한 접근법이다. 하지만, 영미권에서는 brute-force를 단순하게 완전 탐색이라고만 받아들이지 않는다.</p>
+
+                <p>Brute-Force, 직역하자면 '폭력적이고 무자비한 강제'라는 뜻이 된다. 한마디로, 어떠한 논리 없이, 가장 단순한 형태로 모든 경우의 수를 탐색하여 해를 찾는 방법인 것이다. 단순한 완전 탐색과, 논리없는 완전 탐색은 분명 다르기 때문에, 영미권의 의미를 받아들이는 것이 좋다.</p>
+
+                <ul>
+                    <li><strong>장점</strong>: 구현이 단순하고, 항상 정답을 보장한다.</li>
+                    <li><strong>단점</strong>: 비효율적이다.</li>
+                </ul>
+
+                <h3>Brute-Force의 대표 유형</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>유형</th>
+                            <th>설명</th>
+                            <th>예시</th>
+                            <th>복잡도</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>순열(Permutation)</td>
+                            <td>순서를 고려한 모든 조합</td>
+                            <td>1,2,3 => (1,2,3), (1,3,2), ...</td>
+                            <td>O(n!)</td>
+                        </tr>
+                        <tr>
+                            <td>조합(Combination)</td>
+                            <td>순서를 고려하지 않은 모든 조합</td>
+                            <td>1,2,3 중 2개 선택 => (1,2),(1,3), ...</td>
+                            <td>O(2^n)</td>
+                        </tr>
+                        <tr>
+                            <td>부분 집합(Subset)</td>
+                            <td>각 원소 선택 or 비선택</td>
+                            <td>[1,2,3] => (), (1), (2), (3), (1,2), ...</td>
+                            <td>O(2^n)</td>
+                        </tr>
+                        <tr>
+                            <td>비트마스크(Bitmask)</td>
+                            <td>0/1을 이용한 기법</td>
+                            <td>000~111을 이용한 집합 표현</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>DFS 탐색</td>
+                            <td>깊이 우선 탐색으로 모든 경우 탐색</td>
+                            <td>미로 탐색, 그래프 경로, ...</td>
+                            <td>O(V+E)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 섹션 2: 순열, 조합, 부분 집합 -->
+            <section>
+                <h2>2. 순열, 조합, 부분 집합</h2>
+
+                <!-- 순열 -->
+                <h3>i. 순열 (Permutation)</h3>
+
+                <h4>순열이란? (개념 & 복잡도)</h4>
+                <ul>
+                    <li><strong>정의</strong>: 서로 다른 n개의 원소를 <strong>순서를 고려하여</strong> 나열한 모든 경우의 집합 (개수: n!)</li>
+                    <li><strong>시간 복잡도</strong>: 모든 순열을 생성하면 <strong>O(n * n!)</strong>
+                        <ul>
+                            <li>각 순열을 출력/복사하는 데 O(n), 총 경우의 수가 n!</li>
+                        </ul>
+                    </li>
+                    <li><strong>공간 복잡도</strong>:
+                        <ul>
+                            <li><strong>In-place 스왑 방식</strong>: 추가 배열 없이(스왑용 임시 변수만) O(n) 스택(재귀 깊이)</li>
+                            <li><strong>visited + 경로 누적 방식</strong>: 방문 배열/경로 배열로 O(n) 추가 메모리 + 스택</li>
+                        </ul>
+                    </li>
+                    <li><strong>유의점</strong>:
+                        <ul>
+                            <li>재귀 깊이는 최대 n -> 파이썬 기본 재귀 제한(보통 1000) 고려</li>
+                            <li><strong>중복 원소</strong>가 있을 경우, 단순 구현은 같은 순열이 여러 번 나올 수 있으므로 레벨별 used로 <strong>중복 회피</strong> 필요</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <pre><code class="language-python">nums = [10, 20, 20]
+K = 3
+
+from itertools import permutations
+
+# 라이브러리 사용
+def library_use_permu(nums, K):
+    for p in permutations(nums, K):
+        print(f"라이브러리: {p}")
+
+# 직접 구현 예시 (재귀)
+def perm(nums, K, depth=0):
+    if depth == K:  # Base Case
+        print(f"직접 구현: {nums[:K]}")
+        return
+
+    for i in range(depth, len(nums)):
+        nums[depth], nums[i] = nums[i], nums[depth]
+        perm(nums, K, depth + 1)
+        nums[depth], nums[i] = nums[i], nums[depth]  # backtrack
+
+perm(nums, K)
+# 출력:
+# 직접 구현: [10, 20, 20]
+# 직접 구현: [10, 20, 20]
+# 직접 구현: [20, 10, 20]
+# 직접 구현: [20, 20, 10]
+# ...</code></pre>
+
+                <h4>수도 코드 (반복문 기반)</h4>
+                <pre><code class="language-text">FUNCTION perm_iter_pure(arr, K):
+    # 사전순 순열 생성을 위해 정렬
+    SORT arr in ascending order
+
+    # 첫 번째 순열에서 앞 K개 출력
+    OUTPUT "반복문:", arr[0 .. K-1]
+
+    # 이후 next_permutation이 True를 반환하는 동안 계속
+    WHILE next_permutation(arr[0 .. K-1]) == True:
+        OUTPUT "반복문:", arr[0 .. K-1]
+
+FUNCTION next_permutation(arr):
+    n = length(arr)
+
+    # 1) 뒤에서부터 arr[i] < arr[i+1] 를 만족하는 가장 큰 i 찾기
+    i = n - 2
+    WHILE i >= 0 AND arr[i] >= arr[i + 1]:
+        i = i - 1
+
+    # 그런 i가 없다면 (i < 0) -> 현재가 마지막 순열
+    IF i < 0:
+        RETURN False
+
+    # 2) arr[i]보다 큰 원소 중, 가장 뒤에 있는 j 찾기
+    j = n - 1
+    WHILE arr[j] <= arr[i]:
+        j = j - 1
+
+    # 3) arr[i]와 arr[j]를 교환
+    SWAP arr[i], arr[j]
+
+    # 4) 구간 [i+1, n-1] 을 뒤집기 (오름차순이 되게)
+    REVERSE arr[i+1 .. n-1]
+
+    RETURN True</code></pre>
+
+                <div class="tip">
+                    <h4>TIP!</h4>
+                    <pre><code class="language-python">arr = [1, 2, 3, 4, 5, 6, 7]
+arr[3:] = reversed(arr[3:])
+print(arr)  # [1, 2, 3, 7, 6, 5, 4] - index 3 이후로 뒤집힘</code></pre>
+                </div>
+
+                <!-- 조합 -->
+                <h3>ii. 조합 (Combination)</h3>
+
+                <h4>조합이란? (개념 & 복잡도)</h4>
+                <ul>
+                    <li><strong>정의</strong>: 서로 다른 n개의 원소 중에서 <strong>순서를 고려하지 않고</strong> r개를 고르는 모든 경우의 집합
+                        <ul>
+                            <li>개수: C(n,r) = n! / (r!(n-r)!)</li>
+                        </ul>
+                    </li>
+                    <li><strong>공간 복잡도</strong>:
+                        <ul>
+                            <li><strong>DFS(재귀) 방식</strong>: 선택 경로(path)의 길이 최대 r, 재귀 깊이 최대 n</li>
+                            <li>전체 추가 메모리 O(r) + 재귀 스택 O(n)</li>
+                        </ul>
+                    </li>
+                    <li><strong>유의점</strong>:
+                        <ul>
+                            <li>visited 배열이 필요하지 않음 -> 항상 "현재 인덱스 이후(start+1~)"만 탐색하므로 중복 선택 불가</li>
+                            <li>순서가 중요하지 않기 때문에 [1,2,3]과 [3,2,1]은 동일한 조합으로 처리됨</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <pre><code class="language-python">nums = [1, 2, 3]
+K = 2
+
+from itertools import combinations
+
+def library_comb(nums, K):
+    for c in combinations(nums, K):
+        print(f"라이브러리: {c}")
+
+# 직접 구현 (재귀)
+def comb(arr, start, path, K):
+    if len(path) == K:  # Base Case
+        print(f"직접 구현: {path}")
+        return
+    for i in range(start, len(arr)):
+        comb(arr, i + 1, path + [arr[i]], K)
+
+library_comb(nums, K)
+comb([1, 2, 3], 0, [], K)
+# 출력:
+# 라이브러리: (1, 2)
+# 라이브러리: (1, 3)
+# 라이브러리: (2, 3)
+# 직접 구현: [1, 2]
+# 직접 구현: [1, 3]
+# 직접 구현: [2, 3]</code></pre>
+
+                <h4>반복문 기반 조합</h4>
+                <pre><code class="language-python">def next_combination(idx, n, K):
+    i = K - 1
+    while i >= 0 and idx[i] == n - K + i:
+        i -= 1
+    if i < 0:
+        return False
+    idx[i] += 1
+    for j in range(i + 1, K):
+        idx[j] = idx[j - 1] + 1
+    return True
+
+
+def comb_iter_pure(arr, K):
+    n = len(arr)
+    idx = list(range(K))   # 첫 조합 [0,1,2,...K-1]
+
+    # 첫 조합 출력
+    print("반복문:", [arr[i] for i in idx])
+
+    # 다음 조합 생성
+    while next_combination(idx, n, K):
+        print("반복문:", [arr[i] for i in idx])
+
+arr = [1, 2, 3]
+K = 2
+comb_iter_pure(arr, K)
+# 출력:
+# 반복문: [1, 2]
+# 반복문: [1, 3]
+# 반복문: [2, 3]</code></pre>
+
+                <!-- 부분집합 -->
+                <h3>iii. 부분집합 (Subset / Power Set)</h3>
+
+                <h4>부분집합이란? (개념)</h4>
+                <ul>
+                    <li>어떤 집합의 <strong>모든 부분집합을 나열한 것</strong>을 <strong>Power Set(멱집합)</strong> 이라고 한다.</li>
+                    <li>집합의 크기가 n 이라면 부분집합의 개수는 <strong>2^n</strong></li>
+                    <li>각 원소는 <strong>포함 / 미포함</strong> 두 가지 선택을 가지기 때문.</li>
+                    <li><strong>시간 복잡도</strong>: 모든 부분집합 생성: O(n * 2^n)</li>
+                    <li><strong>공간 복잡도</strong>: 재귀 깊이 O(n), 현재 부분집합(cur) 최대 길이 O(n)</li>
+                </ul>
+
+                <pre><code class="language-python">nums = [1, 2, 3]
+
+# 1) 이진 마스크 (반복문)
+def subset_bitmask(nums):
+    for mask in range(1 << len(nums)):
+        subset = []
+        for i in range(len(nums)):
+            if mask & (1 << i):
+                subset.append(nums[i])
+        print(f"비트마스크: {subset}")
+
+# 2) 재귀 기반
+def subset(arr, idx, cur):
+    if idx == len(arr):
+        print(f"재귀: {cur}")
+        return
+    subset(arr, idx + 1, cur + [arr[idx]])  # 포함
+    subset(arr, idx + 1, cur)               # 미포함
+
+subset_bitmask(nums)
+subset(nums, 0, [])
+# 출력:
+# 비트마스크: []
+# 비트마스크: [1]
+# 비트마스크: [2]
+# 비트마스크: [1, 2]
+# 비트마스크: [3]
+# 비트마스크: [1, 3]
+# 비트마스크: [2, 3]
+# 비트마스크: [1, 2, 3]
+# 재귀: [1, 2, 3]
+# 재귀: [1, 2]
+# ...</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션 4: 재귀 기본 -->
+            <section>
+                <h2>재귀 (Recursion) 기본 개념</h2>
+
+                <p><strong>재귀 함수 (Recursion Function)</strong>: 자기 자신을 호출하는 함수</p>
+                <ul>
+                    <li>구조: <strong>종료 조건(Base case)</strong> + <strong>반복 호출(Recursive case)</strong></li>
+                </ul>
+
+                <pre><code class="language-python"># 팩토리얼 예시
+def factorial(n):
+    if n == 0:
+        return 1               # Base case
+    return n * factorial(n-1)  # Recursive case
+
+for i in range(6):
+    print(i, factorial(i))
+# 출력:
+# 0 1
+# 1 1
+# 2 2
+# 3 6
+# 4 24
+# 5 120</code></pre>
+
+                <h3>재귀 호출의 깊이 추적</h3>
+                <pre><code class="language-python"># 재귀 호출의 깊이 추적
+def recur(n, depth=0):
+    print("  " * depth + f"call recur({n})")
+    if n == 0:
+        print("  " * depth + "return 0")
+        return 0
+    recur(n-1, depth+1)
+    print("  " * depth + f"return from recur({n})")
+
+recur(3)
+# 출력:
+# call recur(3)
+#   call recur(2)
+#     call recur(1)
+#       call recur(0)
+#       return 0
+#     return from recur(1)
+#   return from recur(2)
+# return from recur(3)</code></pre>
+
+                <div class="note">
+                    <p>재귀 호출은 스택 영역에 차곡히 함수 호출이 쌓이게 된다. 호출이 많아지면, Stack 영역이 확장함에 따라, Heap 영역과의 충돌로 인해 <strong>Stack Overflow</strong>가 발생한다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 섹션 5: 꼬리 재귀 -->
+            <section>
+                <h2>재귀의 최적화 - 꼬리 재귀 (Tail Recursion)</h2>
+
+                <h3>꼬리 재귀란?</h3>
+                <ul>
+                    <li><strong>꼬리의 위치</strong>: 함수의 마지막 연산이 재귀의 호출인 형태입니다.</li>
+                    <li>TCO(Tail Call Optimization)는 재귀 호출이 함수의 마지막 작업인 꼬리 호출로 이루어질 때, 컴파일러가 이를 최적화하여 스택을 재사용하는 기법입니다.</li>
+                    <li>많은 언어(예: Scheme, 일부 함수형 언어, Scala @tailrec 등)는 TCO로 꼬리 재귀를 반복문처럼 최적화(스택 프레임 재사용)하여 스택 오버플로우 방지 + 성능 향상이 가능합니다.</li>
+                    <li><strong>파이썬은 TCO를 지원하지 않는다.</strong> 한마디로, 꼬리 재귀를 사용하더라도 최적화가 이루어지지 않는다!
+                        <ul>
+                            <li>이유: 디버깅 / 추적성 유지, sys.getrecursionlimit() 설계 등.</li>
+                            <li>그렇기 때문에, 파이썬에서는 반복문을 선호합니다.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <pre><code class="language-python"># 일반 재귀 (Tail Position 아님)
+def fact_recursive(n):
+    if n == 0:
+        return 1
+    return n * fact_recursive(n - 1)  # 곱셈이 재귀 호출 이후에 일어남 (꼬리 아닙니다...)
+
+# 꼬리 재귀 스타일 (파이썬은 TCO 없음)
+def fact_tail(n, acc=1):
+    if n == 0:
+        return acc
+    return fact_tail(n - 1, acc * n)  # 재귀 호출이 '마지막 연산' (꼬리 위치)
+
+# 반복문 추천!
+def fact_iter(n):
+    acc = 1
+    for i in range(2, n + 1):
+        acc *= i
+    return acc</code></pre>
+
+                <div class="note">
+                    <h4>요점</h4>
+                    <p>세가지의 경우 모두 올바른 결과를 내지만, 파이썬에서는 <strong>반복문</strong>이!</p>
+                    <ul>
+                        <li>제일 빠르고</li>
+                        <li>Stack Overflow 같은 Error 걱정 없고</li>
+                        <li>메모리 사용도 효율적입니다!</li>
+                    </ul>
+                </div>
+
+                <h3>트램폴린 (Trampoline) 테크닉</h3>
+                <p><strong>그럼에도 불구하고!</strong> 나는 꼭 TCO를 구현하여 꼬리 재귀를 써야겠다! 할때는 트램폴린 (Trampoline) 테크닉이 있습니다. 트램폴린 기법은 TCO를 흉내내는 기법입니다.</p>
+
+                <ul>
+                    <li><strong>아이디어</strong>: 재귀 함수가 다음에 호출할 함수/상태를 "반환" 하고, 외부에서 루프(트램폴린)로 이를 계속 호출하여 스택을 늘리지 않음.</li>
+                    <li>완벽히 무료는 아니고, 구조가 복잡해질 수 있으나 깊은 꼬리 재귀를 안전하게 실행 가능.</li>
+                </ul>
+
+                <pre><code class="language-python">class Bounce:
+    """다음 스텝(호출 가능 객체) 또는 값(value)을 감싸는 래퍼."""
+    def __init__(self, thunk=None, value=None):
+        self.thunk = thunk
+        self.value = value
+
+def trampoline(bounce):
+    """Bounce(thunk)들을 while 루프로 실행하여 스택 사용을 억제."""
+    while isinstance(bounce, Bounce) and bounce.thunk is not None:
+        bounce = bounce.thunk()
+    return bounce.value if isinstance(bounce, Bounce) else bounce
+
+# 트램폴린 버전 꼬리 팩토리얼
+def fact_tramp(n, acc=1):
+    def step(n, acc):
+        if n == 0:
+            return Bounce(value=acc)
+        return Bounce(thunk=lambda: step(n - 1, acc * n))
+    return trampoline(step(n, acc))
+
+# 검증
+fact_tramp(10)  # 재귀 한계 없이 큰 n 처리 가능 (다만 큰 정수 곱셈 비용은 존재)</code></pre>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="01-big-o.html" class="prev">이전: Big-O & 기본 패턴</a>
+                <a href="03-search.html" class="next">다음: 탐색 알고리즘</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

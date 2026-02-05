@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>16. List Comprehension - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>3-4강 부록: List Comprehension</h1>
+            <p class="intro">리스트 컴프리헨션은 대표적인 Pythonic 문법입니다. 리스트를 만들 때 for문을 축약해서 표현하는 문법으로, 코드를 간결하고 효율적으로 작성할 수 있습니다.</p>
+
+            <hr>
+
+            <!-- 기본 예제 -->
+            <section>
+                <h2>리스트 컴프리헨션이란?</h2>
+                <p>리스트 컴프리헨션은 리스트를 만들 때 for문을 축약해서 표현하는 문법입니다.</p>
+
+                <h3>기본 예제</h3>
+                <pre><code class="language-python">print([x for x in range(5) if x % 2 == 0])
+# 출력: [0, 2, 4]
+
+print(
+    [
+        1 if x < 5 else
+        -1 if x < 10 else
+        2
+        for x in range(13)])
+# 출력: [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, 2, 2, 2]</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 기본 구조 해부 -->
+            <section>
+                <h2>기본 구조 해부</h2>
+
+                <!-- 1. 기본 리스트 컴프리헨션 -->
+                <h3>1. 기본 리스트 컴프리헨션</h3>
+                <pre><code class="language-python">[&lt;expression&gt; for &lt;item&gt; in &lt;iterable&gt;]</code></pre>
+
+                <h4>동일한 원본 형태 (일반 for문)</h4>
+                <pre><code class="language-python">result = []
+for &lt;item&gt; in &lt;iterable&gt;:
+    result.append(&lt;expression&gt;)</code></pre>
+
+                <div class="note">
+                    <p><strong>설명:</strong> iterable에서 item을 하나씩 꺼내며 그때마다 <code>&lt;expression&gt;</code>을 계산해서 result 리스트에 append하는 형태.</p>
+                    <p><strong>구성 요소:</strong></p>
+                    <ul>
+                        <li><code>&lt;item&gt;</code>: 반복하여 하나씩 꺼내는 변수</li>
+                        <li><code>&lt;iterable&gt;</code>: 리스트, 문자열, range 등 반복 가능한 객체</li>
+                        <li><code>&lt;expression&gt;</code>: 새 리스트에 추가할 값(변형도 포함)</li>
+                    </ul>
+                </div>
+
+                <!-- 2. 조건 필터링 -->
+                <h3>2. 조건 필터링이 있는 형태 (if가 뒤에 오는 경우)</h3>
+                <pre><code class="language-python">[&lt;expression&gt; for &lt;item&gt; in &lt;iterable&gt; if &lt;condition&gt;]</code></pre>
+
+                <h4>동일한 원본 형태</h4>
+                <pre><code class="language-python">result = []
+for &lt;item&gt; in &lt;iterable&gt;:
+    if &lt;condition&gt;:
+        result.append(&lt;expression&gt;)</code></pre>
+
+                <div class="note">
+                    <p><strong>설명:</strong> 모든 item을 순회하지만, <code>&lt;condition&gt;</code>이 True인 경우에만 <code>&lt;expression&gt;</code>을 계산해서 리스트에 추가. 즉, if는 "어떤 항목을 포함할지"를 결정하는 필터 역할.</p>
+                </div>
+
+                <!-- 3. 값 선택을 위한 if-else -->
+                <h3>3. 값 선택을 위한 if-else (삼항 연산, if가 앞에 오는 경우)</h3>
+                <pre><code class="language-python">[&lt;true_expression&gt; if &lt;condition&gt; else &lt;false_expression&gt; for &lt;item&gt; in &lt;iterable&gt;]</code></pre>
+
+                <h4>동일한 원본 형태</h4>
+                <pre><code class="language-python">result = []
+for &lt;item&gt; in &lt;iterable&gt;:
+    if &lt;condition&gt;:
+        value = &lt;true_expression&gt;
+    else:
+        value = &lt;false_expression&gt;
+    result.append(value)</code></pre>
+
+                <div class="note">
+                    <p><strong>설명:</strong> 모든 item이 리스트에 포함되긴 하는데, 각 원소로 들어가는 값이 <code>&lt;condition&gt;</code>에 따라 <code>&lt;true_expression&gt;</code> 또는 <code>&lt;false_expression&gt;</code>으로 결정됨. 여기의 if는 "어떤 값을 넣을지"를 결정하는 값 선택 로직.</p>
+                </div>
+
+                <!-- 4. 다중 조건 처리 -->
+                <h3>4. 다중 조건 처리 (사실상 if-elif-else 역할, 삼항 연산자 중첩)</h3>
+                <pre><code class="language-python">[
+    &lt;value1&gt; if &lt;condition1&gt; else
+    &lt;value2&gt; if &lt;condition2&gt; else
+    &lt;value3&gt;
+    for &lt;item&gt; in &lt;iterable&gt;
+]</code></pre>
+
+                <h4>동일한 원본 형태</h4>
+                <pre><code class="language-python">result = []
+for &lt;item&gt; in &lt;iterable&gt;:
+    if &lt;condition1&gt;:
+        value = &lt;value1&gt;
+    elif &lt;condition2&gt;:
+        value = &lt;value2&gt;
+    else:
+        value = &lt;value3&gt;
+    result.append(value)</code></pre>
+
+                <div class="note">
+                    <p><strong>설명:</strong> 리스트 컴프리헨션 안에서는 <code>elif</code>를 직접 쓸 수 없어서 <code>if ... else if ... else ...</code> 형태로 삼항 연산자를 중첩해서 표현합니다. 원본 for문으로 풀어 쓰면 자연스러운 if / elif / else 구조가 됩니다. 마찬가지로, 모든 item은 순회하고, 조건에 따라 들어가는 값만 달라집니다.</p>
+                </div>
+
+                <!-- 5. 중첩 반복문 -->
+                <h3>5. 중첩 반복문 (Nested Loops)</h3>
+                <pre><code class="language-python">[&lt;expression&gt; for &lt;item1&gt; in &lt;iterable1&gt; for &lt;item2&gt; in &lt;iterable2&gt;]</code></pre>
+
+                <p>또는 더 확장해서:</p>
+                <pre><code class="language-python">[&lt;expression&gt; for &lt;item1&gt; in &lt;iterable1&gt; for &lt;item2&gt; in &lt;iterable2&gt; for &lt;item3&gt; in &lt;iterable3&gt; ...]</code></pre>
+
+                <h4>동일한 원본 형태 (2중 루프)</h4>
+                <pre><code class="language-python">result = []
+for &lt;item1&gt; in &lt;iterable1&gt;:
+    for &lt;item2&gt; in &lt;iterable2&gt;:
+        result.append(&lt;expression&gt;)</code></pre>
+
+                <h4>3중 루프</h4>
+                <pre><code class="language-python">result = []
+for &lt;item1&gt; in &lt;iterable1&gt;:
+    for &lt;item2&gt; in &lt;iterable2&gt;:
+        for &lt;item3&gt; in &lt;iterable3&gt;:
+            result.append(&lt;expression&gt;)</code></pre>
+
+                <div class="note">
+                    <p><strong>설명:</strong> 리스트 컴프리헨션 안에서는 for를 오른쪽에서 왼쪽으로 확장해 나가는 느낌으로 나열합니다. 풀어 쓰면 바로 중첩 for문 구조랑 같습니다. <code>&lt;expression&gt;</code>은 가장 안쪽까지 모든 루프가 돌며 완성된 (item1, item2, ...) 조합에 대해 한 번씩 평가합니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 요약 표 -->
+            <section>
+                <h2>형태별 요약</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>형태</th>
+                            <th>문법 위치</th>
+                            <th>목적</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>필터링</strong></td>
+                            <td>뒤에 <code>if</code></td>
+                            <td>조건 만족하는 항목만 포함</td>
+                            <td><code>[x for x in arr if x > 0]</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>값 변환</strong></td>
+                            <td>앞에 <code>if-else</code></td>
+                            <td>조건에 따라 다른 값 사용</td>
+                            <td><code>[x if x > 0 else 0 for x in arr]</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>다중 조건</strong></td>
+                            <td>삼항 연산자 중첩</td>
+                            <td>여러 조건 처리</td>
+                            <td><code>["big" if x>5 else "mid" if x>3 else "small"]</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>중첩 반복문</strong></td>
+                            <td>여러 <code>for</code> 사용</td>
+                            <td>2차원 리스트 평탄화</td>
+                            <td><code>[n for row in matrix for n in row]</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 대표적인 사용 예시 -->
+            <section>
+                <h2>리스트 컴프리헨션의 대표적인 사용 예시</h2>
+
+                <!-- 1. 숫자 변환 / 생성 -->
+                <h3>1. 숫자 변환 / 생성</h3>
+
+                <h4>제곱 리스트 만들기</h4>
+                <pre><code class="language-python">squares = [x**2 for x in range(10)]
+# [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</code></pre>
+
+                <h4>짝수만 선택</h4>
+                <pre><code class="language-python">evens = [x for x in range(20) if x % 2 == 0]
+# [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]</code></pre>
+
+                <!-- 2. 문자열 처리 -->
+                <h3>2. 문자열 처리</h3>
+
+                <h4>문자열 소문자로 변환</h4>
+                <pre><code class="language-python">words = ["Hello", "WORLD", "PyThOn"]
+lowered = [w.lower() for w in words]
+# ['hello', 'world', 'python']</code></pre>
+
+                <h4>문자열 길이 리스트 생성</h4>
+                <pre><code class="language-python">lengths = [len(w) for w in ["apple", "banana", "kiwi"]]
+# [5, 6, 4]</code></pre>
+
+                <!-- 3. 조건에 따른 값 변환 -->
+                <h3>3. 조건에 따른 값 변환 (삼항 연산 활용)</h3>
+
+                <h4>음수는 0으로 치환</h4>
+                <pre><code class="language-python">nums = [3, -1, 0, -7, 5]
+fixed = [x if x >= 0 else 0 for x in nums]
+# [3, 0, 0, 0, 5]</code></pre>
+
+                <h4>성적에 따른 등급 부여</h4>
+                <pre><code class="language-python">scores = [85, 62, 92, 73]
+grades = ["A" if s >= 85 else "B" if s >= 70 else "C" for s in scores]
+# ['A', 'C', 'A', 'B']</code></pre>
+
+                <!-- 4. 2차원 리스트 다루기 -->
+                <h3>4. 2차원 리스트 다루기</h3>
+
+                <h4>리스트 평탄화 (Flattening)</h4>
+                <pre><code class="language-python">matrix = [[1, 2], [3, 4], [5, 6]]
+flat = [n for row in matrix for n in row]
+# [1, 2, 3, 4, 5, 6]</code></pre>
+
+                <h4>특정 조건 만족하는 요소 추출</h4>
+                <pre><code class="language-python">filtered = [n for row in matrix for n in row if n % 3 == 0]
+# [3, 6]</code></pre>
+
+                <!-- 5. 파일 / 데이터 처리 -->
+                <h3>5. 파일 / 데이터 처리</h3>
+
+                <h4>특정 키워드 포함한 줄만 추출</h4>
+                <pre><code class="language-python"># 파일 생성
+with open("log.txt", "w") as f:
+    f.write("INFO: Program started \n")
+    f.write("ERROR: Something went wrong \n")
+    f.write("WARNING: Low memory \n")
+    f.write("ERROR: Failed to load module \n")
+
+# ERROR 줄만 추출
+with open("log.txt") as f:
+    errors = [line for line in f if "ERROR" in line]
+
+print(errors)
+# ['ERROR: Something went wrong \n', 'ERROR: Failed to load module \n']</code></pre>
+
+                <h4>CSV 데이터를 숫자 리스트로 변환</h4>
+                <pre><code class="language-python">row = "10,20,30,40"
+nums = [int(n) for n in row.split(",")]
+# [10, 20, 30, 40]</code></pre>
+
+                <!-- 6. 딕셔너리 / Set과 연동 -->
+                <h3>6. 딕셔너리 / Set과 연동</h3>
+
+                <h4>딕셔너리 키 목록 생성</h4>
+                <pre><code class="language-python">data = {'a': 1, 'b': 2, 'c': 3}
+keys = [k for k in data]
+# ['a', 'b', 'c']</code></pre>
+
+                <h4>조건 만족하는 키:값만 남기기</h4>
+                <pre><code class="language-python">active_users = {u: v for u, v in data.items() if v > 1}
+# {'b': 2, 'c': 3}</code></pre>
+
+                <div class="note">
+                    <p>딕셔너리/세트 컴프리헨션도 리스트 컴프리헨션과 문법 동일!</p>
+                </div>
+
+                <!-- 7. 빠른 테스트용 데이터 생성 -->
+                <h3>7. 빠른 테스트용 데이터 생성</h3>
+                <pre><code class="language-python">pairs = [(x, y) for x in range(3) for y in range(3)]
+# [(0,0), (0,1), (0,2), (1,0), (1,1), (1,2), (2,0), (2,1), (2,2)]</code></pre>
+
+                <!-- 8. 리스트 필터링 + 변환 동시에 -->
+                <h3>8. 리스트 필터링 + 변환 동시에</h3>
+
+                <h4>특정 파일만 필터링</h4>
+                <pre><code class="language-python">files = ["test.py", "main.java", "data.csv", "hello.py"]
+py_files = [f for f in files if f.endswith(".py")]
+# ['test.py', 'hello.py']</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 정리 요약 -->
+            <section>
+                <h2>정리 요약</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>주요 용도</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>데이터 가공</td>
+                            <td>값 변환, 문자열 처리</td>
+                        </tr>
+                        <tr>
+                            <td>필터링</td>
+                            <td>조건에 맞는 요소만 추출</td>
+                        </tr>
+                        <tr>
+                            <td>조건 선택</td>
+                            <td>if-else를 통한 값 조건 처리</td>
+                        </tr>
+                        <tr>
+                            <td>2D 데이터 처리</td>
+                            <td>평탄화 또는 조건 기반 추출</td>
+                        </tr>
+                        <tr>
+                            <td>조합/테스트 데이터 생성</td>
+                            <td>반복문 중첩 활용</td>
+                        </tr>
+                        <tr>
+                            <td>파일/문자열 처리</td>
+                            <td>텍스트 기반 데이터 처리에 유용</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="15-tree.html" class="prev">이전: 트리 탐색 & 손코딩</a>
+                <a href="17-python-lib.html" class="next">다음: 코테 필수 라이브러리</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

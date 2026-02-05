@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. LinkedList - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>5강 기초 자료구조: Linked List</h1>
+
+            <div class="toc">
+                <h3>구성표</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>순서</th>
+                            <th>섹션명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>자료구조(Data Structure)란?</td></tr>
+                        <tr><td>2</td><td>Linked List 기본 개념</td></tr>
+                        <tr><td>3</td><td>Singly / Doubly / Circular Linked List</td></tr>
+                        <tr><td>4</td><td>Linked List 구현 (삽입/삭제/탐색)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr>
+
+            <!-- 섹션: 자료구조란? -->
+            <section>
+                <h2>자료구조(Data Structure)란?</h2>
+                <p><strong>자료구조</strong> = 데이터를 효율적으로 저장하고 관리하는 구조입니다.</p>
+
+                <p>좋은 자료구조는 다음 요소를 제공합니다:</p>
+                <ul>
+                    <li><strong>빠른 검색</strong></li>
+                    <li><strong>빠른 삽입/삭제</strong></li>
+                    <li><strong>적절한 메모리 사용</strong></li>
+                </ul>
+
+                <div class="note">
+                    <p><strong>왜 여러 가지 자료구조가 존재할까요?</strong></p>
+                    <p>자료구조는 각각 유리한 용도와 쓰임새가 있습니다. 예를 들어:</p>
+                    <ul>
+                        <li><strong>Stack</strong>: LIFO 구조로, 최신에 들어온 것을 선처리하는 방식</li>
+                        <li><strong>Linked-List</strong>: 동적 할당으로 메모리 관리 측면에서 삽입/삭제에 유리</li>
+                    </ul>
+                </div>
+
+                <h3>자료구조별 시간 복잡도 비교</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>구조</th>
+                            <th>접근</th>
+                            <th>삽입</th>
+                            <th>삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>배열(Array)</td>
+                            <td>O(1)</td>
+                            <td>O(n)</td>
+                            <td>O(n)</td>
+                        </tr>
+                        <tr>
+                            <td>LinkedList</td>
+                            <td>O(n)</td>
+                            <td>O(1)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Stack</td>
+                            <td>O(1)</td>
+                            <td>O(1)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Queue</td>
+                            <td>O(1)</td>
+                            <td>O(1)</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td>Deque</td>
+                            <td>O(1)</td>
+                            <td>O(1)</td>
+                            <td>O(1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Linked List 기본 개념 -->
+            <section>
+                <h2>Linked List 기본 개념</h2>
+
+                <h3>정의</h3>
+                <p><strong>배열(Array)</strong>: 연속된 메모리 공간에 데이터를 저장</p>
+                <p><strong>연결리스트(Linked List)</strong>: "노드"가 포인터로 연결된 형태</p>
+
+                <p>한 줄로 연결되어 있는 방식으로, 어떤 데이터 덩어리(노드 Node)를 저장할 때 그 다음 순서의 자료가 있는 위치를 데이터에 포함시키는 방식으로 자료를 저장합니다. 즉, 리스트의 순서가 메모리에서의 실제 저장 위치에서는 일관되지 않습니다.</p>
+
+                <h3>Linked List 구조</h3>
+                <pre><code>[Data | Next] -> [Data | Next] -> [Data | Next] -> None</code></pre>
+
+                <p>연결 리스트(Linked-List)는 <strong>선형 구조(Linear Structure)</strong>를 가지고 있으며, 각 노드를 소시지처럼 이어서 사용합니다. 각 노드는 <strong>값</strong>과 <strong>next(pointer)</strong> 정보를 담고 있으며, 서로 이어지며 연결됩니다.</p>
+
+                <h3>장점</h3>
+                <ul>
+                    <li>head/tail에서 삽입/삭제가 빠름 <strong>O(1)</strong></li>
+                    <li>크기 제한이 없음 (동적 할당)</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li>탐색, 접근이 느림 <strong>O(n)</strong></li>
+                    <li>Memory Overhead (포인터 저장 공간 필요)</li>
+                </ul>
+
+                <div class="note">
+                    <h4>배열 vs 연결 리스트</h4>
+                    <p><strong>배열</strong>: 메모리 상에 연속적으로 존재. <code>index[0]의 주소값 + 16 * i</code>로 접근 가능</p>
+                    <p><strong>연결 리스트</strong>: 메모리 상에 무작위하게 존재. brute-force 탐색만 가능</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Linked List 종류 -->
+            <section>
+                <h2>Linked List 종류</h2>
+
+                <h3>1. Singly Linked List (단일 연결 리스트)</h3>
+                <p>가장 기본적인 연결 리스트 구조입니다. <strong>단방향</strong>으로만 이동 가능합니다.</p>
+                <pre><code>Head -> [A|*] -> [B|*] -> [C|*] -> None</code></pre>
+
+                <h3>2. Doubly Linked List (양방향 연결 리스트)</h3>
+                <p><strong>양방향</strong> 연결 리스트이며, traversal 시 이동의 자유가 있습니다.</p>
+                <p>단방향 연결 리스트의 단점을 보완하고자 만들어졌습니다. 뒤에서부터 접근할 수 있으므로 조금 더 효율적일 수 있습니다.</p>
+                <pre><code>None <- [*|A|*] <-> [*|B|*] <-> [*|C|*] -> None</code></pre>
+
+                <h3>3. Circular Linked List (원형 연결 리스트)</h3>
+                <p>Head와 tail을 연결시켜 <strong>원형</strong>으로 만드는 구조입니다.</p>
+                <p>제한된 메모리에서 효율적으로 메모리 공간을 사용하기 위해 만들어졌습니다.</p>
+                <pre><code>[A|*] -> [B|*] -> [C|*] -> [A|*] (순환)</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Singly Linked List 구현 -->
+            <section>
+                <h2>Singly Linked List 구현</h2>
+
+                <h3>기본 함수</h3>
+
+                <h4>1. add(index, x)</h4>
+                <ul>
+                    <li><strong>정의:</strong> index 위치에 값 x를 삽입</li>
+                    <li><strong>설명:</strong> 연결 리스트는 index 접근이 불가능하므로 head부터 index까지 순차 탐색 후 삽입</li>
+                    <li><strong>시간복잡도:</strong> 탐색 O(n) + 삽입 O(1) = <strong>O(n)</strong></li>
+                </ul>
+
+                <h4>2. remove(index)</h4>
+                <ul>
+                    <li><strong>정의:</strong> index 위치의 노드(x)를 제거 후 반환</li>
+                    <li><strong>설명:</strong> index-1까지 탐색 후 next 포인터를 건너뛰는 방식으로 삭제</li>
+                    <li><strong>시간복잡도:</strong> 탐색 O(n) + 삭제 O(1) = <strong>O(n)</strong></li>
+                </ul>
+
+                <h4>3. get_size()</h4>
+                <ul>
+                    <li><strong>정의:</strong> 연결 리스트 전체 노드 개수 반환</li>
+                    <li><strong>시간복잡도:</strong> size 변수 유지 시 <strong>O(1)</strong>, 매번 세는 경우 O(n)</li>
+                </ul>
+
+                <h4>4. search/traversal(index)</h4>
+                <ul>
+                    <li><strong>정의:</strong> index 번째 노드의 값을 찾아 반환</li>
+                    <li><strong>설명:</strong> head -> next -> next -> ... 순차탐색이 유일한 방법</li>
+                    <li><strong>시간복잡도:</strong> <strong>O(n)</strong></li>
+                </ul>
+
+                <h3>구현 코드</h3>
+                <pre><code class="language-python">class SingleLinkedList:
+    class Node:
+        def __init__(self, x=0, next=None):
+            self.x = x
+            self.next = next
+
+    def __init__(self, x):
+        self.head = self.Node(x)
+        self.size = 1
+
+    def add(self, i, x):
+        if i > self.size or i < 0:
+            return "Error Raised: Index out of range."
+
+        # 맨 앞에 추가
+        if i == 0:
+            self.head = self.Node(x, self.head)
+        else:
+            prev = self.head
+            for _ in range(i - 1):
+                prev = prev.next
+            prev.next = self.Node(x, prev.next)
+        self.size += 1
+        return "Success."
+
+    def remove(self, i):
+        if i >= self.size or i < 0:
+            return "Error Raised: Index out of range."
+
+        if i == 0:
+            removed = self.head
+            self.head = self.head.next
+        else:
+            prev = self.head
+            for _ in range(i - 1):
+                prev = prev.next
+            removed = prev.next
+            prev.next = removed.next
+
+        self.size -= 1
+        return removed.x
+
+    def get_size(self):
+        return self.size
+
+    def search(self, target_index):
+        if target_index < 0 or target_index >= self.size:
+            return "Error Raised: Index out of range."
+
+        node = self.head
+        for _ in range(target_index):
+            node = node.next
+        return node.x</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Activity -->
+            <section>
+                <h2>Activity</h2>
+
+                <div class="note">
+                    <h4>Activity 1: Doubly Linked List로 변환하기</h4>
+                    <p>위의 Singly Linked List 코드를 Doubly Linked List로 바꿔보세요.</p>
+                    <p><strong>힌트:</strong> Node 클래스에 <code>prev</code> 포인터를 추가하고, 삽입/삭제 시 prev 연결도 관리해야 합니다.</p>
+                </div>
+
+                <div class="note">
+                    <h4>Activity 2: Circular Linked List로 변환하기</h4>
+                    <p>위의 Singly Linked List 코드를 Circular Linked List로 바꿔보세요.</p>
+                    <p><strong>힌트:</strong> 마지막 노드의 next가 head를 가리키도록 합니다. tail 포인터를 유지하면 편리합니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 정리 -->
+            <section>
+                <h2>Linked List 정리</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>종류</th>
+                            <th>특징</th>
+                            <th>장점</th>
+                            <th>단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Singly</td>
+                            <td>단방향 연결</td>
+                            <td>구현 단순, 메모리 절약</td>
+                            <td>역방향 탐색 불가</td>
+                        </tr>
+                        <tr>
+                            <td>Doubly</td>
+                            <td>양방향 연결</td>
+                            <td>양방향 탐색 가능</td>
+                            <td>메모리 overhead</td>
+                        </tr>
+                        <tr>
+                            <td>Circular</td>
+                            <td>원형 연결</td>
+                            <td>순환 구조에 적합</td>
+                            <td>무한 루프 주의</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="tip">
+                    <h4>실무에서 Linked List는?</h4>
+                    <ul>
+                        <li>대부분의 경우 Python의 <code>list</code>나 <code>collections.deque</code>를 사용합니다.</li>
+                        <li>직접 구현은 면접 문제나 특수한 상황에서 필요합니다.</li>
+                        <li><strong>LRU Cache</strong>, <strong>undo/redo 기능</strong> 등에서 활용됩니다.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="04-basic-sort.html" class="prev">이전: 기초 정렬</a>
+                <a href="06-stack-queue.html" class="next">다음: Stack & Queue & Deque</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

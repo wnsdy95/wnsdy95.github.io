@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>14. 시뮬레이션 & 행렬 회전 - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>14. 시뮬레이션 & 행렬 회전</h1>
+            <p class="intro">SW 역량테스트의 핵심 유형인 시뮬레이션과 행렬 회전 문제를 다룹니다. DFS/BFS와 결합된 복합 문제 해결 능력을 기릅니다.</p>
+
+            <hr>
+
+            <!-- 섹션: SW 역량테스트 핵심 유형 -->
+            <section>
+                <h2>SW 역량테스트 핵심 유형 4가지</h2>
+
+                <p>기본적으로, <strong>DFS, BFS, 시뮬레이션, 행렬 회전</strong>입니다!</p>
+
+                <h3>1. DFS/BFS (탐색 + 완전 탐색)</h3>
+                <ol>
+                    <li><strong>영역/덩어리 (Subgraph 개수 찾기)</strong>
+                        <ul>
+                            <li>빙산 덩어리/섬 등</li>
+                            <li>DFS/BFS로 visited 배열 관리</li>
+                        </ul>
+                    </li>
+                    <li><strong>시뮬레이션 - 확산 BFS</strong>
+                        <ul>
+                            <li>불이 번진다</li>
+                            <li>바이러스가 퍼진다</li>
+                            <li>냄새/마법/오염이 퍼진다</li>
+                            <li>시작점 여러 개를 큐에 동시에 넣고 BFS</li>
+                        </ul>
+                    </li>
+                    <li><strong>최단 거리 BFS</strong>
+                        <ul>
+                            <li>가중치 1일 때, BFS</li>
+                            <li>가중치 있고, heuristic 가능하면 DFS-활용 혹은 A* 알고리즘</li>
+                        </ul>
+                    </li>
+                    <li><strong>백트래킹 DFS (경로찾기/조합/완전탐색)</strong>
+                        <ul>
+                            <li>많은 출제 문제가 여기 포함됩니다!</li>
+                            <li>경로의 수, 모든 순서열, 모든 경우의 수</li>
+                            <li>DFS + 백트래킹 + 가지치기</li>
+                        </ul>
+                    </li>
+                    <li><strong>트리/그래프 DFS</strong>
+                        <ul>
+                            <li>트리 기반 문제 (부모 찾기, 거리 찾기)</li>
+                            <li>그래프에서 DFS 기반 탐색</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h3>2. 시뮬레이션</h3>
+                <ol>
+                    <li><strong>토네이도/루돌프/샤크/구슬 이동</strong>
+                        <ul>
+                            <li>방향 배열 dy, dx 필수</li>
+                            <li>조건 따라 이동</li>
+                            <li>벽, 보드 범위 체크</li>
+                            <li>동시에 움직이는 객체는 deep copy 또는 queue 활용</li>
+                        </ul>
+                    </li>
+                    <li><strong>조건 브랜치 시뮬레이션</strong>
+                        <ul>
+                            <li>위의 문제에서 조건이 까다롭게 추가된다</li>
+                        </ul>
+                    </li>
+                    <li><strong>회전하는 톱니/기계/벨트 시뮬레이션</strong>
+                        <ul>
+                            <li>톱니가 회전하면 인접 톱니 영향 (반대로 움직인다던가, 몇번 움직인다던가...)</li>
+                        </ul>
+                    </li>
+                    <li><strong>상태가 초마다 변하는 문제</strong>
+                        <ul>
+                            <li>불이 퍼짐</li>
+                            <li>사람이 이동</li>
+                            <li>물이 참</li>
+                            <li>BFS와 시뮬레이션이 섞인 문제</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h3>3. 구현 + 완전탐색 혼합</h3>
+                <ol>
+                    <li><strong>여러 개의 연산 중 M개를 고르는 DFS 시뮬레이션</strong>
+                        <ul>
+                            <li>연산 5개 중 3개 선택해서 순서 시뮬레이션</li>
+                            <li>DFS로 순서열 생성</li>
+                            <li>시뮬레이션으로 결과 검사</li>
+                        </ul>
+                    </li>
+                    <li><strong>이동하면서 보드 상태가 계속 변하는 문제</strong>
+                        <ul>
+                            <li>백트래킹 DFS로 경로 찾고</li>
+                            <li>현재 보드 상태를 deep copy해서 다음 단계 시뮬레이션</li>
+                        </ul>
+                    </li>
+                    <li><strong>행렬 회전 -> 시뮬레이션 -> BFS -> 결과 계산</strong></li>
+                </ol>
+
+                <h3>4. 행렬 회전 (90도/시계/반시계/부분 회전)</h3>
+                <ol>
+                    <li><strong>전체 행렬 90도 회전</strong>
+                        <ul>
+                            <li>시계/반시계</li>
+                            <li><code>rot[i][j] = src[n-1-j][i]</code></li>
+                        </ul>
+                    </li>
+                    <li><strong>부분 행렬 회전 (서브 그리드 회전)</strong>
+                        <ul>
+                            <li><code>L x L</code> 구역을 회전</li>
+                        </ul>
+                    </li>
+                    <li><strong>행/열 shift</strong>
+                        <ul>
+                            <li>왼쪽/오른쪽 밀기</li>
+                            <li>위/아래 밀기</li>
+                        </ul>
+                    </li>
+                    <li><strong>특정 영역만 회전 (바깥 테두리만)</strong>
+                        <ul>
+                            <li>배열 테두리만 돌리는 테크닉</li>
+                        </ul>
+                    </li>
+                </ol>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 행렬 회전 기본 -->
+            <section>
+                <h2>행렬 회전 기본</h2>
+
+                <h3>전체 행렬 90도 시계 방향 회전</h3>
+                <p>N x M 행렬을 90도 시계 방향으로 회전하면 M x N 행렬이 됩니다.</p>
+
+                <h4>회전 공식</h4>
+                <pre><code class="language-python"># 시계 방향 90도 회전
+# 원본: src[i][j]
+# 결과: rot[j][n-1-i]
+
+def rotate_90_clockwise(matrix):
+    n = len(matrix)
+    m = len(matrix[0])
+
+    # 결과 행렬은 M x N
+    rotated = [[0] * n for _ in range(m)]
+
+    for i in range(n):
+        for j in range(m):
+            rotated[j][n - 1 - i] = matrix[i][j]
+
+    return rotated
+
+# 예시
+matrix = [
+    [1, 2, 3],
+    [4, 5, 6]
+]
+
+rotated = rotate_90_clockwise(matrix)
+# 결과:
+# [4, 1]
+# [5, 2]
+# [6, 3]</code></pre>
+
+                <h3>전체 행렬 90도 반시계 방향 회전</h3>
+                <pre><code class="language-python"># 반시계 방향 90도 회전
+# 원본: src[i][j]
+# 결과: rot[m-1-j][i]
+
+def rotate_90_counterclockwise(matrix):
+    n = len(matrix)
+    m = len(matrix[0])
+
+    rotated = [[0] * n for _ in range(m)]
+
+    for i in range(n):
+        for j in range(m):
+            rotated[m - 1 - j][i] = matrix[i][j]
+
+    return rotated</code></pre>
+
+                <h3>정사각 행렬 90도 회전 (in-place)</h3>
+                <pre><code class="language-python"># N x N 정사각 행렬 시계 방향 90도 회전 (in-place)
+def rotate_square_90_clockwise(matrix):
+    n = len(matrix)
+
+    # 1단계: 전치 (transpose)
+    for i in range(n):
+        for j in range(i + 1, n):
+            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+
+    # 2단계: 각 행 뒤집기
+    for i in range(n):
+        matrix[i].reverse()
+
+    return matrix
+
+# 예시
+matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+
+rotate_square_90_clockwise(matrix)
+# 결과:
+# [7, 4, 1]
+# [8, 5, 2]
+# [9, 6, 3]</code></pre>
+
+                <h3>180도 회전</h3>
+                <pre><code class="language-python">def rotate_180(matrix):
+    n = len(matrix)
+    m = len(matrix[0])
+
+    rotated = [[0] * m for _ in range(n)]
+
+    for i in range(n):
+        for j in range(m):
+            rotated[n - 1 - i][m - 1 - j] = matrix[i][j]
+
+    return rotated
+
+# 또는 간단하게
+def rotate_180_simple(matrix):
+    return [row[::-1] for row in matrix[::-1]]</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 부분 행렬 회전 -->
+            <section>
+                <h2>부분 행렬 회전</h2>
+
+                <h3>L x L 서브그리드 회전</h3>
+                <p>전체 행렬에서 특정 위치 (r, c)를 좌상단으로 하는 L x L 영역만 회전</p>
+
+                <pre><code class="language-python">def rotate_subgrid_clockwise(matrix, r, c, L):
+    """
+    matrix에서 (r, c)를 좌상단으로 하는 L x L 서브그리드를
+    시계 방향으로 90도 회전
+    """
+    # 서브그리드 추출
+    subgrid = []
+    for i in range(L):
+        row = []
+        for j in range(L):
+            row.append(matrix[r + i][c + j])
+        subgrid.append(row)
+
+    # 서브그리드 회전
+    rotated = [[0] * L for _ in range(L)]
+    for i in range(L):
+        for j in range(L):
+            rotated[j][L - 1 - i] = subgrid[i][j]
+
+    # 원본 행렬에 다시 넣기
+    for i in range(L):
+        for j in range(L):
+            matrix[r + i][c + j] = rotated[i][j]
+
+    return matrix
+
+# 예시: 5x5 행렬에서 (1,1)부터 3x3 영역 회전
+matrix = [
+    [1, 2, 3, 4, 5],
+    [6, 7, 8, 9, 10],
+    [11, 12, 13, 14, 15],
+    [16, 17, 18, 19, 20],
+    [21, 22, 23, 24, 25]
+]
+
+rotate_subgrid_clockwise(matrix, 1, 1, 3)
+# (1,1)~(3,3) 영역인 7,8,9 / 12,13,14 / 17,18,19 가 회전됨</code></pre>
+
+                <h3>반시계 방향 서브그리드 회전</h3>
+                <pre><code class="language-python">def rotate_subgrid_counterclockwise(matrix, r, c, L):
+    """
+    matrix에서 (r, c)를 좌상단으로 하는 L x L 서브그리드를
+    반시계 방향으로 90도 회전
+    """
+    subgrid = []
+    for i in range(L):
+        row = []
+        for j in range(L):
+            row.append(matrix[r + i][c + j])
+        subgrid.append(row)
+
+    rotated = [[0] * L for _ in range(L)]
+    for i in range(L):
+        for j in range(L):
+            rotated[L - 1 - j][i] = subgrid[i][j]
+
+    for i in range(L):
+        for j in range(L):
+            matrix[r + i][c + j] = rotated[i][j]
+
+    return matrix</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 테두리 회전 -->
+            <section>
+                <h2>테두리 회전</h2>
+
+                <h3>바깥 테두리만 시계 방향 회전</h3>
+                <p>행렬의 가장 바깥쪽 테두리만 시계 방향으로 한 칸씩 이동</p>
+
+                <pre><code class="language-python">def rotate_border_clockwise(matrix):
+    """
+    행렬의 바깥 테두리를 시계 방향으로 한 칸 회전
+    """
+    n = len(matrix)
+    m = len(matrix[0])
+
+    # 테두리 원소들을 리스트로 추출 (시계 방향 순서)
+    border = []
+
+    # 위쪽 행 (왼->오)
+    for j in range(m):
+        border.append(matrix[0][j])
+
+    # 오른쪽 열 (위->아래, 첫번째 제외)
+    for i in range(1, n):
+        border.append(matrix[i][m-1])
+
+    # 아래쪽 행 (오->왼, 마지막 제외)
+    for j in range(m-2, -1, -1):
+        border.append(matrix[n-1][j])
+
+    # 왼쪽 열 (아래->위, 처음과 끝 제외)
+    for i in range(n-2, 0, -1):
+        border.append(matrix[i][0])
+
+    # 시계 방향으로 한 칸 회전 (마지막 원소를 맨 앞으로)
+    border = [border[-1]] + border[:-1]
+
+    # 다시 행렬에 넣기
+    idx = 0
+
+    for j in range(m):
+        matrix[0][j] = border[idx]
+        idx += 1
+
+    for i in range(1, n):
+        matrix[i][m-1] = border[idx]
+        idx += 1
+
+    for j in range(m-2, -1, -1):
+        matrix[n-1][j] = border[idx]
+        idx += 1
+
+    for i in range(n-2, 0, -1):
+        matrix[i][0] = border[idx]
+        idx += 1
+
+    return matrix
+
+# 예시
+matrix = [
+    ['a', 'b', 'c', 'd', 'e'],
+    ['f', '.', '.', '.', 'g'],
+    ['h', '.', '.', '.', 'i'],
+    ['j', '.', '.', '.', 'k'],
+    ['l', 'm', 'n', 'o', 'p']
+]
+
+rotate_border_clockwise(matrix)
+# 결과:
+# ['f', 'a', 'b', 'c', 'd']
+# ['h', '.', '.', '.', 'e']
+# ['j', '.', '.', '.', 'g']
+# ['l', '.', '.', '.', 'i']
+# ['m', 'n', 'o', 'p', 'k']</code></pre>
+
+                <h3>반시계 방향 테두리 회전</h3>
+                <pre><code class="language-python">def rotate_border_counterclockwise(matrix):
+    """
+    행렬의 바깥 테두리를 반시계 방향으로 한 칸 회전
+    """
+    n = len(matrix)
+    m = len(matrix[0])
+
+    border = []
+
+    for j in range(m):
+        border.append(matrix[0][j])
+
+    for i in range(1, n):
+        border.append(matrix[i][m-1])
+
+    for j in range(m-2, -1, -1):
+        border.append(matrix[n-1][j])
+
+    for i in range(n-2, 0, -1):
+        border.append(matrix[i][0])
+
+    # 반시계 방향으로 한 칸 회전 (첫 번째 원소를 맨 뒤로)
+    border = border[1:] + [border[0]]
+
+    idx = 0
+
+    for j in range(m):
+        matrix[0][j] = border[idx]
+        idx += 1
+
+    for i in range(1, n):
+        matrix[i][m-1] = border[idx]
+        idx += 1
+
+    for j in range(m-2, -1, -1):
+        matrix[n-1][j] = border[idx]
+        idx += 1
+
+    for i in range(n-2, 0, -1):
+        matrix[i][0] = border[idx]
+        idx += 1
+
+    return matrix</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 행/열 Shift -->
+            <section>
+                <h2>행/열 Shift</h2>
+
+                <h3>행 왼쪽으로 밀기</h3>
+                <pre><code class="language-python">def shift_row_left(matrix, row_idx, k=1):
+    """row_idx번째 행을 왼쪽으로 k칸 밀기"""
+    row = matrix[row_idx]
+    n = len(row)
+    k = k % n  # k가 n보다 크면 나머지 사용
+    matrix[row_idx] = row[k:] + row[:k]
+    return matrix
+
+# 예시
+row = [1, 2, 3, 4, 5]
+# 왼쪽으로 2칸 밀기 -> [3, 4, 5, 1, 2]</code></pre>
+
+                <h3>행 오른쪽으로 밀기</h3>
+                <pre><code class="language-python">def shift_row_right(matrix, row_idx, k=1):
+    """row_idx번째 행을 오른쪽으로 k칸 밀기"""
+    row = matrix[row_idx]
+    n = len(row)
+    k = k % n
+    matrix[row_idx] = row[-k:] + row[:-k]
+    return matrix
+
+# 예시
+row = [1, 2, 3, 4, 5]
+# 오른쪽으로 2칸 밀기 -> [4, 5, 1, 2, 3]</code></pre>
+
+                <h3>열 위로 밀기</h3>
+                <pre><code class="language-python">def shift_col_up(matrix, col_idx, k=1):
+    """col_idx번째 열을 위로 k칸 밀기"""
+    n = len(matrix)
+    k = k % n
+
+    # 열 추출
+    col = [matrix[i][col_idx] for i in range(n)]
+
+    # 위로 밀기
+    shifted = col[k:] + col[:k]
+
+    # 다시 넣기
+    for i in range(n):
+        matrix[i][col_idx] = shifted[i]
+
+    return matrix</code></pre>
+
+                <h3>열 아래로 밀기</h3>
+                <pre><code class="language-python">def shift_col_down(matrix, col_idx, k=1):
+    """col_idx번째 열을 아래로 k칸 밀기"""
+    n = len(matrix)
+    k = k % n
+
+    col = [matrix[i][col_idx] for i in range(n)]
+    shifted = col[-k:] + col[:-k]
+
+    for i in range(n):
+        matrix[i][col_idx] = shifted[i]
+
+    return matrix</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 시뮬레이션 기본 패턴 -->
+            <section>
+                <h2>시뮬레이션 기본 패턴</h2>
+
+                <h3>방향 배열 (dy, dx)</h3>
+                <p>격자에서 상/하/좌/우 이동을 위한 필수 패턴</p>
+
+                <pre><code class="language-python"># 상, 하, 좌, 우
+dy = [-1, 1, 0, 0]
+dx = [0, 0, -1, 1]
+
+# 8방향 (대각선 포함)
+dy = [-1, -1, -1, 0, 0, 1, 1, 1]
+dx = [-1, 0, 1, -1, 1, -1, 0, 1]
+
+# 또는 딕셔너리로
+directions = {
+    'U': (-1, 0),
+    'D': (1, 0),
+    'L': (0, -1),
+    'R': (0, 1)
+}
+
+# 이동 예시
+y, x = 2, 3  # 현재 위치
+
+for d in range(4):
+    ny = y + dy[d]
+    nx = x + dx[d]
+
+    # 범위 체크
+    if 0 <= ny < N and 0 <= nx < M:
+        # 유효한 이동
+        pass</code></pre>
+
+                <h3>범위 체크 함수</h3>
+                <pre><code class="language-python">def in_range(y, x, N, M):
+    """격자 범위 내에 있는지 확인"""
+    return 0 <= y < N and 0 <= x < M
+
+# 사용 예시
+if in_range(ny, nx, N, M) and grid[ny][nx] != '#':
+    # 이동 가능</code></pre>
+
+                <h3>동시에 움직이는 객체 처리</h3>
+                <pre><code class="language-python">import copy
+
+def simulate_step(objects, grid):
+    """
+    여러 객체가 동시에 움직일 때:
+    모든 객체의 다음 위치를 먼저 계산하고,
+    한 번에 업데이트
+    """
+    # 방법 1: deep copy 사용
+    new_grid = copy.deepcopy(grid)
+
+    for obj in objects:
+        y, x, direction = obj['y'], obj['x'], obj['dir']
+        ny = y + dy[direction]
+        nx = x + dx[direction]
+
+        if in_range(ny, nx, N, M):
+            new_grid[ny][nx] = obj['value']
+
+    return new_grid
+
+# 방법 2: 이동 리스트 사용
+def simulate_step_v2(objects, grid):
+    moves = []
+
+    for obj in objects:
+        y, x, direction = obj['y'], obj['x'], obj['dir']
+        ny = y + dy[direction]
+        nx = x + dx[direction]
+
+        if in_range(ny, nx, N, M):
+            moves.append((obj, ny, nx))
+
+    # 모든 이동 한 번에 적용
+    for obj, ny, nx in moves:
+        grid[obj['y']][obj['x']] = '.'  # 이전 위치 비움
+        obj['y'], obj['x'] = ny, nx
+        grid[ny][nx] = obj['value']
+
+    return grid</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 확산 BFS -->
+            <section>
+                <h2>확산 BFS (Multi-source BFS)</h2>
+
+                <h3>개념</h3>
+                <p>여러 시작점에서 동시에 BFS를 수행하여 확산/퍼짐을 시뮬레이션</p>
+
+                <h3>구현 패턴</h3>
+                <pre><code class="language-python">from collections import deque
+
+def multi_source_bfs(grid, sources):
+    """
+    여러 시작점에서 동시에 확산
+    sources: [(y1, x1), (y2, x2), ...] 시작점 리스트
+    """
+    N, M = len(grid), len(grid[0])
+    dy = [-1, 1, 0, 0]
+    dx = [0, 0, -1, 1]
+
+    # 거리 배열 (-1: 아직 도달 안함)
+    dist = [[-1] * M for _ in range(N)]
+
+    queue = deque()
+
+    # 모든 시작점을 큐에 넣기
+    for y, x in sources:
+        queue.append((y, x))
+        dist[y][x] = 0
+
+    while queue:
+        y, x = queue.popleft()
+
+        for d in range(4):
+            ny, nx = y + dy[d], x + dx[d]
+
+            if 0 <= ny < N and 0 <= nx < M:
+                if dist[ny][nx] == -1 and grid[ny][nx] != '#':
+                    dist[ny][nx] = dist[y][x] + 1
+                    queue.append((ny, nx))
+
+    return dist</code></pre>
+
+                <h3>예시: 불이 번지는 미로 탈출</h3>
+                <pre><code class="language-python">from collections import deque
+
+def escape_fire(grid, person_start, fire_starts):
+    """
+    불이 번지는 미로에서 탈출하기
+    - 불과 사람이 동시에 이동
+    - 불이 번지는 속도와 사람 이동 속도가 같음
+    """
+    N, M = len(grid), len(grid[0])
+    dy = [-1, 1, 0, 0]
+    dx = [0, 0, -1, 1]
+
+    # 1. 불 확산 시간 먼저 계산
+    fire_time = [[-1] * M for _ in range(N)]
+    fire_queue = deque()
+
+    for fy, fx in fire_starts:
+        fire_queue.append((fy, fx))
+        fire_time[fy][fx] = 0
+
+    while fire_queue:
+        y, x = fire_queue.popleft()
+
+        for d in range(4):
+            ny, nx = y + dy[d], x + dx[d]
+
+            if 0 <= ny < N and 0 <= nx < M:
+                if fire_time[ny][nx] == -1 and grid[ny][nx] != '#':
+                    fire_time[ny][nx] = fire_time[y][x] + 1
+                    fire_queue.append((ny, nx))
+
+    # 2. 사람 BFS (불보다 먼저 도착해야 이동 가능)
+    py, px = person_start
+    person_time = [[-1] * M for _ in range(N)]
+    person_time[py][px] = 0
+
+    person_queue = deque([(py, px)])
+
+    while person_queue:
+        y, x = person_queue.popleft()
+
+        # 탈출 조건 (가장자리에 도달)
+        if y == 0 or y == N-1 or x == 0 or x == M-1:
+            return person_time[y][x]
+
+        for d in range(4):
+            ny, nx = y + dy[d], x + dx[d]
+
+            if 0 <= ny < N and 0 <= nx < M:
+                if person_time[ny][nx] == -1 and grid[ny][nx] != '#':
+                    next_time = person_time[y][x] + 1
+
+                    # 불이 도착하기 전에 갈 수 있는지 확인
+                    if fire_time[ny][nx] == -1 or next_time < fire_time[ny][nx]:
+                        person_time[ny][nx] = next_time
+                        person_queue.append((ny, nx))
+
+    return -1  # 탈출 불가</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 복합 문제 -->
+            <section>
+                <h2>복합 문제: 회전 + BFS</h2>
+
+                <h3>회전하는 방 탈출</h3>
+                <p>매 턴마다 바깥 테두리가 시계 방향으로 회전하는 방에서 탈출하기</p>
+
+                <pre><code class="language-python">from collections import deque
+import copy
+
+def solve_rotating_room(grid):
+    N = len(grid)
+    dy = [-1, 1, 0, 0, 0]  # 상, 하, 좌, 우, 제자리
+    dx = [0, 0, -1, 1, 0]
+
+    # S, E 위치 찾기
+    sy, sx, ey, ex = 0, 0, 0, 0
+    for i in range(N):
+        for j in range(N):
+            if grid[i][j] == 'S':
+                sy, sx = i, j
+            elif grid[i][j] == 'E':
+                ey, ex = i, j
+
+    # BFS: (y, x, 턴 수)
+    # 상태: (y, x, 보드 상태) -> 보드 상태를 해싱하기 어려우면 턴 수로 제한
+
+    initial_grid = [row[:] for row in grid]
+    queue = deque([(sy, sx, 0, initial_grid)])
+
+    MAX_TURNS = 1000
+
+    while queue:
+        y, x, turns, current_grid = queue.popleft()
+
+        if turns > MAX_TURNS:
+            continue
+
+        # E에 도달했는지 확인
+        if current_grid[y][x] == 'E':
+            return turns
+
+        # 다음 턴: 1) 테두리 회전 2) 이동
+        next_grid = [row[:] for row in current_grid]
+        rotate_border_clockwise(next_grid)
+
+        # 회전 후 현재 위치 업데이트 (테두리에 있었다면)
+        # ... (테두리 위치 추적 로직 필요)
+
+        # 5방향 이동 (제자리 포함)
+        for d in range(5):
+            ny, nx = y + dy[d], x + dx[d]
+
+            if 0 <= ny < N and 0 <= nx < N:
+                if next_grid[ny][nx] != '#':
+                    queue.append((ny, nx, turns + 1, next_grid))
+
+    return -1</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 실전 팁 -->
+            <section>
+                <h2>시뮬레이션 실전 팁</h2>
+
+                <div class="note">
+                    <h3>1. 문제를 단계별로 분해하기</h3>
+                    <ul>
+                        <li>복잡한 시뮬레이션은 여러 단계로 나누기</li>
+                        <li>각 단계를 함수로 분리</li>
+                        <li>단계별로 테스트</li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <h3>2. 디버깅을 위한 출력 함수</h3>
+                    <pre><code class="language-python">def print_grid(grid):
+    for row in grid:
+        print(' '.join(map(str, row)))
+    print()</code></pre>
+                </div>
+
+                <div class="note">
+                    <h3>3. Deep Copy vs Shallow Copy</h3>
+                    <ul>
+                        <li>2차원 배열은 반드시 deep copy 사용</li>
+                        <li><code>new_grid = [row[:] for row in grid]</code></li>
+                        <li>또는 <code>import copy; new_grid = copy.deepcopy(grid)</code></li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <h3>4. 인덱스 실수 방지</h3>
+                    <ul>
+                        <li>0-indexed vs 1-indexed 주의</li>
+                        <li>범위 체크 함수 만들어 사용</li>
+                        <li>회전 공식 미리 테스트</li>
+                    </ul>
+                </div>
+
+                <div class="note">
+                    <h3>5. 시간 복잡도 주의</h3>
+                    <ul>
+                        <li>매 턴마다 전체 배열 복사하면 느려질 수 있음</li>
+                        <li>필요한 부분만 업데이트</li>
+                        <li>무한 루프 방지를 위한 최대 반복 횟수 설정</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="13-bfs-master.html" class="prev">이전: BFS 4단계 마스터</a>
+                <a href="15-tree.html" class="next">다음: 트리 탐색 & 손코딩</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

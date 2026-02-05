@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>19. 트랜잭션 & DB - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>트랜잭션(Transaction) 완전 정복</h1>
+            <p class="intro">트랜잭션은 "DB 작업을 한 덩어리의 논리적 작업 단위"로 묶어 <strong>전부 성공하거나(Commit), 전부 실패하게(Rollback)</strong> 만드는 장치입니다. 정합성(Consistency), 동시성(Concurrency), 성능(Performance) 사이의 트레이드오프를 이해하는 것이 핵심입니다.</p>
+
+            <hr>
+
+            <!-- 왜 트랜잭션이 필요한가 -->
+            <section>
+                <h2>왜 트랜잭션이 필요한가?</h2>
+                <p>현실의 서비스는 여러 요청이 동시에 들어오고, 네트워크와 서버는 실패할 수 있습니다. 트랜잭션은 "실패 가능성 + 동시성"을 전제로, 데이터가 <strong>중간 상태로 깨지는 것을 막는 안전장치</strong>입니다.</p>
+
+                <div class="note">
+                    <p><strong>주의:</strong> 트랜잭션은 만능이 아닙니다. 락/대기/로그 등의 비용이 있고, 범위를 잘못 잡으면 성능과 확장성을 망가뜨립니다. <strong>"무엇을 원자적으로 보장할지"</strong> 정확한 목표를 세우고 설계해야 합니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- ACID -->
+            <section>
+                <h2>1. ACID: 트랜잭션이 보장하려는 4가지 성질</h2>
+
+                <h3>A - Atomicity (원자성)</h3>
+                <p><strong>"전부 하거나, 전부 안 하거나"</strong></p>
+                <p>예: 주문 생성 + 재고 차감 + 결제 기록이 하나라도 실패하면 전체 취소</p>
+
+                <h3>C - Consistency (일관성)</h3>
+                <p><strong>트랜잭션 전/후에 DB의 제약조건과 규칙이 항상 만족</strong>되어야 함</p>
+                <p>예: 재고는 음수가 되면 안 된다(도메인 규칙/제약)</p>
+
+                <h3>I - Isolation (고립성)</h3>
+                <p><strong>동시에 실행되는 트랜잭션들이 서로의 중간 상태에 의해 망가지지 않게 "격리"</strong></p>
+                <p>예: 같은 상품 재고를 동시에 차감할 때 꼬이지 않게</p>
+
+                <h3>D - Durability (지속성)</h3>
+                <p><strong>커밋된 결과는 장애가 나도 유지</strong>되어야 함 (DB의 WAL/Redo 로그 등이 보장)</p>
+
+                <div class="note">
+                    <p><strong>면접 포인트:</strong> Atomicity/Consistency는 "정합성 목표", Isolation은 "동시성 제어", Durability는 "장애 대비"라고 묶어서 설명할 수 있어야 합니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 트랜잭션 경계 -->
+            <section>
+                <h2>2. 트랜잭션 경계(Transaction Boundary)</h2>
+                <p>실무에서 가장 중요한 질문: <strong>"이 유스케이스에서 원자적으로 보장해야 하는 범위는 어디까지인가?"</strong></p>
+
+                <h3>정석적인 경계 설정</h3>
+                <ul>
+                    <li><strong>Controller에는 트랜잭션을 두지 않는다</strong> - HTTP 입출력 중심이어야 함</li>
+                    <li><strong>Service(UseCase) 레이어에서 트랜잭션을 연다</strong> - 유스케이스 단위가 트랜잭션 단위</li>
+                    <li><strong>Repository는 트랜잭션을 '관리'하지 않는다</strong> - DB 접근만 담당</li>
+                </ul>
+
+                <h3>트랜잭션 범위의 트레이드오프</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>범위</th>
+                            <th>장점</th>
+                            <th>단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>너무 크게</td>
+                            <td>정합성 보장 확실</td>
+                            <td>락 점유 시간 증가, TPS 하락, 데드락 위험</td>
+                        </tr>
+                        <tr>
+                            <td>너무 작게</td>
+                            <td>성능 좋음</td>
+                            <td>데이터 "반쯤" 반영, 정합성 깨짐</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 동시성 문제 -->
+            <section>
+                <h2>3. 동시성 문제(Concurrency Anomalies)</h2>
+                <p>동시에 여러 트랜잭션이 실행될 때 발생하는 대표적인 문제들:</p>
+
+                <h3>Dirty Read (더티 리드)</h3>
+                <p>아직 커밋되지 않은 변경을 다른 트랜잭션이 읽는 것. 롤백되면 "존재하지 않는 데이터"를 읽은 셈이 됨.</p>
+
+                <h3>Non-Repeatable Read (비반복 읽기)</h3>
+                <p>같은 트랜잭션 안에서 같은 row를 두 번 읽었는데 값이 달라지는 것. (중간에 다른 트랜잭션이 커밋)</p>
+
+                <h3>Phantom Read (팬텀 리드)</h3>
+                <p>조건 검색 결과의 "행 개수"가 달라지는 것. 예: <code>WHERE status='READY'</code>로 조회했는데, 중간에 다른 트랜잭션이 READY 행을 추가/삭제</p>
+
+                <h3>Lost Update (갱신 분실)</h3>
+                <p>두 트랜잭션이 같은 값을 읽고 각각 업데이트 → 마지막 커밋만 남아 한쪽 업데이트가 사라짐. "읽고-계산하고-쓰기" 형태에서 자주 발생.</p>
+            </section>
+
+            <hr>
+
+            <!-- Isolation Level -->
+            <section>
+                <h2>4. Isolation Level (격리 수준)</h2>
+                <p>정합성과 성능의 조절 다이얼입니다. 격리 수준을 올리면 정합성은 좋아지지만 <strong>동시성 처리량이 줄어듭니다</strong>.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>격리 수준</th>
+                            <th>Dirty Read</th>
+                            <th>Non-Repeatable</th>
+                            <th>Phantom</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>READ UNCOMMITTED</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>거의 안 씀</td>
+                        </tr>
+                        <tr>
+                            <td>READ COMMITTED</td>
+                            <td>X</td>
+                            <td>O</td>
+                            <td>O</td>
+                            <td>많은 DB의 기본값</td>
+                        </tr>
+                        <tr>
+                            <td>REPEATABLE READ</td>
+                            <td>X</td>
+                            <td>X</td>
+                            <td>DB마다 다름</td>
+                            <td>MySQL/InnoDB 기본값</td>
+                        </tr>
+                        <tr>
+                            <td>SERIALIZABLE</td>
+                            <td>X</td>
+                            <td>X</td>
+                            <td>X</td>
+                            <td>가장 강함, 성능 비용 큼</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note">
+                    <p><strong>실무 팁:</strong> 대부분의 서비스는 READ COMMITTED 또는 REPEATABLE READ에서 문제를 '설계'로 풀고, 정말 필요할 때만 SERIALIZABLE을 고려합니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Lock -->
+            <section>
+                <h2>5. Lock (락)</h2>
+                <p>Isolation은 실제로 <strong>락/버전관리(MVCC)</strong> 같은 메커니즘으로 구현됩니다.</p>
+
+                <h3>락의 종류</h3>
+                <ul>
+                    <li><strong>Shared Lock (S Lock, 읽기 락)</strong>: 여러 트랜잭션이 동시에 읽을 수 있지만, 쓰기는 막음</li>
+                    <li><strong>Exclusive Lock (X Lock, 쓰기 락)</strong>: 읽기/쓰기 모두 막고 단독으로 변경</li>
+                    <li><strong>Row Lock vs Table Lock</strong>: 행 단위는 동시성 좋지만 관리 비용, 테이블 단위는 단순하지만 동시성 떨어짐</li>
+                    <li><strong>Gap Lock / Next-Key Lock</strong>: 팬텀 리드를 막기 위한 범위 락</li>
+                </ul>
+
+                <div class="note">
+                    <p><strong>주의:</strong> 트랜잭션 안에서 외부 API 호출, 파일 IO, 긴 로직을 넣으면 락 시간이 늘어납니다. 이것이 성능 장애의 흔한 원인입니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Optimistic vs Pessimistic -->
+            <section>
+                <h2>6. Optimistic Lock vs Pessimistic Lock</h2>
+                <p>동시 업데이트를 다루는 두 가지 철학:</p>
+
+                <h3>Pessimistic Lock (비관적 락)</h3>
+                <p><strong>"충돌이 자주 날 거라고 가정"</strong>하고 미리 잠금</p>
+                <ul>
+                    <li>장점: 갱신 분실 방지 확실</li>
+                    <li>단점: 락 대기/데드락 가능, 성능 부담</li>
+                </ul>
+
+                <h3>Optimistic Lock (낙관적 락)</h3>
+                <p><strong>"충돌은 드물다"</strong>고 가정하고, 커밋 시점에 버전(version)으로 충돌 감지</p>
+                <ul>
+                    <li>장점: 락 대기 거의 없음, 성능 유리</li>
+                    <li>단점: 충돌 나면 재시도 로직 필요</li>
+                </ul>
+
+                <pre><code class="language-java">// Optimistic Lock의 핵심 아이디어: version이 바뀌었으면 실패
+class OptimisticAccount {
+    long id;
+    long balance;
+    long version; // 업데이트마다 증가
+
+    // UPDATE account SET balance=?, version=version+1
+    // WHERE id=? AND version=?
+    boolean updateBalance(long newBalance, long expectedVersion) {
+        if (this.version != expectedVersion) return false; // 충돌 감지
+        this.balance = newBalance;
+        this.version++;
+        return true;
+    }
+}</code></pre>
+
+                <h3>선택 기준</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>상황</th>
+                            <th>추천</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>재고/좌석/쿠폰처럼 충돌이 잦고 '중복이 치명적'</td>
+                            <td>비관적 락</td>
+                        </tr>
+                        <tr>
+                            <td>일반 프로필 수정처럼 충돌이 드물다</td>
+                            <td>낙관적 락 + 재시도</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 데드락 -->
+            <section>
+                <h2>7. 데드락(Deadlock)</h2>
+                <p><strong>"서로가 서로의 락을 기다리며 영원히 멈추는 상태"</strong>입니다.</p>
+
+                <h3>대표 시나리오</h3>
+                <pre><code>트랜잭션 A: row1 락 → row2 락 요청
+트랜잭션 B: row2 락 → row1 락 요청
+→ 서로 대기 → 데드락!</code></pre>
+
+                <h3>줄이는 전략</h3>
+                <ul>
+                    <li>락 획득 순서를 일관되게 (항상 id 오름차순 등)</li>
+                    <li>트랜잭션 범위를 짧게</li>
+                    <li>필요 이상으로 많은 row를 잠그지 않기</li>
+                    <li>인덱스 설계로 락 범위 줄이기 (풀스캔은 범위 락 증가)</li>
+                    <li>DB의 데드락 로그/모니터링으로 원인 추적</li>
+                </ul>
+
+                <div class="note">
+                    <p><strong>실무:</strong> "데드락이 절대 없어야 한다"가 아니라, <strong>발생 가능성을 낮추고, 발생 시 재시도 가능하도록 설계</strong>하는 것이 중요합니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 트랜잭션 전파 -->
+            <section>
+                <h2>8. 트랜잭션 전파(Propagation)</h2>
+                <p>Spring 같은 프레임워크에서 트랜잭션이 겹칠 때 "전파 속성"을 설정할 수 있습니다.</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>전파 속성</th>
+                            <th>동작</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>REQUIRED</td>
+                            <td>기존 트랜잭션 있으면 합류, 없으면 새로 생성 (기본값)</td>
+                        </tr>
+                        <tr>
+                            <td>REQUIRES_NEW</td>
+                            <td>무조건 새 트랜잭션 생성 (기존은 잠시 중단)</td>
+                        </tr>
+                        <tr>
+                            <td>NESTED</td>
+                            <td>내부 트랜잭션(세이브포인트)처럼 동작</td>
+                        </tr>
+                        <tr>
+                            <td>MANDATORY</td>
+                            <td>기존 트랜잭션 없으면 에러</td>
+                        </tr>
+                        <tr>
+                            <td>SUPPORTS</td>
+                            <td>있으면 합류, 없으면 트랜잭션 없이 실행</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note">
+                    <p><strong>주의:</strong> <code>REQUIRES_NEW</code>는 강력하지만 남용하면 정합성/성능/락 흐름을 꼬이게 만들 수 있습니다. "로그/이력 저장은 실패해도 본업무를 살리고 싶다" 같은 케이스에서 제한적으로 쓰세요.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 외부 시스템과 트랜잭션 -->
+            <section>
+                <h2>9. 트랜잭션과 외부 시스템</h2>
+                <p>트랜잭션은 기본적으로 "한 DB" 범위에서 강력합니다. 하지만 다음을 포함하면 복잡해집니다:</p>
+                <ul>
+                    <li>외부 결제 API 호출</li>
+                    <li>메시지 브로커 발행 (Kafka/RabbitMQ)</li>
+                    <li>이메일 발송</li>
+                    <li>다른 서비스 호출 (마이크로서비스)</li>
+                </ul>
+
+                <div class="note">
+                    <p><strong>중요:</strong> DB 커밋과 외부 작업은 원자적으로 묶기 어렵습니다.</p>
+                </div>
+
+                <h3>해결 패턴</h3>
+                <ul>
+                    <li><strong>Outbox Pattern</strong>: DB 커밋과 이벤트 저장을 같은 트랜잭션으로, 발행은 별도 릴레이</li>
+                    <li><strong>Saga Pattern</strong>: 여러 서비스 작업을 단계적으로 수행, 실패 시 보상 트랜잭션 실행</li>
+                    <li><strong>Idempotency Key(멱등키)</strong>: 외부 호출/재시도 시 중복 처리 방지</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 성능 관점 -->
+            <section>
+                <h2>10. 성능 관점</h2>
+                <p>트랜잭션은 비용이 있습니다: 락, Undo/Redo 로그, 격리 수준에 따른 대기/충돌</p>
+
+                <h3>성능을 위한 규칙</h3>
+                <ul>
+                    <li>트랜잭션 범위를 최소화 (진짜 DB 작업만 포함)</li>
+                    <li>트랜잭션 안에서 외부 IO(네트워크/파일) 금지에 가깝게</li>
+                    <li>읽기 전용은 가능한 <code>readOnly</code>로 (프레임워크 최적화 도움)</li>
+                    <li>대량 작업은 배치/청크 커밋 (너무 큰 트랜잭션은 롤백도 비쌈)</li>
+                    <li>인덱스를 잘 설계해 락 범위를 줄이기</li>
+                </ul>
+            </section>
+
+            <hr>
+
+            <!-- 면접 질문 -->
+            <section>
+                <h2>11. 면접/커피챗 자주 묻는 질문</h2>
+
+                <h3>Q1. 트랜잭션은 어디에 거는 게 맞나요?</h3>
+                <p><strong>A.</strong> "유스케이스 단위로 서비스 레이어에서 경계를 잡는 게 일반적이고, 컨트롤러에는 두지 않습니다."</p>
+
+                <h3>Q2. READ COMMITTED와 REPEATABLE READ 차이가 뭔가요?</h3>
+                <p><strong>A.</strong> "READ COMMITTED는 더티리드를 막고, REPEATABLE READ는 같은 행을 반복해서 읽을 때 값이 바뀌는 문제(비반복 읽기)를 막는 방향입니다. 팬텀은 DB 구현에 따라 다릅니다."</p>
+
+                <h3>Q3. 동시성 이슈는 어떻게 해결해봤나요?</h3>
+                <p><strong>A.</strong> "낙관적 락(버전)으로 충돌 감지 후 재시도하거나, 충돌이 잦고 중복이 치명적인 케이스는 비관적 락을 고려했습니다. 락 순서도 통일해 데드락을 줄였습니다."</p>
+
+                <h3>Q4. DB 커밋은 됐는데 이벤트 발행이 실패하면?</h3>
+                <p><strong>A.</strong> "Outbox 패턴이나 재시도/멱등키로 '중복 없는 재처리'가 가능하게 설계합니다."</p>
+            </section>
+
+            <hr>
+
+            <!-- 결론 -->
+            <section>
+                <h2>결론</h2>
+                <p>트랜잭션은 <strong>"동시에 들어오는 요청과 실패 가능성 속에서도 데이터의 정합성을 유지하기 위해, 여러 작업을 하나의 원자적 단위로 묶고 격리/지속성을 보장하는 장치"</strong>입니다.</p>
+
+                <p>3년 차 백엔드라면 여기서 한 단계 더:</p>
+                <ul>
+                    <li>어떤 격리수준/락/전파를 선택할지</li>
+                    <li>왜 그 선택이 적절한지</li>
+                    <li>성능과 정합성의 균형은 어떻게 잡는지</li>
+                </ul>
+                <p>이걸 '말로' 설명할 수 있으면 충분히 강한 인상을 줍니다.</p>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="18-design-pattern.html" class="prev">이전: 디자인 패턴 23선</a>
+                <a href="20-http-rest.html" class="next">다음: HTTP & REST API</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>

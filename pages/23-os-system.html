@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>23. OS 시스템 - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>운영체제(OS) 종합 가이드</h1>
+            <p class="intro">운영체제(Operating System)의 핵심 개념을 체계적으로 다룹니다. 프로세스, 스레드, 메모리 관리, CPU 스케줄링, 파일 시스템, 인터럽트까지 OS의 전반적인 동작 원리를 이해합니다.</p>
+
+            <hr>
+
+            <!-- 1. 운영체제란? -->
+            <section>
+                <h2>1. 운영체제란?</h2>
+
+                <p>운영체제(OS)는 <strong>"자원 관리자 + 실행 관리자"</strong>입니다.</p>
+                <ul>
+                    <li><strong>자원(Resource)</strong>: CPU, 메모리, 디스크, 네트워크, 입출력 장치</li>
+                    <li><strong>실행(Execution)</strong>: 프로세스를 만들고, 스레드를 돌리고, 번갈아 실행시키는 일</li>
+                </ul>
+
+                <h3>1.1 운영체제의 세 가지 핵심 역할</h3>
+
+                <h4>1) 추상화 (Abstraction)</h4>
+                <ul>
+                    <li>복잡한 하드웨어를 단순하게 보이도록 숨긴다</li>
+                    <li>"프로세스" = 실제로는 레지스터, 스택, 코드, 데이터의 묶음</li>
+                    <li>"파일" = 실제로는 디스크의 섹터와 인덱스</li>
+                </ul>
+
+                <h4>2) 자원 관리 (Resource Management)</h4>
+                <ul>
+                    <li>CPU를 어느 프로세스/스레드에게, 얼마나, 언제 줄 것인가?</li>
+                    <li>메모리를 어디에 얼마나 할당할 것인가?</li>
+                    <li>디스크/네트워크를 여러 프로세스가 같이 쓸 때 어떻게 나눌 것인가?</li>
+                </ul>
+
+                <h4>3) 보호 & 격리 (Protection & Isolation)</h4>
+                <ul>
+                    <li>한 프로세스가 다른 프로세스의 메모리를 건드리지 못하게</li>
+                    <li>사용자 프로그램이 <strong>커널 메모리</strong>를 직접 덮어쓰지 못하게</li>
+                    <li>프로세스 별 가상 메모리 공간 제공</li>
+                </ul>
+
+                <h3>1.2 운영체제 = 놀이공원 관리자 비유</h3>
+                <pre><code>놀이공원 비유로 이해하기:
+
+- 놀이기구(CPU)  = 탑승 가능 인원 제한
+- 프로세스/스레드 = 줄서서 타려는 손님들
+- 메모리         = 놀이공원 안 공간(대기 공간, 식당, 창고 등)
+- 운영체제(OS)   = 놀이공원 관리자
+
+운영체제(관리자)는:
+1. 손님(프로세스)을 받으며 이름표(PID)를 붙여주고
+2. 대기줄(Ready Queue)에 넣고
+3. 놀이기구(CPU)가 비면 다음 손님을 태우고
+4. 탑승 시간이 끝나면 다음 손님과 교대시킨다(Context Switch)
+5. 놀이공원(메모리)이 꽉 차면, 입장 제한을 건다</code></pre>
+
+                <h3>1.3 핵심 개념 미리보기</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>개념</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>프로세스(Process)</strong></td>
+                            <td>실행 중인 프로그램. OS가 관리하는 "작업의 단위"</td>
+                        </tr>
+                        <tr>
+                            <td><strong>스레드(Thread)</strong></td>
+                            <td>프로세스 안에서 실제로 명령을 실행하는 작은 실행 단위</td>
+                        </tr>
+                        <tr>
+                            <td><strong>컨텍스트 스위칭</strong></td>
+                            <td>CPU가 현재 작업을 멈추고, 다른 프로세스/스레드를 이어서 실행</td>
+                        </tr>
+                        <tr>
+                            <td><strong>메모리 구조</strong></td>
+                            <td>Text, Data, BSS, Heap, Stack 영역</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Race Condition</strong></td>
+                            <td>여러 스레드가 동시에 같은 자원을 건드려 발생하는 문제</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CPU 스케줄링</strong></td>
+                            <td>어떤 프로세스를 먼저, 얼마나 실행시킬지 정하는 알고리즘</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 2. 프로세스 -->
+            <section>
+                <h2>2. 프로세스(Process)</h2>
+
+                <h3>2.1 프로그램 vs 프로세스</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>프로그램</th>
+                            <th>프로세스</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>디스크에 저장된 정적인 파일 (.exe, .out)</td>
+                            <td>운영체제에 의해 실행되기 시작한 상태</td>
+                        </tr>
+                        <tr>
+                            <td>코드 + 리소스</td>
+                            <td>메모리 공간(코드/데이터/스택/힙) + 프로세스 ID</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note">
+                    <p><strong>핵심:</strong> 프로그램을 실행하면 "프로세스"가 만들어지는 것!</p>
+                </div>
+
+                <h3>2.2 프로세스 생성 과정 (fork → exec)</h3>
+                <p>리눅스/유닉스 기반 운영체제에서는 프로세스를 이렇게 만든다:</p>
+
+                <pre><code>1. fork()
+   - 현재 프로세스를 복사하여 새로운 프로세스를 만듦
+   - 부모/자식 프로세스가 생김
+   - 반환값: 부모 → 자식 PID, 자식 → 0
+
+2. exec()
+   - 자식 프로세스가 새로운 프로그램으로 "갈아입음"
+   - 디스크의 코드(.exe, .out)를 메모리에 로딩
+   - 프로세스 메모리는 완전히 새 상태로 바뀜
+
+* 파일을 실행하면 OS는 새로운 프로세스 구조(PCB)를 만든다</code></pre>
+
+                <h3>2.3 프로세스 상태 (Process State)</h3>
+                <pre><code>                   +---------+
+         생성 ---> |  Ready  | <---------+
+                   +---------+           |
+                       |                 |
+                       | 스케줄러 선택    | I/O 완료
+                       v                 |
+                   +---------+           |
+                   | Running | --------->+
+                   +---------+    타임아웃
+                       |
+                       | I/O 요청
+                       v
+                   +---------+
+                   | Blocked |
+                   +---------+
+                       |
+                       | 종료
+                       v
+                   +---------+
+                   |Terminated|
+                   +---------+</code></pre>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>상태</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>New</strong></td>
+                            <td>프로세스 생성 중</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ready</strong></td>
+                            <td>실행 대기 중 (CPU 할당 기다림)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Running</strong></td>
+                            <td>CPU에서 실행 중</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Blocked/Waiting</strong></td>
+                            <td>I/O 완료 등 이벤트 대기</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terminated</strong></td>
+                            <td>실행 종료</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>2.4 PCB (Process Control Block)</h3>
+                <p>PCB는 프로세스의 <strong>신분증 + 저장 창고</strong>입니다. 운영체제 커널이 특정 프로세스를 관리하기 위해 필요한 모든 정보를 저장하는 자료구조입니다.</p>
+
+                <pre><code>PCB 구성 요소:
+
+1) 프로세스 식별자 (PID)
+   - 각 프로세스의 고유 번호
+
+2) 프로세스 상태
+   - 실행 중, 준비, 대기 등 현재 상태
+
+3) CPU 레지스터 값
+   - Program Counter (PC): 다음 실행할 명령어 주소
+   - Stack Pointer (SP): 스택의 현재 위치
+   - 기타 레지스터: 연산 결과, 상태 플래그
+
+4) CPU 스케줄링 정보
+   - 프로세스의 우선순위, 스케줄링 관련 정보
+
+5) 메모리 관리 정보
+   - 프로세스가 사용하는 메모리 주소 공간 정보
+   - 페이지 테이블, 세그먼트 테이블</code></pre>
+
+                <h3>2.5 프로세스 상태 전이 시뮬레이션 (Python)</h3>
+                <pre><code class="language-python">import random
+
+class Process:
+    def __init__(self, name, burst_time):
+        self.name = name
+        self.burst_time = burst_time
+        self.state = "READY"
+        self.remaining = burst_time
+
+def simulate_state_transition():
+    processes = [
+        Process("프로세스A", 3),
+        Process("프로세스B", 5),
+        Process("프로세스C", 4),
+    ]
+
+    time_slice = 2  # 라운드 로빈 시간 조각
+
+    while any(p.remaining > 0 for p in processes):
+        for p in processes:
+            if p.remaining <= 0:
+                continue
+
+            # READY -> RUNNING
+            p.state = "RUNNING"
+            print(f"{p.name}({p.remaining})[{p.state}] 실행 중")
+
+            # 실행 시간 차감
+            run_time = min(time_slice, p.remaining)
+            p.remaining -= run_time
+
+            if p.remaining > 0:
+                # I/O 요청 발생 시뮬레이션 (30% 확률)
+                if random.random() < 0.3:
+                    p.state = "BLOCKED"
+                    print(f"{p.name}({p.remaining})[{p.state}] -> BLOCKED (I/O 요청)")
+                else:
+                    p.state = "READY"
+                    print(f"{p.name}({p.remaining})[{p.state}] -> READY (타임 슬라이스 종료)")
+            else:
+                p.state = "TERMINATED"
+                print(f"{p.name}[{p.state}] 완료!")
+
+simulate_state_transition()</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 3. 프로세스 메모리 구조 -->
+            <section>
+                <h2>3. 프로세스 메모리 구조</h2>
+
+                <h3>3.1 가상 메모리 레이아웃</h3>
+                <pre><code>높은 주소 (0xFFFF...)
++----------------------+
+|                      |
+|     Stack            |  <- 함수 호출, 지역변수, 반환주소
+|       |              |     (위에서 아래로 성장)
+|       v              |
+|                      |
++----------------------+
+|                      |
+|       ^              |
+|       |              |
+|     Heap             |  <- 동적 메모리 (malloc, new)
+|                      |     (아래에서 위로 성장)
++----------------------+
+|   BSS Segment        |  <- 초기화되지 않은 전역변수
++----------------------+
+|   Data Segment       |  <- 초기화된 전역변수
++----------------------+
+|   Text Segment       |  <- 실행 코드 (Read-Only)
++----------------------+
+낮은 주소 (0x0000...)</code></pre>
+
+                <h3>3.2 각 영역 상세 설명</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>영역</th>
+                            <th>설명</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Text(Code)</strong></td>
+                            <td>실행할 머신 코드가 저장됨 (Read-Only)</td>
+                            <td>컴파일된 함수 코드</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data</strong></td>
+                            <td>초기화된 전역변수</td>
+                            <td><code>int x = 10;</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>BSS</strong></td>
+                            <td>초기화되지 않은 전역변수 (Block Started by Symbol)</td>
+                            <td><code>int y;</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Heap</strong></td>
+                            <td>동적 메모리 할당 영역</td>
+                            <td><code>malloc()</code>, <code>new</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stack</strong></td>
+                            <td>함수 호출 스택, 지역변수</td>
+                            <td>함수 매개변수, 반환 주소</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>3.3 Stack vs Heap</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>Stack</th>
+                            <th>Heap</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>할당 방식</td>
+                            <td>자동 (함수 호출 시)</td>
+                            <td>수동 (malloc, new)</td>
+                        </tr>
+                        <tr>
+                            <td>해제 방식</td>
+                            <td>자동 (함수 종료 시)</td>
+                            <td>수동 (free, delete) 또는 GC</td>
+                        </tr>
+                        <tr>
+                            <td>속도</td>
+                            <td>빠름</td>
+                            <td>상대적으로 느림</td>
+                        </tr>
+                        <tr>
+                            <td>크기</td>
+                            <td>제한적 (보통 1~8MB)</td>
+                            <td>큼 (가상 메모리 한도)</td>
+                        </tr>
+                        <tr>
+                            <td>성장 방향</td>
+                            <td>높은 주소 -> 낮은 주소</td>
+                            <td>낮은 주소 -> 높은 주소</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>3.4 C언어 예시로 이해하기</h3>
+                <pre><code class="language-c">// Text Segment - 실행 코드
+int add(int a, int b) {
+    return a + b;
+}
+
+// Data Segment - 초기화된 전역변수
+int globalVar = 100;
+static int staticVar = 200;
+
+// BSS Segment - 초기화되지 않은 전역변수
+int uninitializedVar;
+static int staticCache[100];
+
+int main() {
+    // Stack - 지역변수
+    int localVar = 10;
+    int arr[5] = {1, 2, 3, 4, 5};
+
+    // Heap - 동적 할당
+    int* heapData = (int*)malloc(sizeof(int) * 10);
+
+    // 사용 후 해제
+    free(heapData);
+
+    return 0;
+}</code></pre>
+
+                <h3>3.5 Python에서 Stack Frame 확인</h3>
+                <pre><code class="language-python">import sys
+
+def recursive_stack_demo(n):
+    """재귀 호출로 스택 프레임 확인"""
+    frame = sys._getframe()
+    print(f"Depth: {n}, Stack Frame ID: {id(frame)}")
+
+    if n > 0:
+        recursive_stack_demo(n - 1)
+
+# 호출할 때마다 새로운 스택 프레임 생성
+recursive_stack_demo(5)
+
+# 출력 예시:
+# Depth: 5, Stack Frame ID: 140234567890
+# Depth: 4, Stack Frame ID: 140234567891
+# Depth: 3, Stack Frame ID: 140234567892
+# ...</code></pre>
+
+                <h3>3.6 Heap 객체 공유 실험</h3>
+                <pre><code class="language-python"># Python에서 리스트는 힙(Heap)에 저장됨
+my_list = [1, 2, 3]
+
+def modify_list(lst):
+    lst.append(4)  # 같은 힙 객체를 수정
+    print(f"함수 내부: {lst}, id: {id(lst)}")
+
+print(f"호출 전: {my_list}, id: {id(my_list)}")
+modify_list(my_list)
+print(f"호출 후: {my_list}, id: {id(my_list)}")
+
+# 출력:
+# 호출 전: [1, 2, 3], id: 140234567890
+# 함수 내부: [1, 2, 3, 4], id: 140234567890
+# 호출 후: [1, 2, 3, 4], id: 140234567890
+# -> 같은 id! 힙에 있는 동일 객체를 참조</code></pre>
+
+                <div class="note">
+                    <p><strong>핵심:</strong> 리스트 객체는 힙(Heap)에 있기 때문에 함수에 전달해도 같은 객체를 참조합니다. 이것이 나중에 배울 <strong>Race Condition</strong>의 핵심입니다.</p>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 4. 스레드와 멀티스레딩 -->
+            <section>
+                <h2>4. 스레드(Thread)와 멀티스레딩</h2>
+
+                <h3>4.1 스레드란?</h3>
+                <p>스레드는 하나의 프로세스 안에서 <strong>코드, 데이터, 힙(Heap)</strong>을 공유하며, 대신 스레드마다 <strong>독립적인 스택(Stack)</strong>을 가집니다.</p>
+
+                <pre><code>프로세스 A
++------------------------------------------+
+|  Code(Text) | Data | Heap                |  <- 모든 스레드가 공유
++------------------------------------------+
+|  Thread 1   |  Thread 2   |  Thread 3    |
+|  [Stack]    |  [Stack]    |  [Stack]     |  <- 각 스레드만의 스택
+|  [PC]       |  [PC]       |  [PC]        |
+|  [Register] |  [Register] |  [Register]  |
++------------------------------------------+</code></pre>
+
+                <h3>4.2 프로세스 vs 스레드</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>특성</th>
+                            <th>프로세스</th>
+                            <th>스레드</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>정의</td>
+                            <td>실행 중인 프로그램</td>
+                            <td>프로세스 내 실행 단위</td>
+                        </tr>
+                        <tr>
+                            <td>메모리 구조</td>
+                            <td>완전히 분리된 주소 공간</td>
+                            <td>같은 프로세스의 주소 공간 공유</td>
+                        </tr>
+                        <tr>
+                            <td>생성 비용</td>
+                            <td>무거움</td>
+                            <td>가벼움</td>
+                        </tr>
+                        <tr>
+                            <td>충돌 위험</td>
+                            <td>낮음</td>
+                            <td>높음 (동기화 필요)</td>
+                        </tr>
+                        <tr>
+                            <td>독립적 자원</td>
+                            <td>모든 메모리, 파일 디스크립터</td>
+                            <td>스택(Stack)만</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>4.3 스레드 자원 공유 상세</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>영역</th>
+                            <th>공유 여부</th>
+                            <th>동기화 필요</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>코드(Text)</td>
+                            <td>Yes</td>
+                            <td>No (읽기 전용)</td>
+                        </tr>
+                        <tr>
+                            <td>전역변수(Data/BSS)</td>
+                            <td>Yes</td>
+                            <td>Yes</td>
+                        </tr>
+                        <tr>
+                            <td>힙(Heap)</td>
+                            <td>Yes</td>
+                            <td>Yes</td>
+                        </tr>
+                        <tr>
+                            <td>파일 디스크립터</td>
+                            <td>Yes</td>
+                            <td>Yes</td>
+                        </tr>
+                        <tr>
+                            <td>스택(Stack)</td>
+                            <td>No</td>
+                            <td>No (각자 소유)</td>
+                        </tr>
+                        <tr>
+                            <td>레지스터/PC</td>
+                            <td>No</td>
+                            <td>No (각자 소유)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>4.4 멀티스레딩의 장단점</h3>
+                <h4>장점</h4>
+                <ul>
+                    <li><strong>응답성 향상</strong>: UI 스레드와 작업 스레드 분리</li>
+                    <li><strong>자원 공유</strong>: 같은 메모리 공간 사용으로 효율적</li>
+                    <li><strong>경제적</strong>: 프로세스보다 생성/종료 비용 저렴</li>
+                    <li><strong>병렬 처리</strong>: 멀티코어 활용 가능</li>
+                </ul>
+
+                <h4>단점</h4>
+                <ul>
+                    <li><strong>Race Condition</strong>: 자원 공유로 인한 동기화 문제</li>
+                    <li><strong>동기화 비용</strong>: Lock 경쟁으로 속도 저하 가능</li>
+                    <li><strong>디버깅 어려움</strong>: 타이밍에 따른 재현 어려운 버그</li>
+                </ul>
+
+                <h3>4.5 Python GIL (Global Interpreter Lock)</h3>
+                <p>Python CPython 인터프리터에는 <strong>GIL</strong>이 존재합니다.</p>
+
+                <pre><code>GIL의 특성:
+- 한 번에 하나의 스레드만 Python 바이트코드 실행 가능
+- I/O 작업 중에는 GIL 해제 (다른 스레드 실행 가능)
+- CPU-bound 작업에서는 멀티스레딩이 느릴 수 있음
+
+결론: Python 멀티스레딩 = "병렬성(parallelism)"이 아니라 "동시성(concurrency)"</code></pre>
+
+                <h3>4.6 Python 멀티스레딩 예제</h3>
+                <pre><code class="language-python">import threading
+import time
+
+def worker(name, delay):
+    """스레드 작업 함수"""
+    print(f"[{name}] 시작")
+    for i in range(3):
+        time.sleep(delay)  # I/O 대기 중에는 GIL 해제
+        print(f"[{name}] 작업 {i+1} 완료")
+    print(f"[{name}] 종료")
+
+# 스레드 생성
+t1 = threading.Thread(target=worker, args=("Thread-1", 0.5))
+t2 = threading.Thread(target=worker, args=("Thread-2", 0.3))
+
+# 스레드 시작
+t1.start()
+t2.start()
+
+# 메인 스레드가 다른 스레드 완료 대기
+t1.join()
+t2.join()
+
+print("모든 스레드 완료!")
+
+# 출력 (I/O 대기 중 스레드 교차 실행):
+# [Thread-1] 시작
+# [Thread-2] 시작
+# [Thread-2] 작업 1 완료
+# [Thread-1] 작업 1 완료
+# ...</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 5. 스레드 동기화 & Race Condition -->
+            <section>
+                <h2>5. 스레드 동기화 & Race Condition</h2>
+
+                <h3>5.1 Race Condition이란?</h3>
+                <p>Race Condition(경쟁 상태)은 다음 조건을 만족할 때 발생합니다:</p>
+                <ul>
+                    <li>두 개 이상의 스레드가 <strong>공유 자원</strong>에 접근</li>
+                    <li>최소 하나의 스레드가 <strong>쓰기(write)</strong> 작업 수행</li>
+                    <li><strong>동기화 없이</strong> 동시에 실행</li>
+                </ul>
+
+                <pre><code class="language-python">import threading
+
+counter = 0  # 공유 자원
+
+def increment():
+    global counter
+    for _ in range(100000):
+        # 이 연산은 원자적(atomic)이지 않음!
+        # 1. counter 값 읽기
+        # 2. 1 더하기
+        # 3. 결과 저장
+        counter += 1
+
+# 두 스레드가 동시에 실행
+t1 = threading.Thread(target=increment)
+t2 = threading.Thread(target=increment)
+
+t1.start()
+t2.start()
+t1.join()
+t2.join()
+
+print(f"예상: 200000, 실제: {counter}")
+# 실제 결과는 200000보다 작을 수 있음! (Race Condition)</code></pre>
+
+                <h3>5.2 Critical Section (임계 영역)</h3>
+                <p>Critical Section은 <strong>공유 자원에 접근하는 코드 영역</strong>입니다.</p>
+
+                <pre><code>counter += 1 은 실제로:
+
+1. temp = counter (읽기)
+2. temp = temp + 1 (연산)
+3. counter = temp (쓰기)
+
+3단계로 이루어져 있어 결코 원자적(Atomic)이지 않다.
+따라서 Critical Section은 반드시 보호해야 한다.</code></pre>
+
+                <h3>5.3 동기화 기법 비교</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>기법</th>
+                            <th>설명</th>
+                            <th>사용 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Mutex (Lock)</strong></td>
+                            <td>한 번에 하나의 스레드만 접근</td>
+                            <td>가장 기본적인 동기화</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Semaphore</strong></td>
+                            <td>동시에 n개의 스레드 접근 허용</td>
+                            <td>리소스 풀, 연결 제한</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Condition Variable</strong></td>
+                            <td>특정 조건까지 대기</td>
+                            <td>생산자-소비자 패턴</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>5.4 Lock으로 Race Condition 해결</h3>
+                <pre><code class="language-python">import threading
+
+counter = 0
+lock = threading.Lock()  # 락 생성
+
+def safe_increment():
+    global counter
+    for _ in range(100000):
+        lock.acquire()   # 락 획득 (다른 스레드 대기)
+        try:
+            counter += 1
+        finally:
+            lock.release()  # 락 해제
+
+# 더 안전한 방법: with 문 사용
+def safer_increment():
+    global counter
+    for _ in range(100000):
+        with lock:  # 자동으로 acquire/release
+            counter += 1
+
+t1 = threading.Thread(target=safe_increment)
+t2 = threading.Thread(target=safe_increment)
+
+t1.start()
+t2.start()
+t1.join()
+t2.join()
+
+print(f"결과: {counter}")  # 항상 200000</code></pre>
+
+                <h3>5.5 Semaphore 예제</h3>
+                <pre><code class="language-python">import threading
+import time
+
+# 동시에 2개 스레드만 작업 가능
+sem = threading.Semaphore(2)
+
+def limited_resource_task(name):
+    print(f"{name}: 세마포어 대기 중...")
+    with sem:  # 세마포어 획득
+        print(f"{name}: 작업 시작!")
+        time.sleep(2)  # 작업 수행
+        print(f"{name}: 작업 완료!")
+
+threads = [threading.Thread(target=limited_resource_task, args=(f"Worker-{i}",))
+           for i in range(5)]
+
+for t in threads:
+    t.start()
+
+for t in threads:
+    t.join()
+
+# 출력: 동시에 2개씩만 "작업 시작!" 출력</code></pre>
+
+                <h3>5.6 Deadlock (교착 상태)</h3>
+                <p>Deadlock은 모든 스레드가 서로의 Lock을 기다리며 <strong>영원히 멈춰버리는 상태</strong>입니다.</p>
+
+                <h4>Deadlock 발생 4가지 조건</h4>
+                <ol>
+                    <li><strong>상호 배제 (Mutual Exclusion)</strong>: 한 자원은 한 번에 한 스레드만 사용</li>
+                    <li><strong>점유와 대기 (Hold and Wait)</strong>: 자원을 가진 채 다른 자원 대기</li>
+                    <li><strong>비선점 (No Preemption)</strong>: 자원을 강제로 뺏을 수 없음</li>
+                    <li><strong>순환 대기 (Circular Wait)</strong>: 스레드들이 원형으로 대기</li>
+                </ol>
+
+                <pre><code class="language-python">import threading
+
+lock_a = threading.Lock()
+lock_b = threading.Lock()
+
+def worker1():
+    with lock_a:
+        print("Worker1: Lock A 획득")
+        # 약간의 지연
+        import time; time.sleep(0.1)
+        print("Worker1: Lock B 대기 중...")
+        with lock_b:  # Deadlock 가능!
+            print("Worker1: 두 락 모두 획득")
+
+def worker2():
+    with lock_b:
+        print("Worker2: Lock B 획득")
+        import time; time.sleep(0.1)
+        print("Worker2: Lock A 대기 중...")
+        with lock_a:  # Deadlock 가능!
+            print("Worker2: 두 락 모두 획득")
+
+# 두 스레드 실행 -> Deadlock 발생!</code></pre>
+
+                <h4>Deadlock 해결: Lock 획득 순서 강제</h4>
+                <pre><code class="language-python">import threading
+
+lock_a = threading.Lock()
+lock_b = threading.Lock()
+
+def safe_worker1():
+    # 항상 A -> B 순서로 획득
+    with lock_a:
+        with lock_b:
+            print("Worker1: 작업 완료")
+
+def safe_worker2():
+    # 동일하게 A -> B 순서로 획득
+    with lock_a:
+        with lock_b:
+            print("Worker2: 작업 완료")
+
+# 더 이상 Deadlock 발생하지 않음!</code></pre>
+
+                <h3>5.7 Livelock</h3>
+                <p>Livelock은 스레드들이 서로 양보하느라 <strong>일이 전혀 진행되지 않는 상태</strong>입니다.</p>
+
+                <pre><code>Deadlock: 모두 "멈춤" 상태
+Livelock: 모두 "바쁨" 상태이지만 진행 없음
+
+비유: 좁은 복도에서 두 사람이 서로 비키려고
+     같은 방향으로 계속 움직이는 상황</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 6. 컨텍스트 스위칭 & CPU 스케줄링 -->
+            <section>
+                <h2>6. 컨텍스트 스위칭 & CPU 스케줄링</h2>
+
+                <h3>6.1 컨텍스트(Context)란?</h3>
+                <p>프로세스가 CPU에서 실행되기 위해 필요한 모든 정보의 집합:</p>
+                <ul>
+                    <li><strong>Program Counter (PC)</strong>: 다음 실행할 명령어 주소</li>
+                    <li><strong>레지스터 값들</strong>: 연산 중간 결과</li>
+                    <li><strong>Stack Pointer</strong>: 스택의 현재 위치</li>
+                    <li><strong>메모리 맵 정보</strong>: 페이지 테이블 등</li>
+                </ul>
+
+                <h3>6.2 Context Switching 종류</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>종류</th>
+                            <th>설명</th>
+                            <th>비용</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Process Context Switching</strong></td>
+                            <td>다른 프로세스로 전환</td>
+                            <td>Heavy (MMU, TLB 갱신)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Thread Context Switching</strong></td>
+                            <td>같은 프로세스 내 다른 스레드로 전환</td>
+                            <td>Light (레지스터, 스택만)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>프로세스 스위칭 과정</h4>
+                <pre><code>1. 현재 프로세스의 레지스터/PC/스택 포인터를 PCB에 저장
+2. 현재 프로세스의 주소 공간 사용 중단
+3. MMU(메모리 관리 유닛)에 새 프로세스의 메모리 맵 로딩
+4. TLB(Translation Lookaside Buffer) 캐시 무효화
+5. 새 프로세스의 페이지 테이블 설정
+6. 새 프로세스의 PCB에서 레지스터/PC 복원
+7. 새 프로세스 실행 재개
+
+* 프로세스마다 가상 메모리 공간이 다르기 때문에 MMU 재설정 필수</code></pre>
+
+                <h4>스레드 스위칭 과정</h4>
+                <pre><code>1. 현재 스레드의 레지스터/PC/스택 포인터를 TCB에 저장
+2. 스케줄러가 다음 스레드 선택
+3. 선택된 스레드의 레지스터/PC 복원
+4. 스레드 실행 재개
+
+* 같은 프로세스의 메모리 공간(코드, 데이터, 힙)을 공유하므로 가벼움</code></pre>
+
+                <h3>6.3 선점형 vs 비선점형 스케줄링</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>구분</th>
+                            <th>선점형 (Preemptive)</th>
+                            <th>비선점형 (Non-preemptive)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>특징</td>
+                            <td>OS가 강제로 CPU 회수 가능</td>
+                            <td>프로세스가 자발적으로 CPU 반환</td>
+                        </tr>
+                        <tr>
+                            <td>예시</td>
+                            <td>Round Robin, Priority Preemptive</td>
+                            <td>FCFS, SJF(비선점)</td>
+                        </tr>
+                        <tr>
+                            <td>현대 OS</td>
+                            <td>대부분 사용</td>
+                            <td>거의 사용 안 함</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>6.4 스케줄링 알고리즘 성능 기준</h3>
+                <ul>
+                    <li><strong>Turnaround Time</strong>: 프로세스 시작부터 완료까지 시간</li>
+                    <li><strong>Response Time</strong>: 요청 후 첫 응답까지 시간</li>
+                    <li><strong>Throughput</strong>: 단위 시간당 완료된 프로세스 수</li>
+                    <li><strong>Fairness</strong>: 프로세스들의 완료 시간이 얼마나 비슷한지</li>
+                </ul>
+
+                <h3>6.5 FCFS (First Come First Served)</h3>
+                <pre><code>특징:
+- 먼저 온 프로세스를 먼저 처리
+- 구현이 간단 (Queue 사용)
+
+단점:
+- Convoy Effect: 긴 프로세스가 먼저 오면 전체가 지연됨
+
+예시: [P1: 24ms] [P2: 3ms] [P3: 3ms]
+- P1 대기: 0ms, P2 대기: 24ms, P3 대기: 27ms
+- 평균 대기 시간: (0 + 24 + 27) / 3 = 17ms</code></pre>
+
+                <h3>6.6 SJF (Shortest Job First)</h3>
+                <pre><code>특징:
+- 실행 시간이 가장 짧은 프로세스부터 처리
+- 평균 대기 시간이 가장 짧음 (이론상 최적)
+
+단점:
+- Starvation: 긴 작업이 계속 밀림
+- 실행 시간 예측이 어려움
+
+STCF (Shortest Time to Completion First):
+- 선점형 SJF
+- 새 프로세스가 도착하면 남은 시간 비교하여 더 짧으면 선점</code></pre>
+
+                <h3>6.7 Round Robin (RR)</h3>
+                <pre><code>특징:
+- 각 프로세스에 동일한 시간 조각(Time Slice) 할당
+- 시간 조각 소진 시 Ready Queue 맨 뒤로 이동
+- Response Time이 좋음
+
+단점:
+- Time Slice가 너무 작으면 Context Switching 오버헤드 증가
+- Time Slice가 너무 크면 FCFS와 비슷해짐
+
+Time Slice 선택:
+- 일반적으로 10~100ms
+- 너무 작음: Context Switching 비용 > 실행 시간
+- 너무 큼: 응답성 저하</code></pre>
+
+                <pre><code class="language-python"># Round Robin 시뮬레이션
+from collections import deque
+
+def round_robin(processes, time_slice):
+    """
+    processes: [(name, burst_time), ...]
+    """
+    queue = deque([(name, burst, 0) for name, burst in processes])
+    time = 0
+    results = []
+
+    while queue:
+        name, remaining, arrival = queue.popleft()
+
+        # 실행 시간 계산
+        run_time = min(time_slice, remaining)
+        time += run_time
+        remaining -= run_time
+
+        if remaining > 0:
+            # 아직 남음 -> 다시 큐에 추가
+            queue.append((name, remaining, arrival))
+            results.append((time - run_time, time, name, "running"))
+        else:
+            # 완료
+            results.append((time - run_time, time, name, "completed"))
+
+    return results
+
+# 예시 실행
+processes = [("P1", 10), ("P2", 4), ("P3", 6)]
+timeline = round_robin(processes, 3)
+for start, end, name, status in timeline:
+    print(f"[{start:2d}-{end:2d}] {name}: {status}")</code></pre>
+
+                <h3>6.8 Priority Scheduling</h3>
+                <pre><code>특징:
+- 각 프로세스에 우선순위 부여
+- 높은 우선순위 프로세스 먼저 실행
+- 보통 우선순위 + RR 조합 사용
+
+단점:
+- Starvation: 낮은 우선순위가 영원히 대기
+
+해결책 - Aging:
+- 대기 시간에 따라 우선순위 점진적 증가</code></pre>
+
+                <h3>6.9 MLQ (Multilevel Queue)</h3>
+                <pre><code>특징:
+- 프로세스를 여러 큐로 분류
+- 각 큐마다 다른 스케줄링 알고리즘 적용
+
+구조 예시:
+[Queue 0: 시스템 프로세스] - 최우선
+[Queue 1: 대화형 프로세스] - 높은 우선순위
+[Queue 2: 배치 프로세스]   - 낮은 우선순위
+
+단점:
+- 큐 간 이동 불가 -> 유연성 부족</code></pre>
+
+                <h3>6.10 MLFQ (Multilevel Feedback Queue)</h3>
+                <p>MLFQ는 실제 OS 스케줄링의 핵심 개념을 담고 있는 <strong>적응형 우선순위 스케줄러</strong>입니다.</p>
+
+                <pre><code>MLFQ 동작 규칙:
+
+1. 새 프로세스는 최상위 큐(가장 높은 우선순위)에 배치
+2. 높은 우선순위 큐가 비어있어야 낮은 큐 실행
+3. 프로세스가 Time Slice를 다 쓰면 한 단계 아래 큐로 이동
+4. I/O 등으로 자발적으로 CPU 반환하면 같은 큐에 유지
+5. Priority Boosting: 주기적으로 모든 프로세스를 최상위로
+
+목표:
+- SJF의 장점(짧은 작업 우선)을 실행 시간 예측 없이 달성
+- I/O-bound 프로세스 우대
+- Starvation 방지</code></pre>
+
+                <pre><code>MLFQ 시각화:
+
+                    높은 우선순위
+[Queue 0] ----+---- Time Slice: 8ms
+              |
+              v (Time Slice 소진)
+[Queue 1] ----+---- Time Slice: 16ms
+              |
+              v (Time Slice 소진)
+[Queue 2] ----+---- Time Slice: 32ms (RR)
+                    낮은 우선순위
+
+짧은 작업: Queue 0에서 빠르게 완료
+긴 작업: 점점 아래 큐로 내려감
+I/O 작업: 자주 CPU 반환 -> 높은 큐 유지</code></pre>
+
+                <h3>6.11 스케줄링 알고리즘 비교</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>알고리즘</th>
+                            <th>기준</th>
+                            <th>장점</th>
+                            <th>단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FCFS</td>
+                            <td>도착 순서</td>
+                            <td>단순</td>
+                            <td>Convoy Effect</td>
+                        </tr>
+                        <tr>
+                            <td>SJF</td>
+                            <td>짧은 작업 먼저</td>
+                            <td>평균 대기 최소</td>
+                            <td>실행 시간 예측 어려움</td>
+                        </tr>
+                        <tr>
+                            <td>RR</td>
+                            <td>시간 조각</td>
+                            <td>응답성 최고</td>
+                            <td>Context Switching 비용</td>
+                        </tr>
+                        <tr>
+                            <td>Priority</td>
+                            <td>우선순위</td>
+                            <td>중요 작업 빠르게</td>
+                            <td>Starvation</td>
+                        </tr>
+                        <tr>
+                            <td>MLQ</td>
+                            <td>큐별 분리</td>
+                            <td>정교한 관리</td>
+                            <td>유연성 부족</td>
+                        </tr>
+                        <tr>
+                            <td>MLFQ</td>
+                            <td>동적 레벨 조정</td>
+                            <td>사실상 최강</td>
+                            <td>구현 복잡</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <hr>
+
+            <!-- 7. 가상 메모리 & 페이징 -->
+            <section>
+                <h2>7. 가상 메모리 & 페이징</h2>
+
+                <h3>7.1 가상 메모리가 필요한 이유</h3>
+                <ul>
+                    <li><strong>프로세스 격리</strong>: 각 프로세스마다 독립된 주소 공간 제공</li>
+                    <li><strong>메모리 보호</strong>: 다른 프로세스의 메모리 접근 차단 (Segmentation Fault)</li>
+                    <li><strong>효율적 사용</strong>: 필요한 페이지만 적재 (Demand Paging)</li>
+                    <li><strong>단편화 해결</strong>: 연속된 큰 공간 없이도 프로그램 실행 가능</li>
+                </ul>
+
+                <pre><code>가상 메모리 핵심 개념:
+
+프로세스 A: 0x0000 ~ 0xFFFF (가상 주소)
+    |
+    v (페이지 테이블)
+물리 메모리: 실제 RAM 주소
+
+- 프로세스 A와 B가 둘 다 0x0000을 사용해도 충돌 없음
+- 각자의 페이지 테이블이 다른 물리 주소로 매핑</code></pre>
+
+                <h3>7.2 페이지와 프레임</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>구분</th>
+                            <th>Page</th>
+                            <th>Frame</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>위치</td>
+                            <td>가상 메모리</td>
+                            <td>물리 메모리</td>
+                        </tr>
+                        <tr>
+                            <td>크기</td>
+                            <td>고정 (보통 4KB)</td>
+                            <td>Page와 동일</td>
+                        </tr>
+                        <tr>
+                            <td>관리</td>
+                            <td>페이지 테이블</td>
+                            <td>프레임 테이블</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <pre><code>페이지 테이블 예시:
+
+가상 페이지 | 물리 프레임 | Present | Dirty | R/W
+-----------|-------------|---------|-------|----
+Page 0     | Frame 5     |    1    |   0   |  R
+Page 1     | Frame 2     |    1    |   1   |  RW
+Page 2     | -           |    0    |   -   |  -  (Page Fault!)
+Page 3     | Frame 8     |    1    |   0   |  R
+
+- Present Bit: 메모리에 존재 여부 (0이면 Page Fault)
+- Dirty Bit: 페이지 수정 여부 (디스크 기록 필요 여부)</code></pre>
+
+                <h3>7.3 TLB (Translation Lookaside Buffer)</h3>
+                <p>TLB는 <strong>페이지 테이블의 캐시</strong>입니다.</p>
+
+                <pre><code>주소 변환 과정:
+
+CPU 가상 주소 요청
+      |
+      v
+  [TLB 확인]
+      |
+   Hit? -----> Yes: 바로 물리 주소 반환
+      |
+     No (TLB Miss)
+      |
+      v
+  [페이지 테이블 조회] (RAM 접근 - 느림)
+      |
+      v
+  [TLB에 캐싱]
+      |
+      v
+  물리 주소 반환</code></pre>
+
+                <h3>7.4 Demand Paging (요구 페이징)</h3>
+                <p>프로그램 전체를 메모리에 올리지 않고, <strong>필요할 때만 페이지를 로딩</strong>합니다.</p>
+
+                <pre><code>Demand Paging 동작:
+
+1. CPU가 가상 주소 접근
+2. 해당 페이지가 메모리에 있으면(유효 비트 = 1) -> 정상 접근
+3. 해당 페이지가 메모리에 없으면(유효 비트 = 0) -> "Page Fault" 발생
+4. Page Fault 처리:
+   - 해당 페이지를 디스크에서 메모리로 로드
+   - 유효 비트를 1로 설정
+   - 명령어 재실행
+
+장점:
+- 메모리 낭비 감소
+- 프로그램 시작 속도 빠름
+- 물리 메모리보다 큰 프로그램 실행 가능</code></pre>
+
+                <h3>7.5 Page Fault 처리 과정</h3>
+                <pre><code>Page Fault 발생 시:
+
+1. invalid 페이지 접근 -> MMU가 trap 발생
+2. OS가 디스크(스왑 영역)에서 해당 페이지 찾기
+3. 빈 프레임 확보 (필요시 페이지 교체)
+4. 디스크 -> RAM으로 페이지 로드
+5. 페이지 테이블 갱신 (유효 비트 = 1)
+6. 명령어 재실행
+
+주의: Page Fault가 자주 발생하면 성능 저하 (Thrashing)</code></pre>
+
+                <h3>7.6 페이지 교체 알고리즘</h3>
+
+                <h4>FIFO (First In First Out)</h4>
+                <pre><code>특징:
+- 가장 먼저 들어온 페이지를 교체
+- 구현이 간단 (Queue 사용)
+
+단점:
+- Belady's Anomaly: 프레임 늘려도 Page Fault 증가 가능
+- 오래됐다고 안 쓰는 건 아님</code></pre>
+
+                <h4>LRU (Least Recently Used)</h4>
+                <pre><code>특징:
+- 가장 오래 사용되지 않은 페이지 교체
+- 지역성(Locality) 원리 활용
+
+장점:
+- 실제 프로그램 동작과 잘 맞음
+- 성능이 좋음
+
+단점:
+- 매 접근마다 시간 기록 필요 (오버헤드)
+- 하드웨어 지원 필요</code></pre>
+
+                <h4>LFU (Least Frequently Used)</h4>
+                <pre><code>특징:
+- 사용 빈도가 가장 낮은 페이지 교체
+- "자주 쓰이는 페이지는 계속 쓰일 것"
+
+단점:
+- 과거에 많이 쓰였지만 이제 안 쓰는 페이지 문제
+- 새로 들어온 페이지가 바로 교체될 수 있음</code></pre>
+
+                <h4>OPT (Optimal)</h4>
+                <pre><code>특징:
+- 앞으로 가장 오래 사용되지 않을 페이지 교체
+- 이론적 최적해
+
+단점:
+- 미래를 알아야 함 -> 현실 구현 불가능
+- 다른 알고리즘의 비교 기준으로 사용</code></pre>
+
+                <h3>7.7 Clock Algorithm (Second Chance)</h3>
+                <pre><code>LRU의 근사 알고리즘:
+
+모든 페이지에 Reference Bit (R) 사용
+- 페이지 접근 시 R = 1
+- 교체 시점에 시계 바늘처럼 순회
+
+교체 로직:
+1. R = 0이면 교체
+2. R = 1이면 R = 0으로 바꾸고 다음으로
+
+시각화:
+     [R=1]
+   /       \
+[R=0]     [R=1]  <- 포인터
+   \       /
+     [R=0]  <- 이 페이지 교체!</code></pre>
+
+                <h3>7.8 Thrashing (스래싱)</h3>
+                <p>프로세스가 실제 실행되는 시간보다 <strong>페이징에 더 많은 시간을 소요</strong>하여 성능이 급격히 저하되는 문제입니다.</p>
+
+                <pre><code>스래싱 발생 원인:
+- 각 프로세스에 필요한 최소 프레임 수 미보장
+- 동시 실행 프로세스가 너무 많음
+
+해결책:
+1. Working Set Model: 프로세스별 작업 집합 유지
+2. Page Fault Frequency: Page Fault 빈도로 프레임 조절
+   - 빈도 높음 -> 프레임 더 할당
+   - 빈도 낮음 -> 프레임 회수</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 8. 파일 시스템 & 디스크 관리 -->
+            <section>
+                <h2>8. 파일 시스템 & 디스크 관리</h2>
+
+                <h3>8.1 파일 시스템이 필요한 이유</h3>
+                <p>디스크는 단순히 바이트 배열이 아닙니다. 디스크를 "파일" 단위로 쓰기 위해 OS는 다음 문제를 해결해야 합니다:</p>
+
+                <ul>
+                    <li><strong>이름 -> 위치 매핑</strong>: "report.txt" -> 디스크의 몇 번 블록</li>
+                    <li><strong>공간 할당</strong>: 파일이 커질 때 어디에 저장할지</li>
+                    <li><strong>삭제된 공간 재사용</strong>: 빈 공간 추적</li>
+                    <li><strong>일관성 보장</strong>: 전원 꺼져도 파일 시스템이 망가지지 않도록</li>
+                </ul>
+
+                <h3>8.2 파일 저장 방식</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>방식</th>
+                            <th>설명</th>
+                            <th>장단점</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>연속 할당</strong></td>
+                            <td>연속된 블록 구간에 저장</td>
+                            <td>빠른 읽기, 외부 단편화</td>
+                        </tr>
+                        <tr>
+                            <td><strong>연결 할당</strong></td>
+                            <td>블록마다 다음 블록 포인터</td>
+                            <td>단편화 없음, 순차 접근만</td>
+                        </tr>
+                        <tr>
+                            <td><strong>인덱스 할당</strong></td>
+                            <td>인덱스 블록에 모든 위치 저장</td>
+                            <td>직접 접근, 인덱스 오버헤드</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>8.3 FAT (File Allocation Table)</h3>
+                <pre><code>FAT 파일 시스템 구조:
+
++------------------+
+| Boot Sector      |  <- 부팅 정보
++------------------+
+| FAT Table        |  <- 클러스터 연결 정보
++------------------+
+| Root Directory   |  <- 파일/디렉토리 메타데이터
++------------------+
+| Data Area        |  <- 실제 파일 데이터
++------------------+
+
+FAT 테이블 예시:
+클러스터 | FAT[클러스터]
+---------|-------------
+   100   |    101       (다음 클러스터)
+   101   |    102
+   102   |    EOF       (파일 끝)
+   103   |    FREE      (빈 공간)
+
+파일 읽기: 시작 클러스터 -> FAT[시작] -> FAT[다음] -> ... -> EOF</code></pre>
+
+                <h3>8.4 NTFS (Windows)</h3>
+                <pre><code>NTFS 핵심: MFT (Master File Table)
+
+MFT 구조:
+- 모든 파일/디렉토리에 대한 레코드
+- 각 레코드에 파일 메타데이터 + 데이터 위치
+- 작은 파일은 MFT 레코드 안에 저장 (resident)
+- 큰 파일은 "런(run)" 형태로 외부 참조 (non-resident)
+
+NTFS 특징:
+- 저널링: 작업 전 로그 기록 -> 복구 가능
+- ACL: 세밀한 접근 권한 관리
+- 압축, 암호화(EFS) 지원</code></pre>
+
+                <h3>8.5 ext4 (Linux)</h3>
+                <pre><code>ext4 핵심: inode + extent
+
+inode:
+- 파일 메타데이터 저장 (권한, 크기, 시간 등)
+- 데이터 블록 포인터
+- 파일 이름은 디렉토리에 저장 (inode 번호와 매핑)
+
+extent:
+- 연속된 블록 구간을 하나의 단위로 표현
+- [시작 블록, 길이] 형태
+- 큰 파일도 효율적 표현
+
+ext4 특징:
+- 저널링 지원
+- 최대 파일 크기: 16TB
+- 최대 볼륨 크기: 1EB</code></pre>
+
+                <h3>8.6 디스크 I/O 지연 요소 (HDD)</h3>
+                <pre><code>디스크 접근 시간 = Seek Time + Rotational Latency + Transfer Time
+
+1. Seek Time (탐색 시간)
+   - 헤드를 원하는 트랙으로 이동
+   - 가장 오래 걸림 (수 ms)
+
+2. Rotational Latency (회전 지연)
+   - 원하는 섹터가 헤드 아래로 올 때까지 대기
+   - 평균: 디스크 1회전의 절반
+
+3. Transfer Time (전송 시간)
+   - 실제 데이터 읽기/쓰기
+   - 상대적으로 빠름
+
+SSD는 Seek/Rotation 없음 -> 훨씬 빠름</code></pre>
+
+                <h3>8.7 디스크 스케줄링 알고리즘</h3>
+
+                <h4>FCFS (First Come First Served)</h4>
+                <pre><code>특징:
+- 요청 순서대로 처리
+- 공정하지만 비효율적
+
+예시: 헤드 위치 50, 요청: [98, 183, 37, 122, 14, 124, 65, 67]
+이동 거리: |50-98| + |98-183| + |183-37| + ... = 640</code></pre>
+
+                <h4>SSTF (Shortest Seek Time First)</h4>
+                <pre><code>특징:
+- 현재 위치에서 가장 가까운 요청 먼저
+- 탐색 시간 최소화
+
+단점:
+- Starvation: 멀리 있는 요청이 계속 밀림
+
+예시: 헤드 50, 요청: [98, 183, 37, 122, 14, 124, 65, 67]
+순서: 50 -> 65 -> 67 -> 37 -> 14 -> 98 -> 122 -> 124 -> 183</code></pre>
+
+                <h4>SCAN (엘리베이터 알고리즘)</h4>
+                <pre><code>특징:
+- 한 방향으로 끝까지 이동하며 처리
+- 끝에 도달하면 반대 방향으로
+
+장점:
+- SSTF보다 공정함
+- 예측 가능한 대기 시간
+
+시각화:
+0 ----[14]----[37]----[50]----[65][67]----[98]----[122][124]----[183]---- 199
+                |
+              시작점
+      <-------- 먼저 왼쪽 끝으로 (0까지)
+      --------> 그 다음 오른쪽으로</code></pre>
+
+                <h4>C-SCAN (Circular SCAN)</h4>
+                <pre><code>특징:
+- 한 방향으로만 처리
+- 끝에 도달하면 반대쪽 끝으로 점프 후 같은 방향
+
+장점:
+- 더 균일한 대기 시간
+
+시각화:
+0 ----[14]----[37]----[50]----[65][67]----[98]----[122][124]----[183]---- 199
+                |
+              시작점
+      --------> 오른쪽 끝까지 (199)
+|<----- 점프 (처리 안 함)
+--------> 다시 오른쪽으로</code></pre>
+
+                <pre><code class="language-python"># 디스크 스케줄링 시뮬레이션
+def fcfs(head, requests):
+    """FCFS 스케줄링"""
+    total_seek = 0
+    current = head
+    sequence = [head]
+
+    for req in requests:
+        total_seek += abs(current - req)
+        current = req
+        sequence.append(req)
+
+    return total_seek, sequence
+
+def sstf(head, requests):
+    """SSTF 스케줄링"""
+    total_seek = 0
+    current = head
+    sequence = [head]
+    pending = list(requests)
+
+    while pending:
+        # 가장 가까운 요청 찾기
+        closest = min(pending, key=lambda x: abs(x - current))
+        total_seek += abs(current - closest)
+        current = closest
+        sequence.append(closest)
+        pending.remove(closest)
+
+    return total_seek, sequence
+
+# 테스트
+head = 50
+requests = [98, 183, 37, 122, 14, 124, 65, 67]
+
+fcfs_seek, fcfs_seq = fcfs(head, requests)
+sstf_seek, sstf_seq = sstf(head, requests)
+
+print(f"FCFS: 총 이동거리 = {fcfs_seek}")
+print(f"  순서: {fcfs_seq}")
+print(f"SSTF: 총 이동거리 = {sstf_seek}")
+print(f"  순서: {sstf_seq}")</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 9. 인터럽트 & I/O 시스템 -->
+            <section>
+                <h2>9. 인터럽트 & I/O 시스템</h2>
+
+                <h3>9.1 인터럽트(Interrupt)란?</h3>
+                <p>CPU가 현재 작업을 중단하고 <strong>급한 일을 먼저 처리</strong>하도록 알리는 신호입니다.</p>
+
+                <ul>
+                    <li>키보드 입력</li>
+                    <li>마우스 클릭</li>
+                    <li>디스크 읽기 완료</li>
+                    <li>타이머 만료</li>
+                    <li>예외(exceptions), 시스템 콜(syscall)</li>
+                </ul>
+
+                <h3>9.2 Polling vs Interrupt</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>구분</th>
+                            <th>Polling</th>
+                            <th>Interrupt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>방식</td>
+                            <td>CPU가 주기적으로 상태 확인</td>
+                            <td>장치가 완료되면 CPU에 알림</td>
+                        </tr>
+                        <tr>
+                            <td>CPU 사용</td>
+                            <td>확인 루프 동안 낭비</td>
+                            <td>필요할 때만 처리</td>
+                        </tr>
+                        <tr>
+                            <td>응답 속도</td>
+                            <td>폴링 주기에 의존</td>
+                            <td>즉시 반응</td>
+                        </tr>
+                        <tr>
+                            <td>적합한 상황</td>
+                            <td>이벤트가 매우 빈번</td>
+                            <td>이벤트가 간헐적</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <pre><code>Polling 비유:
+- 매 1초마다 "우편함에 편지 왔나?" 확인하러 감
+- 편지 없어도 계속 왔다 갔다 (낭비)
+
+Interrupt 비유:
+- 우체부가 초인종 누름
+- 초인종 울릴 때만 문 열러 감 (효율적)</code></pre>
+
+                <h3>9.3 인터럽트 처리 과정</h3>
+                <pre><code>인터럽트 발생 시:
+
+1. 현재 실행 중인 명령어 완료
+2. CPU 상태(레지스터, PC) 저장
+3. 인터럽트 번호로 ISR 주소 확인 (인터럽트 벡터 테이블)
+4. ISR(Interrupt Service Routine) 코드 실행
+5. 저장해둔 CPU 상태 복원
+6. 원래 프로그램 재개</code></pre>
+
+                <h3>9.4 인터럽트 벡터 테이블</h3>
+                <pre><code>인터럽트 번호를 ISR 주소에 매핑한 테이블:
+
+인터럽트 번호 | 의미            | ISR 주소
+-------------|-----------------|----------
+     0       | Divide by Zero  | 0x0010
+     1       | Debug           | 0x0020
+    13       | General Fault   | 0x00D0
+    14       | Page Fault      | 0x00E0
+    32       | Timer           | 0x0200
+    33       | Keyboard        | 0x0210</code></pre>
+
+                <h3>9.5 하드웨어 vs 소프트웨어 인터럽트</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>종류</th>
+                            <th>발생 원인</th>
+                            <th>예시</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>하드웨어 인터럽트</strong></td>
+                            <td>외부 장치의 신호</td>
+                            <td>키보드, 마우스, 디스크, 네트워크</td>
+                        </tr>
+                        <tr>
+                            <td><strong>소프트웨어 인터럽트</strong></td>
+                            <td>프로그램의 명령</td>
+                            <td>System Call (int 0x80)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>9.6 시스템 콜 (System Call)</h3>
+                <p>프로그램이 OS 기능을 사용하고 싶을 때 <strong>소프트웨어 인터럽트</strong>를 사용합니다.</p>
+
+                <pre><code>시스템 콜 과정:
+
+User Mode (일반 프로그램)
+     |
+     | read() 호출
+     v
+[System Call Interface]
+     |
+     | int 0x80 / syscall 명령
+     v
+Kernel Mode (운영체제)
+     |
+     | 실제 I/O 수행
+     v
+[결과 반환]
+     |
+     v
+User Mode로 복귀
+
+대표 시스템 콜:
+- open(), read(), write(), close() - 파일 I/O
+- fork(), exec(), exit() - 프로세스
+- socket(), connect(), send() - 네트워크</code></pre>
+
+                <h3>9.7 DMA (Direct Memory Access)</h3>
+                <p>CPU 개입 없이 장치가 <strong>직접 메모리에 데이터 전송</strong>하는 방식입니다.</p>
+
+                <pre><code>DMA 없이 (Programmed I/O):
+CPU -> 디스크에 읽기 명령
+CPU -> 데이터 한 바이트 읽기
+CPU -> 메모리에 저장
+CPU -> 다음 바이트 읽기
+... (CPU가 계속 관여)
+
+DMA 사용:
+CPU -> DMA 컨트롤러에 전송 요청
+      (원본 주소, 목적지 주소, 크기)
+CPU -> 다른 작업 수행 (동시에!)
+DMA 컨트롤러 -> 디스크에서 메모리로 직접 전송
+DMA 완료 -> 인터럽트로 CPU에 알림
+
+장점:
+- CPU 부하 감소
+- 대용량 전송에 효율적</code></pre>
+
+                <h3>9.8 I/O 버퍼링과 캐싱</h3>
+                <pre><code>문제: 디스크 접근은 매우 느리다 (ms 단위)
+
+해결책 1: 버퍼링 (Buffering)
+- 데이터를 버퍼(메모리)에 모았다가 한 번에 전송
+- Write Buffering: 쓰기 요청을 버퍼에 모음
+- Read Buffering: 미리 읽어서 버퍼에 저장
+
+해결책 2: 캐싱 (Caching)
+- 자주 접근하는 데이터를 메모리에 유지
+- Page Cache: OS가 파일 데이터 캐싱
+- 같은 파일 재접근 시 디스크 I/O 없이 메모리에서 제공
+
+주의: 버퍼에만 있고 디스크에 안 쓴 상태에서 전원 꺼지면?
+-> 데이터 손실!
+-> 해결: fsync(), 저널링 파일 시스템</code></pre>
+
+                <h3>9.9 동기 vs 비동기 I/O</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>구분</th>
+                            <th>동기 (Synchronous)</th>
+                            <th>비동기 (Asynchronous)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>동작</td>
+                            <td>I/O 완료까지 대기</td>
+                            <td>요청 후 바로 반환, 나중에 결과 확인</td>
+                        </tr>
+                        <tr>
+                            <td>코드 흐름</td>
+                            <td>순차적, 직관적</td>
+                            <td>콜백/이벤트 기반</td>
+                        </tr>
+                        <tr>
+                            <td>효율</td>
+                            <td>대기 중 CPU 낭비 가능</td>
+                            <td>CPU를 다른 작업에 활용</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <pre><code class="language-python"># 동기 I/O
+def sync_read():
+    data = file.read()  # 완료될 때까지 여기서 대기
+    process(data)
+
+# 비동기 I/O (개념적)
+def async_read():
+    file.read_async(callback=process)  # 바로 반환
+    # 다른 작업 수행 가능
+    # read 완료되면 process() 자동 호출</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 면접 질문 -->
+            <section>
+                <h2>면접 자주 묻는 질문</h2>
+
+                <h3>Q1. 프로세스와 스레드의 차이점은?</h3>
+                <p><strong>A.</strong> 프로세스는 독립된 메모리 공간을 가진 실행 단위이고, 스레드는 프로세스 내에서 코드/데이터/힙을 공유하며 독립적인 스택만 가지는 실행 단위입니다. 스레드 간 통신이 더 빠르지만 동기화 문제가 발생할 수 있습니다.</p>
+
+                <h3>Q2. 컨텍스트 스위칭이 발생하면 어떤 일이 일어나나요?</h3>
+                <p><strong>A.</strong> 현재 프로세스/스레드의 레지스터, PC, 스택 포인터 등을 PCB/TCB에 저장하고, 새로 실행할 프로세스/스레드의 상태를 복원합니다. 프로세스 스위칭은 MMU, TLB까지 갱신해야 해서 스레드 스위칭보다 비용이 큽니다.</p>
+
+                <h3>Q3. Race Condition을 어떻게 해결하나요?</h3>
+                <p><strong>A.</strong> Mutex(Lock)로 Critical Section을 보호하거나, Semaphore로 동시 접근 수를 제한합니다. 원자적 연산(atomic operation)을 사용하거나, Lock-free 자료구조를 활용할 수도 있습니다.</p>
+
+                <h3>Q4. Deadlock 발생 조건과 해결 방법은?</h3>
+                <p><strong>A.</strong> 상호배제, 점유와 대기, 비선점, 순환 대기 4가지 조건이 모두 만족할 때 발생합니다. Lock 획득 순서를 통일하거나(순환 대기 방지), 타임아웃을 설정하거나, 자원 사전 할당으로 해결합니다.</p>
+
+                <h3>Q5. 가상 메모리의 장점은?</h3>
+                <p><strong>A.</strong> 프로세스 격리(보안), 물리 메모리보다 큰 프로그램 실행, 메모리 단편화 해결, 효율적인 메모리 사용(Demand Paging)이 가능합니다.</p>
+
+                <h3>Q6. Page Fault가 발생하면 어떻게 되나요?</h3>
+                <p><strong>A.</strong> OS가 트랩을 받아 디스크에서 해당 페이지를 물리 메모리로 로드합니다. 빈 프레임이 없으면 페이지 교체 알고리즘(LRU 등)으로 희생 페이지를 선택합니다. 페이지 테이블을 갱신하고 명령어를 재실행합니다.</p>
+
+                <h3>Q7. LRU 페이지 교체 알고리즘을 설명해주세요.</h3>
+                <p><strong>A.</strong> 가장 오래 사용되지 않은 페이지를 교체합니다. 시간적 지역성(최근 사용된 페이지가 다시 사용될 가능성 높음)을 활용합니다. 구현 비용이 높아 실제로는 Clock Algorithm 같은 근사 알고리즘을 사용합니다.</p>
+
+                <h3>Q8. MLFQ 스케줄러의 동작 원리는?</h3>
+                <p><strong>A.</strong> 새 프로세스는 최상위 큐에서 시작하고, Time Slice를 다 쓰면 한 단계 아래 큐로 이동합니다. I/O-bound 프로세스는 높은 우선순위를 유지하고, CPU-bound 프로세스는 낮은 큐로 내려갑니다. Priority Boosting으로 Starvation을 방지합니다.</p>
+
+                <h3>Q9. 인터럽트와 폴링의 차이는?</h3>
+                <p><strong>A.</strong> 폴링은 CPU가 주기적으로 장치 상태를 확인하는 방식이고, 인터럽트는 장치가 완료되면 CPU에 알리는 방식입니다. 인터럽트가 CPU 효율적이지만, 매우 빈번한 이벤트에서는 폴링이 나을 수 있습니다.</p>
+
+                <h3>Q10. DMA의 장점은?</h3>
+                <p><strong>A.</strong> CPU 개입 없이 메모리와 장치 간 직접 데이터 전송이 가능해 CPU 부하를 줄입니다. 대용량 데이터 전송(디스크, 네트워크)에서 효율적이며, 완료 시에만 인터럽트로 CPU에 알립니다.</p>
+            </section>
+
+            <hr>
+
+            <!-- 결론 -->
+            <section>
+                <h2>결론</h2>
+                <p>운영체제는 <strong>하드웨어 자원을 추상화하고, 프로세스를 관리하며, 시스템을 보호</strong>하는 핵심 소프트웨어입니다.</p>
+
+                <p>핵심 포인트 정리:</p>
+                <ul>
+                    <li><strong>프로세스 & 스레드</strong>: 실행 단위의 차이와 자원 공유 범위 이해</li>
+                    <li><strong>메모리 구조</strong>: Text, Data, BSS, Heap, Stack 영역의 역할</li>
+                    <li><strong>동기화</strong>: Race Condition 방지를 위한 Lock, Semaphore 활용</li>
+                    <li><strong>스케줄링</strong>: FCFS, SJF, RR, MLFQ의 특성과 트레이드오프</li>
+                    <li><strong>가상 메모리</strong>: 페이징, TLB, Page Fault 처리 과정</li>
+                    <li><strong>파일 시스템</strong>: FAT, NTFS, ext4의 구조적 차이</li>
+                    <li><strong>인터럽트</strong>: Polling과의 차이, ISR 처리 과정</li>
+                </ul>
+
+                <p>이 개념들은 <strong>시스템 프로그래밍, 성능 최적화, 동시성 프로그래밍</strong>의 기반이 됩니다.</p>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="22-nodejs.html" class="prev">이전: Node.js 백엔드</a>
+                <a href="24-hashmap.html" class="next">다음: HashMap</a>
+            </nav>
+        </main>
+    </div>
+</body>
+</html>

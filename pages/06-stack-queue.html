@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6. Stack & Queue & Deque - 알고리즘 학습</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 사이드바 -->
+                <nav class="sidebar">
+            <h2><a href="../index.html">알고리즘 가이드</a></h2>
+
+            <div class="nav-section">
+                <h3>Part 1: 알고리즘 기초</h3>
+                <ul>
+                    <li><a href="01-big-o.html">1. Big-O & 기본 패턴</a></li>
+                    <li><a href="02-brute-force.html">2. Brute-Force & Recursion</a></li>
+                    <li><a href="03-search.html">3. 탐색 알고리즘</a></li>
+                    <li><a href="04-basic-sort.html">4. 기초 정렬</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 2: 자료구조</h3>
+                <ul>
+                    <li><a href="05-linkedlist.html">5. LinkedList</a></li>
+                    <li><a href="06-stack-queue.html">6. Stack & Queue & Deque</a></li>
+                    <li><a href="07-heap.html">7. Heap & Priority Queue</a></li>
+                    <li><a href="08-advanced-sort.html">8. 고급 정렬</a></li>
+                    <li><a href="24-hashmap.html">9. HashMap</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 3: 핵심 알고리즘</h3>
+                <ul>
+                    <li><a href="09-dp.html">10. Dynamic Programming</a></li>
+                    <li><a href="10-backtracking.html">11. 백트래킹 & 가지치기</a></li>
+                    <li><a href="17-python-lib.html">12. 그리디 알고리즘</a></li>
+                    <li><a href="11-graph.html">13. 그래프 알고리즘</a></li>
+                    <li><a href="12-string.html">14. 문자열 알고리즘</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 4: BFS/DFS 심화</h3>
+                <ul>
+                    <li><a href="13-bfs-master.html">15. BFS 4단계 마스터</a></li>
+                    <li><a href="14-simulation.html">16. 시뮬레이션 & 행렬 회전</a></li>
+                    <li><a href="15-tree.html">17. 트리 탐색 & 손코딩</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 5: Python 실전</h3>
+                <ul>
+                    <li><a href="16-list-comprehension.html">18. List Comprehension</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 6: 백엔드 개발</h3>
+                <ul>
+                    <li><a href="18-design-pattern.html">19. 디자인 패턴 23선</a></li>
+                    <li><a href="19-transaction.html">20. 트랜잭션 & DB</a></li>
+                    <li><a href="20-http-rest.html">21. HTTP & REST API</a></li>
+                    <li><a href="21-architecture.html">22. 아키텍처 설계</a></li>
+                    <li><a href="22-nodejs.html">23. Node.js 백엔드</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>Part 7: 부록</h3>
+                <ul>
+                    <li><a href="23-os-system.html">24. 운영체제 (OS)</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="content">
+            <h1>6강 기초 자료구조: Stack, Queue, Deque</h1>
+
+            <div class="toc">
+                <h3>구성표</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>순서</th>
+                            <th>섹션명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Stack 개념 & 원리 (LIFO)</td></tr>
+                        <tr><td>2</td><td>Stack 배열 구현</td></tr>
+                        <tr><td>3</td><td>Queue 개념 & 원리 (FIFO)</td></tr>
+                        <tr><td>4</td><td>Queue 배열 구현 / 원형 큐</td></tr>
+                        <tr><td>5</td><td>Deque 개념 & 원리</td></tr>
+                        <tr><td>6</td><td>Deque 배열 구현</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr>
+
+            <!-- 섹션: Stack -->
+            <section>
+                <h2>Stack 개념 (LIFO)</h2>
+
+                <p>스택은 가장 기본적인 자료구조 중 하나입니다. <strong>위에서 아래로 쌓는 구조</strong>이며, <strong>후입선출(LIFO: Last In First Out)</strong>의 개념으로 작동합니다. 즉, 나중에 들어온 것이 먼저 나가는 구조입니다.</p>
+
+                <h3>Stack 활용 예시</h3>
+                <ol>
+                    <li>괄호 검사</li>
+                    <li>중첩 구조 파싱</li>
+                    <li>단조 스택 (NGE, Span 등)</li>
+                    <li>수식 계산</li>
+                    <li>DFS (재귀 대체)</li>
+                    <li>백트래킹 경로 관리</li>
+                    <li>문자열 처리 (폭발/중복 제거)</li>
+                    <li>구간 개수 계산 (막대기 등)</li>
+                </ol>
+
+                <h3>장점</h3>
+                <ul>
+                    <li>구현이 빠르고 쉽다</li>
+                    <li>직관적이며, 용도가 명확하다</li>
+                    <li>인터넷 앞/뒤로 가기 기능에 활용</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li>단순 저장을 위한 자료 구조</li>
+                    <li>중간 값을 빼거나, 중간에 저장하지 못함</li>
+                </ul>
+
+                <h3>기본 함수</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>함수</th>
+                            <th>설명</th>
+                            <th>시간복잡도</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>push(x)</strong></td>
+                            <td>스택의 top 위치에 x 삽입</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>pop()</strong></td>
+                            <td>스택의 top 요소를 제거 후 반환</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>peek(i)</strong></td>
+                            <td>스택 내부 index i 위치의 값 반환</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>is_full()</strong></td>
+                            <td>스택 용량이 가득 찼는지 여부</td>
+                            <td>O(1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>구현 방법</h3>
+                <ul>
+                    <li><strong>방법 1 - 배열:</strong> 단순 array를 사용. top의 index를 update하며 뒤로 저장</li>
+                    <li><strong>방법 2 - Queue 이용:</strong> queue의 구조를 가져와 한쪽으로만 넣고 빼는 방식</li>
+                    <li><strong>방법 3 - Linked-List:</strong> 동적 할당으로 크기 제한 없음. 단, 메모리 Overhead 존재</li>
+                </ul>
+
+                <h3>Stack 구현 (배열 기반)</h3>
+                <pre><code class="language-python">class Stack:
+    def __init__(self):
+        self.MAX = 10
+        self.size = 0
+        self.top = 0
+        self.stack = [None] * self.MAX
+
+    def push(self, x):
+        if self.size == self.MAX:
+            return "error raised: no more space left."
+
+        self.size += 1
+        self.top += 1
+        self.stack[self.top - 1] = x
+
+    def pop(self):
+        if self.size == 0:
+            return "error raised: no element to pop."
+
+        self.size -= 1
+        self.top -= 1
+        tmp = self.stack[self.top]
+        self.stack[self.top] = 0
+        return tmp
+
+    def peek(self, i):
+        if i >= self.top or i < 0:
+            return "error raised: index out of range."
+        return self.stack[i]
+
+    def is_full(self):
+        return self.size == self.MAX</code></pre>
+
+                <h3>Python에서 Stack 사용</h3>
+                <pre><code class="language-python"># 기본적으로 파이썬에서 스택을 사용할 때
+stack = []
+stack.append(1)  # push
+stack.append(2)
+tmp = stack.pop()  # pop
+print(stack)  # [1]
+print(tmp)    # 2</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Queue -->
+            <section>
+                <h2>Queue 개념 (FIFO)</h2>
+
+                <p>Queue는 <strong>선입선출(FIFO: First In First Out)</strong>의 선형(Linear) 구조를 가지고 있습니다. pipe의 구조를 생각하면 됩니다. 먼저 들어간 것은 먼저 나오기 때문에, <strong>대기열</strong>이나 <strong>스케줄러</strong> 등에 사용됩니다.</p>
+
+                <h3>장점</h3>
+                <ul>
+                    <li>순서가 중요한 작업에 요긴하게 쓰인다 - 예: 각 종류별 대기열</li>
+                    <li>배열로 구현된 경우, 인덱스를 통해 데이터에 빠르게 접근 가능</li>
+                    <li>구현의 용이성: 기본적인 함수가 간단</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li>고정 크기 제한: 크기가 고정되면 overflow 발생 가능</li>
+                    <li>stack과 마찬가지로, 중간 데이터 접근이 힘듦</li>
+                    <li>linear queue의 경우 앞부분이 비어있어도 rear가 끝에 도달하면 추가 불가 (공간 낭비)</li>
+                </ul>
+
+                <h3>Queue 종류</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>종류</th>
+                            <th>설명</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Linear Queue</strong></td>
+                            <td>가장 기본적인 queue 구조. 구현 쉽지만 공간 낭비 단점</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Circular Queue</strong></td>
+                            <td>linear queue 단점 보완. rear가 앞으로 돌아가 저장</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Priority Queue</strong></td>
+                            <td>우선 순위에 따라 순서 결정. Heap으로 구현</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deque</strong></td>
+                            <td>양방향 queue. 양쪽으로 넣고 뺄 수 있음</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Linear Queue 구현</h3>
+                <pre><code class="language-python">class linear_queue:
+    def __init__(self, capacity=10):
+        self.queue = [None] * capacity
+        self.front = 0
+        self.rear = 0
+        self.size = 0
+        self.capacity = capacity
+
+    def enqueue(self, item):
+        if self.size == self.capacity:
+            return "Error Raised: No more space to enqueue"
+
+        self.queue[self.rear] = item
+        self.rear += 1
+        self.size += 1
+
+    def dequeue(self):
+        if self.size == 0:
+            return "No more item to retrieve."
+
+        tmp = self.queue[self.front]
+        self.front += 1
+        self.size -= 1
+        return tmp
+
+    def is_empty(self):
+        return self.size == 0
+
+    def peek(self):
+        if not self.is_empty():
+            return self.queue[self.front]
+        return "Error Raised: Queue is Empty."
+
+    def __repr__(self):
+        return f"Queue({self.queue}, front={self.front}, rear={self.rear}, size={self.size})"</code></pre>
+
+                <div class="note">
+                    <h4>Linear Queue의 문제점</h4>
+                    <p>dequeue 과정이 진짜 지우는 것이 아니라 front pointer를 옮길 뿐입니다. 지운 공간을 재활용할 수 없어 메모리 낭비가 심합니다. 이를 해결하기 위해 <strong>원형 큐(Circular Queue)</strong>가 만들어졌습니다.</p>
+                </div>
+
+                <h3>Circular Queue 구현</h3>
+                <pre><code class="language-python">class circular_queue:
+    def __init__(self, capacity=10):
+        self.queue = [None] * capacity
+        self.front = 0
+        self.rear = 0
+        self.size = 0
+        self.capacity = capacity
+
+    def enqueue(self, item):
+        if self.size == self.capacity:
+            return "Error Raised: No more space to enqueue"
+
+        self.queue[self.rear] = item
+        self.rear = (self.rear + 1) % self.capacity  # 원형으로 순환
+        self.size += 1
+
+    def dequeue(self):
+        if self.size == 0:
+            return "No more item to retrieve."
+
+        tmp = self.queue[self.front]
+        self.front = (self.front + 1) % self.capacity  # 원형으로 순환
+        self.size -= 1
+        return tmp
+
+    def is_empty(self):
+        return self.size == 0
+
+    def peek(self):
+        if not self.is_empty():
+            return self.queue[self.front]
+        return "Error Raised: Queue is Empty."
+
+    def __repr__(self):
+        return f"Queue({self.queue}, front={self.front}, rear={self.rear}, size={self.size})"</code></pre>
+
+                <h3>Python에서 Queue 사용</h3>
+                <pre><code class="language-python"># 파이썬 라이브러리 사용
+from queue import Queue
+
+# Queue 인스턴스 생성
+my_queue = Queue()
+
+# 큐에 아이템 추가
+my_queue.put(1)
+my_queue.put(2)
+my_queue.put(3)
+
+# 큐에서 아이템 제거
+item = my_queue.get()
+print(item)  # 출력: 1</code></pre>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: Deque -->
+            <section>
+                <h2>Deque 개념 (Double-Ended Queue)</h2>
+
+                <p>Deque는 <strong>Double-Ended Queue</strong>의 약자이며, <strong>양방향</strong>에서 데이터를 처리하는 queue입니다.</p>
+
+                <p>Circular Queue에서 발전하여, 양쪽 방향에서 삽입/삭제가 이루어지도록 만든 자료구조입니다. 사용하기에 따라:</p>
+                <ul>
+                    <li>Queue처럼 <strong>FIFO</strong> 특성을 가질 수 있음</li>
+                    <li>Stack처럼 <strong>LIFO</strong> 특성을 가질 수 있음</li>
+                </ul>
+
+                <div class="note">
+                    <p><strong>주의:</strong> dequeue와 deque은 다른 용어입니다!</p>
+                    <ul>
+                        <li><strong>dequeue</strong>: queue에서 element 하나를 제거한다는 의미</li>
+                        <li><strong>deque</strong>: double-ended queue의 약자</li>
+                    </ul>
+                </div>
+
+                <h3>역사적 배경</h3>
+                <p>1960~1970년대 컴퓨터 과학자들이 다음과 같은 상황을 마주했습니다:</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>문제상황</th>
+                            <th>필요한 해결</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>작업 우선순위가 바뀌는 프로세스 스케줄링</td>
+                            <td>큐의 앞에서도 삽입 가능해야 함</td>
+                        </tr>
+                        <tr>
+                            <td>버퍼의 앞부분 데이터를 되돌려 써야 하는 입출력 버퍼</td>
+                            <td>front 쪽으로 다시 push 필요</td>
+                        </tr>
+                        <tr>
+                            <td>undo/redo, backtracking 등 양방향 데이터 흐름</td>
+                            <td>양쪽 끝에서 삽입/삭제 필요</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>장점</h3>
+                <ul>
+                    <li>모든 연산이 <strong>O(1)</strong>으로 이루어짐</li>
+                    <li>양방향 버퍼로 활용 가능. 메모리를 효율적으로 재사용 가능(배열 기반)</li>
+                    <li>배열의 앞에 삽입하는 것은 보통 O(n)이지만, Deque는 O(1)로 가능</li>
+                    <li>FIFO <-> LIFO 전환이 자유로움</li>
+                </ul>
+
+                <h3>단점</h3>
+                <ul>
+                    <li>연결 리스트로 구현 시, 검색이 O(k)로 비효율적</li>
+                    <li>중간 삽입/삭제가 O(n)으로 비효율적 (애초에 중간 삽입/삭제용이 아님)</li>
+                    <li>배열 기반일 때, capacity 관리가 필요</li>
+                </ul>
+
+                <h3>기본 함수</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>함수</th>
+                            <th>설명</th>
+                            <th>시간복잡도</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>append(x)</strong></td>
+                            <td>오른쪽(rear) 끝에 x 삽입</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>append_left(x)</strong></td>
+                            <td>왼쪽(front) 끝에 x 삽입</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>pop()</strong></td>
+                            <td>오른쪽(rear) 값 삭제 후 반환</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>pop_left()</strong></td>
+                            <td>왼쪽(front) 값 삭제 후 반환</td>
+                            <td>O(1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>clear()</strong></td>
+                            <td>모든 요소 삭제</td>
+                            <td>O(1) or O(n)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>count()</strong></td>
+                            <td>현재 저장된 요소 수 반환</td>
+                            <td>O(1)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Array Deque 구현</h3>
+                <pre><code class="language-python">class array_deque:
+    def __init__(self, capacity=10):
+        self.capacity = capacity
+        self.deque = [None] * capacity
+        self.size = 0
+        self.front = -1
+        self.rear = -1
+
+    def append_left(self, x):
+        if self.size >= self.capacity:
+            return "Error Raised: No more space to add."
+        elif self.front == -1:
+            self.front = 0
+            self.rear = 0
+        else:
+            self.front = (self.front - 1) % self.capacity
+        self.size += 1
+        self.deque[self.front] = x
+
+    def append_right(self, x):
+        if self.size >= self.capacity:
+            return "Error Raised: No more space to add."
+        elif self.front == -1:
+            self.front = 0
+            self.rear = 0
+        else:
+            self.rear = (self.rear + 1) % self.capacity
+        self.size += 1
+        self.deque[self.rear] = x
+
+    def pop_left(self):
+        if self.size == 0:
+            return "Error Raised: No more elements to remove."
+        self.size -= 1
+        removed = self.deque[self.front]
+        if self.size == 0:
+            self.front = -1
+            self.rear = -1
+            return removed
+        self.front = (self.front + 1) % self.capacity
+        return removed
+
+    def pop_right(self):
+        if self.size == 0:
+            return "Error Raised: No more elements to remove."
+        self.size -= 1
+        removed = self.deque[self.rear]
+        if self.size == 0:
+            self.front = -1
+            self.rear = -1
+            return removed
+        self.rear = (self.rear - 1) % self.capacity
+        return removed
+
+    def peek_left(self):
+        return self.front
+
+    def peek_right(self):
+        return self.rear
+
+    def clear(self):
+        self.deque = [None] * self.capacity
+        self.size = 0
+        self.front = -1
+        self.rear = -1
+
+    def count(self):
+        return self.size
+
+    def __repr__(self):
+        return f"Deque={self.deque}, size={self.size}, front={self.front}, rear={self.rear}"</code></pre>
+
+                <h3>사용 예시</h3>
+                <pre><code class="language-python">deque = array_deque()
+
+deque.append_left(1)
+deque.append_right(2)
+deque.append_left(0)
+print(deque)
+# Deque=[1, 2, None, None, None, None, None, None, None, 0],
+# size=3, front=9, rear=1</code></pre>
+
+                <h3>Python에서 Deque 사용</h3>
+                <pre><code class="language-python"># 파이썬 라이브러리 사용
+from collections import deque
+
+# deque 인스턴스 생성
+my_deque = deque()
+
+# 덱의 오른쪽에 아이템 추가
+my_deque.append(1)
+my_deque.append(2)
+my_deque.append(3)
+
+# 덱의 왼쪽에서 아이템 제거
+item = my_deque.popleft()
+print(item)  # 출력: 1
+
+# 양방향 사용
+my_deque.appendleft(0)  # 왼쪽에 추가
+my_deque.pop()          # 오른쪽에서 제거</code></pre>
+
+                <h3>현대의 Deque 활용</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>연도</th>
+                            <th>언어/라이브러리</th>
+                            <th>구현</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1998</td>
+                            <td>C++ STL</td>
+                            <td><code>std::deque</code> (블록 기반 동적 배열 구조)</td>
+                        </tr>
+                        <tr>
+                            <td>2003</td>
+                            <td>Java Collections</td>
+                            <td><code>ArrayDeque</code>, <code>LinkedList</code> 구현</td>
+                        </tr>
+                        <tr>
+                            <td>2004</td>
+                            <td>Python 2.4</td>
+                            <td><code>collections.deque</code> 추가 (C로 구현된 고성능)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="tip">
+                    <h4>Deque 활용 사례</h4>
+                    <ul>
+                        <li>슬라이딩 윈도우 알고리즘</li>
+                        <li>Undo/Redo 스택 관리</li>
+                        <li>Task Scheduling Queue</li>
+                        <li>웹 브라우저의 뒤로/앞으로 이동 기록 관리</li>
+                        <li>AI 시뮬레이션에서의 상태 큐 관리</li>
+                    </ul>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- 섹션: 정리 -->
+            <section>
+                <h2>Stack, Queue, Deque 비교 정리</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>자료구조</th>
+                            <th>특성</th>
+                            <th>삽입</th>
+                            <th>삭제</th>
+                            <th>주요 활용</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Stack</strong></td>
+                            <td>LIFO (후입선출)</td>
+                            <td>O(1) - top</td>
+                            <td>O(1) - top</td>
+                            <td>괄호 검사, DFS, undo</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Queue</strong></td>
+                            <td>FIFO (선입선출)</td>
+                            <td>O(1) - rear</td>
+                            <td>O(1) - front</td>
+                            <td>BFS, 대기열, 스케줄러</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deque</strong></td>
+                            <td>양방향</td>
+                            <td>O(1) - 양끝</td>
+                            <td>O(1) - 양끝</td>
+                            <td>슬라이딩 윈도우, 양방향 탐색</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="tip">
+                    <h4>실무 팁</h4>
+                    <ul>
+                        <li><strong>Python</strong>: Stack은 <code>list</code>로, Queue/Deque는 <code>collections.deque</code>로 사용</li>
+                        <li><code>list.pop(0)</code>은 O(n)이므로, 왼쪽에서 제거할 때는 반드시 <code>deque.popleft()</code> 사용</li>
+                        <li>코딩테스트에서 BFS는 무조건 <code>from collections import deque</code>로 시작!</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 네비게이션 -->
+            <nav class="page-nav">
+                <a href="05-linkedlist.html" class="prev">이전: LinkedList</a>
+                <a href="07-heap.html" class="next">다음: Heap & Priority Queue</a>
+    
+            <div class="nav-section">
+                <h3>Part 7: 시스템</h3>
+                <ul>
+                    <li><a href="23-os-system.html">23. 운영체제 (OS)</a></li>
+                    <li><a href="24-hashmap.html">24. HashMap 완전정복</a></li>
+                </ul>
+            </div>
+        </nav>
+        </main>
+    </div>
+</body>
+</html>
